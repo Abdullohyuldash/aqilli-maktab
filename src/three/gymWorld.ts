@@ -249,90 +249,147 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
     group.add(lane);
   });
 
-  // 2. Gym Walls, Windows & Ceiling Beams
-  const wallMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf0f9ff, roughness: 0.72 }));
-  const wainscotMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.58 }));
-  const beamMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.35 }));
+  // Exterior bright ground apron visible beyond low panoramic South parapet
+  const exteriorGround = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(140, 140)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.9, metalness: 0.0 }))
+  );
+  exteriorGround.rotation.x = -Math.PI / 2;
+  exteriorGround.position.y = -0.15;
+  group.add(exteriorGround);
 
-  const northWall = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(W, H, 0.6)), wallMat);
+  // 2. Gym Walls (Single-sided inward-facing North/West/East + Low Panoramic South Parapet)
+  const wallMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xf0f9ff, roughness: 0.72, side: THREE.FrontSide })
+  );
+  const wainscotMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.58, side: THREE.FrontSide })
+  );
+  const parapetGlassMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x7dd3fc,
+      roughness: 0.12,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false,
+    })
+  );
+  const railMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.25 })
+  );
+
+  // North Wall (-Z): inward-facing (+Z) so camera behind North wall sees right through
+  const northWall = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(W, H)), wallMat);
   northWall.position.set(0, H / 2, -D / 2);
   northWall.receiveShadow = true;
   group.add(northWall);
 
-  const northWainscot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(W - 0.6, 1.5, 0.66)), wainscotMat);
-  northWainscot.position.set(0, 0.75, -D / 2);
+  const northWainscot = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(W, 1.5)), wainscotMat);
+  northWainscot.position.set(0, 0.75, -D / 2 + 0.02);
   group.add(northWainscot);
 
-  const southWallL = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(W / 2 - 2.1, H, 0.6)), wallMat);
-  southWallL.position.set(-(W / 4 + 1.05), H / 2, D / 2);
-  group.add(southWallL);
-
-  const southWallR = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(W / 2 - 2.1, H, 0.6)), wallMat);
-  southWallR.position.set(W / 4 + 1.05, H / 2, D / 2);
-  group.add(southWallR);
-
-  const southHeader = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(4.4, H - 4.8, 0.6)), wallMat);
-  southHeader.position.set(0, 4.8 + (H - 4.8) / 2, D / 2);
-  group.add(southHeader);
-
-  const westWall = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.6, H, D)), wallMat);
+  // West Wall (-X): inward-facing (+X)
+  const westWall = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(D, H)), wallMat);
   westWall.position.set(-W / 2, H / 2, 0);
+  westWall.rotation.y = Math.PI / 2;
+  westWall.receiveShadow = true;
   group.add(westWall);
 
-  const eastWall = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.6, H, D)), wallMat);
+  const westWainscot = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(D, 1.5)), wainscotMat);
+  westWainscot.position.set(-W / 2 + 0.02, 0.75, 0);
+  westWainscot.rotation.y = Math.PI / 2;
+  group.add(westWainscot);
+
+  // East Wall (+X): inward-facing (-X)
+  const eastWall = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(D, H)), wallMat);
   eastWall.position.set(W / 2, H / 2, 0);
+  eastWall.rotation.y = -Math.PI / 2;
+  eastWall.receiveShadow = true;
   group.add(eastWall);
 
-  // Overhead gym ceiling trusses for realistic indoor scale
-  [-9, -3, 3, 9].forEach((bx) => {
-    const beam = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.4, 0.45, D - 0.8)), beamMat);
-    beam.position.set(bx, H - 0.35, 0);
-    group.add(beam);
+  const eastWainscot = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(D, 1.5)), wainscotMat);
+  eastWainscot.position.set(W / 2 - 0.02, 0.75, 0);
+  eastWainscot.rotation.y = -Math.PI / 2;
+  group.add(eastWainscot);
+
+  // Top perimeter trim along North, West, East (open sky overhead so camera never clips trusses)
+  const topTrimN = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(W, 0.24, 0.24)), railMat);
+  topTrimN.position.set(0, H, -D / 2);
+  group.add(topTrimN);
+  const topTrimW = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.24, D)), railMat);
+  topTrimW.position.set(-W / 2, H, 0);
+  group.add(topTrimW);
+  const topTrimE = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.24, D)), railMat);
+  topTrimE.position.set(W / 2, H, 0);
+  group.add(topTrimE);
+
+  // Low Panoramic South Glass/Railing Parapet (+Z, total height ~1.15, leaving 4.0 exit gap at center)
+  const southSpanW = W / 2 - 2.0; // 15 units each side
+  [-1, 1].forEach((side) => {
+    const sx = side * (2.0 + southSpanW / 2);
+    const baseCurb = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(southSpanW, 0.48, 0.28)), wainscotMat);
+    baseCurb.position.set(sx, 0.24, D / 2);
+    group.add(baseCurb);
+
+    const glassPanel = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(southSpanW, 0.56, 0.08)), parapetGlassMat);
+    glassPanel.position.set(sx, 0.76, D / 2);
+    group.add(glassPanel);
+
+    const topRail = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(southSpanW, 0.11, 0.3)), railMat);
+    topRail.position.set(sx, 1.09, D / 2);
+    group.add(topRail);
   });
 
-  // High wall windows
+  // High wall windows on North Wall (inward-facing planes)
   const windowGlassMat = trackMat(
-    new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.72 })
+    new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.78, side: THREE.FrontSide })
   );
   [-10, -4, 4, 10].forEach((wx) => {
-    const win = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.4, 1.8, 0.14)), windowGlassMat);
-    win.position.set(wx, 5.8, -D / 2 + 0.35);
+    const win = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(3.4, 1.8)), windowGlassMat);
+    win.position.set(wx, 5.8, -D / 2 + 0.04);
     group.add(win);
   });
 
-  // Wall Banner: SPORT ZALI
+  // Wall Banner: SPORT ZALI (inward-facing plane on North Wall)
   const gymBannerTex = trackTex(
     createSignboardTexture('🏃 SPORT ZALI', 'JISMONIY TARBIYA VA CHINIQISH', '#0284C7', maxAnisotropy)
   );
   const gymBanner = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(7.2, 1.75, 0.2)),
-    trackMat(new THREE.MeshStandardMaterial({ map: gymBannerTex, roughness: 0.35 }))
+    trackGeo(new THREE.PlaneGeometry(7.2, 1.75)),
+    trackMat(new THREE.MeshStandardMaterial({ map: gymBannerTex, roughness: 0.35, side: THREE.FrontSide }))
   );
-  gymBanner.position.set(2.5, 4.4, -D / 2 + 0.38);
+  gymBanner.position.set(2.5, 4.4, -D / 2 + 0.05);
   group.add(gymBanner);
 
-  // Glowing Exit Door Portal at South Center (x: 0, z: 12.2)
+  // Low-profile Glowing Exit Threshold at South Center (x: 0, z: 12.2) — never blocks camera!
   const exitPortalMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: 0x0284c7,
       emissive: 0x0ea5e9,
-      emissiveIntensity: 0.55,
+      emissiveIntensity: 0.65,
       roughness: 0.25,
     })
   );
-  const exitPortal = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.8, 4.6, 0.32)), exitPortalMat);
-  exitPortal.position.set(0, 2.3, D / 2 - 0.15);
-  group.add(exitPortal);
+  const exitThresholdPad = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.8, 0.09, 1.2)), exitPortalMat);
+  exitThresholdPad.position.set(0, 0.045, D / 2 - 0.55);
+  group.add(exitThresholdPad);
+
+  [-1.95, 1.95].forEach((px) => {
+    const exitBollard = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 1.18, 0.34)), railMat);
+    exitBollard.position.set(px, 0.59, D / 2);
+    group.add(exitBollard);
+  });
 
   const exitSignTex = trackTex(
     createSignboardTexture('🚪 MAKTABGA CHIQISH', '2-QAVAT KORIDORIGA QAYTISH', '#0369A1', maxAnisotropy)
   );
   const exitSignMesh = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(4.4, 1.05, 0.22)),
-    trackMat(new THREE.MeshStandardMaterial({ map: exitSignTex, roughness: 0.35 }))
+    trackGeo(new THREE.PlaneGeometry(3.6, 0.85)),
+    trackMat(new THREE.MeshStandardMaterial({ map: exitSignTex, roughness: 0.35, side: THREE.DoubleSide }))
   );
-  exitSignMesh.position.set(0, 5.45, D / 2 - 0.32);
-  exitSignMesh.rotation.y = Math.PI;
+  exitSignMesh.rotation.x = -Math.PI / 2;
+  exitSignMesh.position.set(0, 0.1, D / 2 - 0.55);
   group.add(exitSignMesh);
 
   const exitRing = new THREE.Mesh(
@@ -939,7 +996,7 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
     });
 
     const n = lessonIndex + 1;
-    relayPropsGroup.visible = mode === 'relay_course' || mode === 'kun_va_tun' || mode === 'saf_mashqlari';
+    relayPropsGroup.visible = mode === 'relay_course';
     throwTargetGroup.visible = mode === 'ball_throw';
 
     if (mode === 'saf_mashqlari') {
@@ -950,8 +1007,18 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
         commandText = '📣 Safga turing! Yashil doira ichiga boring';
         subHintText = 'Sinfdoshlaringiz bilan bir chiziqda turing';
       } else if (step === 1) {
-        beaconPos.set(n === 3 ? 4.5 : 0, 0, n === 4 ? -1.5 : 5.0);
-        commandText = n === 3 ? "📣 O'ngga burilib, yashil belgiga yuring!" : '📣 Qadam bos! Oldinga yuring!';
+        if (n >= 2) {
+          const playerAngle = n === 3 ? 0 : n === 4 ? -Math.PI / 2 : Math.PI / 2;
+          beaconPos.set(Math.cos(playerAngle) * 4.0, 0, 1.5 + Math.sin(playerAngle) * 4.0);
+        } else {
+          beaconPos.set(0, 0, 5.0);
+        }
+        commandText =
+          n === 3
+            ? "📣 O'ngga burilib, yashil belgiga yuring!"
+            : n >= 2
+            ? '📣 Doira safi! Bo‘sh yashil o‘ringa turing!'
+            : '📣 Qadam bos! Oldinga yuring!';
         subHintText = 'Yashil maydonchagacha tartib bilan yuring';
       } else {
         beaconPos.set(0, 0, 1.5);
@@ -1414,24 +1481,46 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       }
       coachRig.updateAnimation(dt, 0, false, 0);
 
-      // Update 5 Classmate NPCs strictly within gym floor bounds!
+      // Update 5 Classmate NPCs strictly within gym floor bounds & keep player slot clear!
+      const safLineOffsets = [-6.0, -3.0, 3.0, 6.0, 9.0];
+      const urmNpcSlots = [
+        { x: -12.6, z: -5.8 },
+        { x: -10.0, z: -6.2 },
+        { x: -7.4, z: -5.8 },
+        { x: -7.2, z: -2.0 },
+        { x: -12.6, z: -1.4 },
+      ];
+
       gymNpcs.forEach((npc, i) => {
         if (mode === 'saf_mashqlari') {
-          // Form a crisp line behind/beside player beacon
-          const slotX = -5.5 + i * 2.75;
-          const slotZ = step === 1 ? 4.2 : 1.5;
-          npc.targetX = slotX;
-          npc.targetZ = slotZ;
+          const n = lessonIndex + 1;
+          if (step === 1 && n >= 2) {
+            // Form a 6-spot circle of radius 4.0 around (0, 1.5), leaving beaconPos empty for player
+            const playerAngle = n === 3 ? 0 : n === 4 ? -Math.PI / 2 : Math.PI / 2;
+            const slotAngle = playerAngle + ((i + 1) * Math.PI * 2) / 6;
+            npc.targetX = Math.cos(slotAngle) * 4.0;
+            npc.targetZ = 1.5 + Math.sin(slotAngle) * 4.0;
+          } else {
+            // Crisp horizontal line leaving beaconPos empty for player
+            npc.targetX = THREE.MathUtils.clamp(
+              beaconPos.x + safLineOffsets[i],
+              bounds.minX + 0.9,
+              bounds.maxX - 0.9
+            );
+            npc.targetZ = beaconPos.z;
+          }
         } else if (mode === 'urm_warmup') {
-          npc.targetX = -10.0 + (i - 2) * 1.1;
-          npc.targetZ = -1.2 - (i % 2) * 2.2;
+          const slot = urmNpcSlots[i % urmNpcSlots.length];
+          npc.targetX = slot.x;
+          npc.targetZ = slot.z;
           if (!npc.rig.isEmoteActive()) {
             npc.rig.triggerEmote('urm_warmup', 2.4);
           }
         } else if (mode === 'number_reaction' && !completed) {
-          const pad = numberPads[(targetPadIdx + (i === 0 ? 0 : i)) % 4];
-          npc.targetX = pad.x + (i - 2) * 0.6;
-          npc.targetZ = pad.z + (i % 2 === 0 ? 0.6 : -0.6);
+          // Run to the OTHER 3 pads so NPCs never crowd the player's target pad
+          const otherPad = numberPads[(targetPadIdx + 1 + (i % 3)) % 4];
+          npc.targetX = otherPad.x + (i < 3 ? -0.55 : 0.55);
+          npc.targetZ = otherPad.z + (i % 2 === 0 ? 0.55 : -0.55);
         } else if (mode === 'tag_chase' && lessonIndex === 13 && i === chaseTargetIdx && !completed) {
           // Target classmate flees player smoothly inside court bounds
           const awayX = npc.x - playerPos.x;
@@ -1441,7 +1530,7 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
           npc.targetZ = THREE.MathUtils.clamp(npc.z + (awayZ / awayLen) * 5.0, -10.5, 10.5);
         } else if (mode === 'kun_va_tun' && !completed) {
           if (dayNightPhase === 'kun') {
-            npc.targetX = -6.0 + i * 3.0;
+            npc.targetX = safLineOffsets[i];
             npc.targetZ = -3.5;
           } else {
             npc.targetX = npc.x;
@@ -1466,6 +1555,22 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
         } else {
           npc.yaw = Math.atan2(coachRig.root.position.x - npc.x, coachRig.root.position.z - npc.z);
         }
+
+        // Soft NPC-vs-player separation outside tag_chase tagging so classmates never overlap player mesh
+        const isTagTarget = mode === 'tag_chase' && lessonIndex === 13 && !completed;
+        if (!isTagTarget) {
+          const pdx = npc.x - playerPos.x;
+          const pdz = npc.z - playerPos.z;
+          const pDist = Math.hypot(pdx, pdz);
+          const minSep = 1.05;
+          if (pDist < minSep) {
+            const nx = pDist > 0.001 ? pdx / pDist : 1;
+            const nz = pDist > 0.001 ? pdz / pDist : 0;
+            npc.x = THREE.MathUtils.clamp(playerPos.x + nx * minSep, bounds.minX + 0.8, bounds.maxX - 0.8);
+            npc.z = THREE.MathUtils.clamp(playerPos.z + nz * minSep, bounds.minZ + 0.8, bounds.maxZ - 0.8);
+          }
+        }
+
         npc.rig.root.position.set(npc.x, 0, npc.z);
         npc.rig.root.rotation.y = npc.yaw;
         npc.rig.updateAnimation(dt, isMovingNpc ? 0.72 : 0, false, 0);

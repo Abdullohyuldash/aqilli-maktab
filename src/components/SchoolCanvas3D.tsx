@@ -287,7 +287,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       gymHandleRef.current = gym;
 
       const pos = playerPosRef.current;
-      pos.set(0, 0, 8.0);
+      pos.set(0, 0, 6.0);
       facingYawRef.current = Math.PI;
       zoneCooldownRef.current = 1.1;
       if (avatarRef.current) {
@@ -295,12 +295,17 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         avatarRef.current.root.position.copy(pos);
         avatarRef.current.root.rotation.y = facingYawRef.current;
       }
+      if (controlsRef.current) {
+        controlsRef.current.maxDistance = 14.5;
+        controlsRef.current.maxPolarAngle = THREE.MathUtils.degToRad(70);
+      }
       if (cameraRef.current) {
+        const gymSpawnDist = 9.8;
         _currentLookAt.set(pos.x, pos.y + 1.85, pos.z);
-        const horiz = DEFAULT_ZOOM_DIST * Math.cos(DEFAULT_PITCH);
+        const horiz = gymSpawnDist * Math.cos(DEFAULT_PITCH);
         cameraRef.current.position.set(
           _currentLookAt.x,
-          _currentLookAt.y + DEFAULT_ZOOM_DIST * Math.sin(DEFAULT_PITCH),
+          _currentLookAt.y + gymSpawnDist * Math.sin(DEFAULT_PITCH),
           _currentLookAt.z + horiz
         );
         if (controlsRef.current) {
@@ -310,6 +315,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       }
       onGymSnapshotRef.current(gym.getSnapshot());
     } else {
+      if (controlsRef.current) {
+        controlsRef.current.maxDistance = MAX_ZOOM_DIST;
+        controlsRef.current.maxPolarAngle = MAX_POLAR_ANGLE;
+      }
       const nextWorld = buildSchoolWorld(currentFloor, maxAnisotropy, castShadow);
       scene.add(nextWorld.group);
       worldRef.current = nextWorld;
