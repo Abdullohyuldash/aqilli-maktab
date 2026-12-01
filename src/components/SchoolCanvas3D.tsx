@@ -38,6 +38,7 @@ export interface TrashOutcome {
 
 interface SchoolCanvas3DProps {
   currentFloor: FloorNumber;
+  grade: number;
   gender: PlayerGender;
   shirtColor: string;
   equipped: EquippedAccessories;
@@ -100,6 +101,7 @@ function detectSoftwareWebGL(): boolean {
 
 export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   currentFloor,
+  grade,
   gender,
   shirtColor,
   equipped,
@@ -139,6 +141,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
 
   // Refs synced with React props so WebGL canvas NEVER tears down on state or floor changes
   const currentFloorRef = useRef<FloorNumber>(currentFloor);
+  const gradeRef = useRef<number>(grade);
   const activeSubjectRef = useRef<SubjectId>(activeSubject);
   const isPausedRef = useRef<boolean>(isPaused);
   const genderRef = useRef<PlayerGender>(gender);
@@ -170,6 +173,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   useEffect(() => {
     currentFloorRef.current = currentFloor;
   }, [currentFloor]);
+
+  useEffect(() => {
+    gradeRef.current = grade;
+  }, [grade]);
 
   useEffect(() => {
     activeSubjectRef.current = activeSubject;
@@ -341,7 +348,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         controlsRef.current.maxDistance = MAX_ZOOM_DIST;
         controlsRef.current.maxPolarAngle = MAX_POLAR_ANGLE;
       }
-      const nextWorld = buildSchoolWorld(currentFloor, maxAnisotropy, castShadow);
+      const nextWorld = buildSchoolWorld(currentFloor, maxAnisotropy, castShadow, grade);
       nextWorld.updateLeaderboardBoard?.(leaderboardRowsRef.current);
       scene.add(nextWorld.group);
       worldRef.current = nextWorld;
@@ -379,7 +386,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [sceneHandle, inGym, currentFloor]);
+  }, [sceneHandle, inGym, currentFloor, grade]);
 
   // Teleport player right in front of the Lift facing into the corridor when switching floors
   useEffect(() => {
@@ -517,7 +524,12 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
 
     // Build initial active floor & player avatar
     const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const initialWorld = buildSchoolWorld(currentFloorRef.current, maxAnisotropy, !isSoftwareGl);
+    const initialWorld = buildSchoolWorld(
+      currentFloorRef.current,
+      maxAnisotropy,
+      !isSoftwareGl,
+      gradeRef.current
+    );
     initialWorld.updateLeaderboardBoard?.(leaderboardRowsRef.current);
     scene.add(initialWorld.group);
     worldRef.current = initialWorld;
@@ -936,7 +948,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
           );
           clearTrashPrompt();
         } else {
-          const floorZones = getZonesForFloor(currentFloorRef.current);
+          const floorZones = getZonesForFloor(currentFloorRef.current, gradeRef.current);
           let foundComingSoon: WorldZone | null = null;
 
           if (zoneCooldownRef.current <= 0) {
@@ -1239,6 +1251,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         scene={sceneHandle?.scene ?? null}
         castShadow={sceneHandle?.castShadow ?? false}
         currentFloor={currentFloor}
+        grade={grade}
         inGym={inGym}
         npcUpdateRef={npcUpdateRef}
         greetTriggerToken={greetTriggerToken}

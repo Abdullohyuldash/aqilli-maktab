@@ -17,7 +17,7 @@ import {
 import { PlayerProfile, SubjectId } from '../types';
 import { SUBJECT_META } from '../data/curriculum';
 import { getLevelProgress, getLocalDateKey } from '../data/gamification';
-import { ALL_SUBJECTS } from '../utils/storage';
+import { getSubjectOrderForGrade } from '../utils/storage';
 import { AutoFitModal } from './AutoFitModal';
 import { ProfileBackupSection } from './ProfileBackupSection';
 
@@ -92,7 +92,8 @@ export const ParentReportModal: React.FC<ParentReportModalProps> = ({
   const levelInfo = getLevelProgress(profile.xp);
 
   const subjectRows = useMemo(() => {
-    return ALL_SUBJECTS.map((subj: SubjectId) => {
+    const gradeSubjects = getSubjectOrderForGrade(profile.grade);
+    return gradeSubjects.map((subj: SubjectId) => {
       const meta = SUBJECT_META[subj];
       const stat = profile.subjectStats?.[subj] ?? {
         completed: profile.subjectCompletions?.[subj] ?? 0,
@@ -116,7 +117,7 @@ export const ParentReportModal: React.FC<ParentReportModalProps> = ({
         accuracyPct,
       };
     });
-  }, [profile.subjectCompletions, profile.subjectStats]);
+  }, [profile.grade, profile.subjectCompletions, profile.subjectStats]);
 
   // Highlight subjects that need attention: lowest accuracy among started subjects (< 80% or minimum) or unstarted
   const lowestAccuracySubjectId = useMemo(() => {
@@ -395,7 +396,7 @@ export const ParentReportModal: React.FC<ParentReportModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-display font-bold text-slate-900 flex items-center gap-2">
                 <Award className="w-4 h-4 text-indigo-600 shrink-0" />
-                <span>Fanlar bo&apos;yicha o&apos;zlashtirish (6 ta fan)</span>
+                <span>Fanlar bo&apos;yicha o&apos;zlashtirish ({subjectRows.length} ta fan)</span>
               </h3>
               <span className="text-xs text-slate-500 font-mono-num tabular-nums">
                 Jami {profile.coins} ball · {profile.xp} XP

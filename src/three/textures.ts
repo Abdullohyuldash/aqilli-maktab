@@ -330,7 +330,26 @@ export function createHallMedallionTexture(
   return texture;
 }
 
-export function createScheduleBoardTexture(maxAnisotropy: number): THREE.CanvasTexture {
+export interface ScheduleBoardRow {
+  num: string;
+  label: string;
+  floor: string;
+  color: string;
+  bg: string;
+}
+
+const DEFAULT_SCHEDULE_ROWS: ScheduleBoardRow[] = [
+  { num: '1-soat', label: 'Alifbe (1-sinf)', floor: '1-qavat', color: '#E11D48', bg: '#FFF1F2' },
+  { num: '2-soat', label: 'Matematika', floor: '1-qavat', color: '#2563EB', bg: '#EFF6FF' },
+  { num: '3-soat', label: 'Ingliz tili', floor: '2-qavat', color: '#16A34A', bg: '#F0FDF4' },
+  { num: '4-soat', label: 'Informatika', floor: '3-qavat', color: '#7C3AED', bg: '#F5F3FF' },
+  { num: '5-soat', label: 'Tabiiy fanlar', floor: '3-qavat', color: '#EA580C', bg: '#FFF7ED' },
+];
+
+export function createScheduleBoardTexture(
+  maxAnisotropy: number,
+  customRows?: ScheduleBoardRow[]
+): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 680;
@@ -347,52 +366,56 @@ export function createScheduleBoardTexture(maxAnisotropy: number): THREE.CanvasT
 
   // Header band
   ctx.fillStyle = '#0F766E';
-  ctx.fillRect(28, 28, 968, 96);
+  ctx.fillRect(28, 28, 968, 86);
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 44px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+  ctx.font = `800 40px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('BUGUNGI DARS JADVALI', 512, 78);
+  ctx.fillText('BUGUNGI DARS JADVALI', 512, 72);
 
-  // 5 colorful schedule strips showing each subject's floor
-  const rows = [
-    { num: '1-soat', label: 'Alifbe (1-sinf)', floor: '1-qavat', color: '#E11D48', bg: '#FFF1F2' },
-    { num: '2-soat', label: 'Matematika', floor: '1-qavat', color: '#2563EB', bg: '#EFF6FF' },
-    { num: '3-soat', label: 'Ingliz tili', floor: '2-qavat', color: '#16A34A', bg: '#F0FDF4' },
-    { num: '4-soat', label: 'Informatika', floor: '3-qavat', color: '#7C3AED', bg: '#F5F3FF' },
-    { num: '5-soat', label: 'Tabiiy fanlar', floor: '3-qavat', color: '#EA580C', bg: '#FFF7ED' },
-  ];
+  const rows = customRows && customRows.length > 0 ? customRows : DEFAULT_SCHEDULE_ROWS;
+  const startY = 128;
+  const availH = 522;
+  const pitch = Math.min(98, Math.floor(availH / rows.length));
+  const rowH = Math.max(36, pitch - 7);
+  const compact = rows.length > 6;
+  const numFontSize = compact ? 20 : 28;
+  const labelFontSize = compact ? 24 : 34;
+  const floorFontSize = compact ? 21 : 26;
 
   rows.forEach((row, idx) => {
-    const y = 148 + idx * 98;
+    const y = startY + idx * pitch;
+    const midY = y + rowH / 2 + 1;
     ctx.fillStyle = row.bg;
-    ctx.fillRect(46, y, 932, 82);
+    ctx.fillRect(46, y, 932, rowH);
 
     ctx.fillStyle = row.color;
-    ctx.fillRect(46, y, 22, 82);
+    ctx.fillRect(46, y, 20, rowH);
 
     ctx.strokeStyle = '#E2E8F0';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(46, y, 932, 82);
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(46, y, 932, rowH);
 
+    const badgeH = Math.max(26, rowH - 12);
+    const badgeY = y + (rowH - badgeH) / 2;
     ctx.fillStyle = row.color;
-    ctx.fillRect(92, y + 16, 152, 50);
+    ctx.fillRect(84, badgeY, 140, badgeH);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `800 28px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+    ctx.font = `800 ${numFontSize}px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(row.num, 168, y + 42);
+    ctx.fillText(row.num, 154, midY);
 
     ctx.fillStyle = '#0F172A';
-    ctx.font = `800 34px "Plus Jakarta Sans", system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+    ctx.font = `800 ${labelFontSize}px "Plus Jakarta Sans", system-ui, sans-serif, ${EMOJI_FALLBACK}`;
     ctx.textAlign = 'left';
-    ctx.fillText(row.label, 274, y + 42);
+    ctx.fillText(row.label, 250, midY, 520);
 
     ctx.fillStyle = '#0D9488';
-    ctx.font = `700 26px "Plus Jakarta Sans", system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+    ctx.font = `700 ${floorFontSize}px "Plus Jakarta Sans", system-ui, sans-serif, ${EMOJI_FALLBACK}`;
     ctx.textAlign = 'right';
-    ctx.fillText(row.floor, 944, y + 42);
+    ctx.fillText(row.floor, 944, midY);
   });
 
   const texture = new THREE.CanvasTexture(canvas);

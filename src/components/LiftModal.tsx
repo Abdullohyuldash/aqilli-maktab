@@ -1,12 +1,13 @@
 import React from 'react';
 import { ArrowRight, ArrowUpDown, Bell, Building2, CheckCircle2, X } from 'lucide-react';
 import { FloorNumber, SubjectId } from '../types';
-import { FLOOR_META, SUBJECT_META } from '../data/curriculum';
+import { FLOOR_META, getFloorSummaryForGrade, SUBJECT_META } from '../data/curriculum';
 import { AutoFitModal } from './AutoFitModal';
 
 interface LiftModalProps {
   currentFloor: FloorNumber;
   activeSubject: SubjectId;
+  grade: number;
   onSelectFloor: (floor: FloorNumber) => void;
   onClose: () => void;
 }
@@ -16,6 +17,7 @@ const FLOORS: FloorNumber[] = [1, 2, 3];
 export const LiftModal: React.FC<LiftModalProps> = ({
   currentFloor,
   activeSubject,
+  grade,
   onSelectFloor,
   onClose,
 }) => {
@@ -95,7 +97,7 @@ export const LiftModal: React.FC<LiftModalProps> = ({
                     </span>
                   </div>
                   <div className="text-sm font-medium text-slate-600 mt-1">
-                    {meta.roomsSummary}
+                    {getFloorSummaryForGrade(floorNum, grade)}
                   </div>
 
                   {/* Active Lesson Indicator Badge */}

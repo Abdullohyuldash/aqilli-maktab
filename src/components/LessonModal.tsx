@@ -26,6 +26,8 @@ import {
 import {
   AlifbeGameType,
   AlifbeRound,
+  ArtGameType,
+  ArtRound,
   CsGameType,
   CsRound,
   EnglishGameType,
@@ -131,6 +133,17 @@ import {
   TrainRouteStage,
   WarmupRhythmStage,
 } from './PeGrade1MiniGames';
+import {
+  ART_GAME_TITLES,
+  CanvasDrawStage,
+  ColorTempSortStage,
+  OrnamentPatternStage,
+  PixelGridStage,
+  ProportionScaleStage,
+  ShapeToArtStage,
+  StampCollageStage,
+  SymmetryMirrorStage,
+} from './ArtGrade1MiniGames';
 
 interface LessonModalProps {
   lesson: LessonPlan;
@@ -2683,33 +2696,47 @@ const CsMiniGame: React.FC<{
 // =========================================================================
 // 4. SCIENCE MINI-GAME: Illustrated Rapid Facts & True/False Quiz
 // =========================================================================
-const ScienceIcon: React.FC<{ name: ScienceRound['icon'] }> = ({ name }) => {
-  const cls = 'w-10 h-10 text-orange-600';
+const ScienceIcon: React.FC<{ name: ScienceRound['icon']; color?: string }> = ({
+  name,
+  color = '#EA580C',
+}) => {
+  const cls = 'w-10 h-10';
+  const style = { color };
   switch (name) {
     case 'sun':
-      return <Sun className={cls} />;
+      return <Sun className={cls} style={style} />;
     case 'leaf':
-      return <Leaf className={cls} />;
+      return <Leaf className={cls} style={style} />;
     case 'atom':
-      return <Atom className={cls} />;
+      return <Atom className={cls} style={style} />;
     case 'droplet':
-      return <Droplet className={cls} />;
+      return <Droplet className={cls} style={style} />;
     case 'globe':
-      return <Globe className={cls} />;
+      return <Globe className={cls} style={style} />;
     case 'zap':
-      return <Zap className={cls} />;
+      return <Zap className={cls} style={style} />;
     case 'flame':
-      return <Flame className={cls} />;
+      return <Flame className={cls} style={style} />;
     case 'heart':
-      return <Heart className={cls} />;
+      return <Heart className={cls} style={style} />;
   }
 };
 
 const ScienceMiniGame: React.FC<{
   rounds: ScienceRound[];
   scienceGameType?: ScienceGameType;
+  accentColor?: string;
+  bgTint?: string;
+  borderTint?: string;
   onFinish: (correctCount: number) => void;
-}> = ({ rounds, scienceGameType, onFinish }) => {
+}> = ({
+  rounds,
+  scienceGameType,
+  accentColor = '#EA580C',
+  bgTint = '#FFF7ED',
+  borderTint = '#FED7AA',
+  onFinish,
+}) => {
   const [roundIdx, setRoundIdx] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -2811,7 +2838,10 @@ const ScienceMiniGame: React.FC<{
         </div>
 
         {/* Kid-Friendly Prompt */}
-        <div className="rounded-2xl bg-orange-50/80 border border-orange-200 px-4 py-3 text-center">
+        <div
+          className="rounded-2xl border px-4 py-3 text-center"
+          style={{ backgroundColor: bgTint, borderColor: borderTint }}
+        >
           <p className="text-base sm:text-lg font-display font-extrabold text-slate-900 text-balance leading-snug">
             {current.statement}
           </p>
@@ -2887,9 +2917,15 @@ const ScienceMiniGame: React.FC<{
         {current.kind === 'true_false' ? "To'g'ri yoki Noto'g'ri?" : 'Tezkor viktorina'}
       </div>
 
-      <div className="bg-orange-50 border border-orange-200 rounded-2xl p-6 flex flex-col items-center text-center gap-3">
-        <div className="w-16 h-16 rounded-2xl bg-white border border-orange-200 shadow-sm flex items-center justify-center">
-          <ScienceIcon name={current.icon} />
+      <div
+        className="border rounded-2xl p-6 flex flex-col items-center text-center gap-3"
+        style={{ backgroundColor: bgTint, borderColor: borderTint }}
+      >
+        <div
+          className="w-16 h-16 rounded-2xl bg-white border shadow-sm flex items-center justify-center"
+          style={{ borderColor: borderTint }}
+        >
+          <ScienceIcon name={current.icon} color={accentColor} />
         </div>
         <p className="text-lg sm:text-xl font-display font-bold text-slate-900 text-balance">
           {current.statement}
@@ -2899,7 +2935,7 @@ const ScienceMiniGame: React.FC<{
       <div className="grid grid-cols-2 gap-3">
         {current.options.map((opt) => {
           let cls =
-            'bg-white border-slate-200 hover:border-orange-500 hover:bg-orange-50/40 text-slate-900';
+            'bg-white border-slate-200 hover:border-slate-400 hover:bg-slate-50/70 text-slate-900';
           if (picked) {
             if (opt === current.correctAnswer) {
               cls = 'bg-emerald-600 border-emerald-700 text-white';
@@ -3097,6 +3133,161 @@ const PeMiniGame: React.FC<{
         ) : (
           <span className="text-xs sm:text-sm font-medium">
             Mashqni bajaring — har bir harakat sog‘liq va kuch bag‘ishlaydi!
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// =========================================================================
+// 4C. ART (TASVIRIY SAN'AT) MINI-GAME: 8 Interactive Drawing & Craft Stages
+// =========================================================================
+const ArtMiniGame: React.FC<{
+  rounds: ArtRound[];
+  artGameType?: ArtGameType;
+  onFinish: (correctCount: number) => void;
+}> = ({ rounds, artGameType, onFinish }) => {
+  const [roundIdx, setRoundIdx] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [interactiveSolved, setInteractiveSolved] = useState(false);
+  const [teacherHint, setTeacherHint] = useState<string | null>(null);
+  const [stepPraise, setStepPraise] = useState<string | null>(null);
+  const [confettiKey, setConfettiKey] = useState(0);
+  const timerRef = useRef<number | null>(null);
+
+  const current = rounds[roundIdx];
+  const resolvedKind: ArtGameType = current.kind ?? artGameType ?? 'canvas_draw';
+
+  useEffect(() => {
+    setInteractiveSolved(false);
+    setTeacherHint(null);
+    setStepPraise(null);
+  }, [roundIdx]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const handleInteractiveSolve = () => {
+    if (interactiveSolved) return;
+    const nextCorrect = correctCount + 1;
+    setInteractiveSolved(true);
+    setTeacherHint(null);
+    setStepPraise(null);
+    setCorrectCount(nextCorrect);
+    setConfettiKey((k) => k + 1);
+    soundEngine.playCorrect();
+
+    timerRef.current = window.setTimeout(() => {
+      if (roundIdx + 1 < rounds.length) {
+        setRoundIdx((i) => i + 1);
+      } else {
+        onFinish(nextCorrect);
+      }
+    }, 1900);
+  };
+
+  const handleStepSuccess = (message?: string) => {
+    setTeacherHint(null);
+    setConfettiKey((k) => k + 1);
+    if (message) {
+      setStepPraise(message);
+    }
+  };
+
+  const handleStepMistake = (hint: string) => {
+    setStepPraise(null);
+    setTeacherHint(hint);
+  };
+
+  const stageProps = {
+    round: current,
+    solved: interactiveSolved,
+    onSolve: handleInteractiveSolve,
+    onStepSuccess: handleStepSuccess,
+    onStepMistake: handleStepMistake,
+  };
+
+  return (
+    <div className="relative space-y-4">
+      <StepConfettiBurst burstKey={confettiKey} />
+
+      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+        <span>
+          Raund {roundIdx + 1} / {rounds.length} ·{' '}
+          {ART_GAME_TITLES[resolvedKind] ?? 'Tasviriy san’at mashqi'}
+        </span>
+        <span className="font-mono-num text-emerald-700 font-bold">
+          +{correctCount * POINTS_PER_CORRECT} ball
+        </span>
+      </div>
+
+      <div className="rounded-2xl bg-purple-50/90 border border-purple-200 px-4 py-3 text-center">
+        <p className="text-base sm:text-lg font-display font-extrabold text-slate-900 text-balance leading-snug">
+          {current.prompt}
+        </p>
+      </div>
+
+      <div key={`${resolvedKind}-${roundIdx}`}>
+        {resolvedKind === 'canvas_draw' && <CanvasDrawStage {...stageProps} />}
+        {resolvedKind === 'proportion_scale' && <ProportionScaleStage {...stageProps} />}
+        {resolvedKind === 'color_temp_sort' && <ColorTempSortStage {...stageProps} />}
+        {resolvedKind === 'stamp_collage' && <StampCollageStage {...stageProps} />}
+        {resolvedKind === 'ornament_pattern' && <OrnamentPatternStage {...stageProps} />}
+        {resolvedKind === 'shape_to_art' && <ShapeToArtStage {...stageProps} />}
+        {resolvedKind === 'pixel_grid' && <PixelGridStage {...stageProps} />}
+        {resolvedKind === 'symmetry_mirror' && <SymmetryMirrorStage {...stageProps} />}
+      </div>
+
+      <div
+        className={`min-h-[78px] rounded-2xl px-4 py-3 text-sm flex items-center gap-2.5 transition-colors ${
+          interactiveSolved
+            ? 'bg-emerald-50 text-emerald-950 border-2 border-emerald-300'
+            : teacherHint
+            ? 'bg-amber-50 text-amber-950 border-2 border-amber-300'
+            : stepPraise
+            ? 'bg-purple-50 text-purple-950 border border-purple-200'
+            : 'bg-slate-50 text-slate-600 border border-slate-200/80'
+        }`}
+      >
+        {interactiveSolved ? (
+          <>
+            <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
+            <div className="leading-snug">
+              <div className="font-display font-extrabold text-emerald-900">
+                Barakalla! Haqiqiy rassomday chizdingiz! (+{POINTS_PER_CORRECT} ball)
+              </div>
+              <div className="text-xs font-medium mt-0.5 text-emerald-800">{current.fact}</div>
+            </div>
+          </>
+        ) : teacherHint ? (
+          <>
+            <div
+              className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700 shrink-0"
+              aria-hidden="true"
+            >
+              <GraduationCap className="w-5 h-5" />
+            </div>
+            <div className="leading-snug">
+              <div className="text-xs font-extrabold text-amber-800">Ustoz Kamola maslahati:</div>
+              <div className="text-xs sm:text-sm font-semibold text-amber-950 mt-0.5">
+                {teacherHint}
+              </div>
+            </div>
+          </>
+        ) : stepPraise ? (
+          <>
+            <CheckCircle2 className="w-5 h-5 text-purple-600 shrink-0" />
+            <span className="font-bold text-xs sm:text-sm">{stepPraise}</span>
+          </>
+        ) : (
+          <span className="text-xs sm:text-sm font-medium">
+            Vazifani bajaring — tasviriy san’at tasavvur va go‘zallikni rivojlantiradi!
           </span>
         )}
       </div>
@@ -3843,6 +4034,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
     lesson.csRounds?.length ??
     lesson.scienceRounds?.length ??
     lesson.peRounds?.length ??
+    lesson.artRounds?.length ??
     4;
   const isPerfectScore = correctCount >= totalRounds;
   const earnedFromAnswers = correctCount * POINTS_PER_CORRECT;
@@ -4110,10 +4302,13 @@ export const LessonModal: React.FC<LessonModalProps> = ({
                     onFinish={handleGameFinish}
                   />
                 )}
-                {lesson.subject === 'science' && lesson.scienceRounds && (
+                {lesson.scienceRounds && (
                   <ScienceMiniGame
                     rounds={lesson.scienceRounds}
                     scienceGameType={lesson.scienceGameType}
+                    accentColor={meta.color}
+                    bgTint={meta.bgTint}
+                    borderTint={meta.borderTint}
                     onFinish={handleGameFinish}
                   />
                 )}
@@ -4121,6 +4316,13 @@ export const LessonModal: React.FC<LessonModalProps> = ({
                   <PeMiniGame
                     rounds={lesson.peRounds}
                     peGameType={lesson.peGameType}
+                    onFinish={handleGameFinish}
+                  />
+                )}
+                {lesson.subject === 'art' && lesson.artRounds && (
+                  <ArtMiniGame
+                    rounds={lesson.artRounds}
+                    artGameType={lesson.artGameType}
                     onFinish={handleGameFinish}
                   />
                 )}

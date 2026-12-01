@@ -1,4 +1,17 @@
-export type SubjectId = 'math' | 'english' | 'cs' | 'science' | 'alifbe' | 'pe';
+export type SubjectId =
+  | 'alifbe'
+  | 'ona_tili'
+  | 'math'
+  | 'english'
+  | 'pe'
+  | 'tarbiya'
+  | 'art'
+  | 'tarix'
+  | 'cs'
+  | 'science'
+  | 'technology'
+  | 'fizika'
+  | 'kimyo';
 
 export type DifficultyTier = 'elementary' | 'middle' | 'high';
 
@@ -167,20 +180,19 @@ export interface ShirtColorOption {
 
 export type FloorNumber = 1 | 2 | 3;
 
-export type ComingSoonZoneId = 'ona_tili' | 'tarix' | 'fizika';
-
 export type ZoneId =
   | SubjectId
   | 'shop'
   | 'schedule'
   | 'elevator'
   | 'leaderboard'
-  | ComingSoonZoneId
   | 'exit_gym';
 
 export interface WorldZone {
   id: ZoneId;
   floor: FloorNumber;
+  minGrade?: number;
+  maxGrade?: number;
   title: string;
   shortTitle: string;
   color: string;

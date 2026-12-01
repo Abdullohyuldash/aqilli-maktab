@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { EquippedAccessories, FloorNumber, SubjectId, TeacherGreetingPrompt } from '../types';
-import { SUBJECT_META } from '../data/curriculum';
+import { getZonesForFloor, SUBJECT_META, WORLD_ZONES } from '../data/curriculum';
+import { ALL_SUBJECTS } from '../utils/storage';
 import { createRobloxAvatar, RobloxAvatarRig } from '../three/avatar';
 
 export type NpcDoorRequests = Partial<Record<SubjectId, number>>;
@@ -26,6 +27,7 @@ export interface SchoolNPCsProps {
   scene: THREE.Scene | null;
   castShadow: boolean;
   currentFloor: FloorNumber;
+  grade: number;
   inGym: boolean;
   npcUpdateRef: React.MutableRefObject<NpcUpdateFn | null>;
   greetTriggerToken: number;
@@ -65,30 +67,37 @@ const GIRL_DRESS_PALETTE: { dress: string; ribbon: string; hair: string }[] = [
   { dress: '#F59E0B', ribbon: '#EC4899', hair: '#2C1B12' }, // Sariq + pushti bantik
 ];
 
-// Floor-specific openable classroom doorways (NPCs ONLY enter active doors on currentFloor!)
-const FLOOR_DOOR_WAYPOINTS: Record<FloorNumber, DoorWaypoint[]> = {
-  1: [
-    { x: -11.4, z: -2.2, subjectId: 'alifbe', doorYaw: -Math.PI / 2, insideX: -14.1, insideZ: -2.2 },
-    { x: 11.4, z: -2.2, subjectId: 'math', doorYaw: Math.PI / 2, insideX: 14.1, insideZ: -2.2 },
-  ],
-  2: [
-    { x: -11.4, z: -2.2, subjectId: 'english', doorYaw: -Math.PI / 2, insideX: -14.1, insideZ: -2.2 },
-    { x: -11.4, z: 5.4, subjectId: 'pe', doorYaw: -Math.PI / 2, insideX: -14.1, insideZ: 5.4 },
-  ],
-  3: [
-    { x: -11.4, z: -5.4, subjectId: 'cs', doorYaw: -Math.PI / 2, insideX: -14.1, insideZ: -5.4 },
-    { x: 11.4, z: -5.4, subjectId: 'science', doorYaw: Math.PI / 2, insideX: 14.1, insideZ: -5.4 },
-  ],
-};
+function zoneToDoorWaypoint(zone: { id: string; x: number; z: number }): DoorWaypoint {
+  const isWest = zone.x < 0;
+  return {
+    x: isWest ? -11.4 : 11.4,
+    z: zone.z,
+    subjectId: zone.id as SubjectId,
+    doorYaw: isWest ? -Math.PI / 2 : Math.PI / 2,
+    insideX: isWest ? -14.1 : 14.1,
+    insideZ: zone.z,
+  };
+}
 
-const DOOR_BY_SUBJECT: Record<SubjectId, DoorWaypoint> = {
-  alifbe: FLOOR_DOOR_WAYPOINTS[1][0],
-  math: FLOOR_DOOR_WAYPOINTS[1][1],
-  english: FLOOR_DOOR_WAYPOINTS[2][0],
-  pe: FLOOR_DOOR_WAYPOINTS[2][1],
-  cs: FLOOR_DOOR_WAYPOINTS[3][0],
-  science: FLOOR_DOOR_WAYPOINTS[3][1],
-};
+function getFloorDoors(fl: FloorNumber, gr: number): DoorWaypoint[] {
+  return getZonesForFloor(fl, gr)
+    .filter(
+      (z) =>
+        z.id !== 'elevator' &&
+        z.id !== 'shop' &&
+        z.id !== 'schedule' &&
+        z.id !== 'leaderboard'
+    )
+    .map((z) => zoneToDoorWaypoint(z));
+}
+
+function getDoorForSubject(subj: SubjectId): DoorWaypoint {
+  const zone = WORLD_ZONES.find((z) => z.id === subj);
+  if (!zone) {
+    return { x: 11.4, z: -2.2, subjectId: subj, doorYaw: Math.PI / 2, insideX: 14.1, insideZ: -2.2 };
+  }
+  return zoneToDoorWaypoint(zone);
+}
 
 // Open hallway stroll points (strictly clear of Lift, Shop, Schedule stand, plants, benches & lockers)
 const HALL_WAYPOINTS: Point2D[] = [
@@ -109,15 +118,20 @@ const FLOOR1_SHOP_SPOTS: { x: number; z: number; yaw: number }[] = [
   { x: 10.1, z: -8.65, yaw: Math.PI + 0.26 },
 ];
 
-// Teacher greeting positions right beside each active classroom door
-const TEACHER_ROOM_SPOTS: Record<SubjectId, { x: number; z: number; greetYaw: number }> = {
-  alifbe: { x: -10.3, z: 0.3, greetYaw: Math.PI / 2 - 0.25 },
-  math: { x: 10.3, z: 0.3, greetYaw: -Math.PI / 2 + 0.25 },
-  english: { x: -10.3, z: 0.3, greetYaw: Math.PI / 2 - 0.25 },
-  pe: { x: -10.3, z: 7.9, greetYaw: Math.PI / 2 - 0.25 },
-  cs: { x: -10.3, z: -2.9, greetYaw: Math.PI / 2 - 0.25 },
-  science: { x: 10.3, z: -2.9, greetYaw: -Math.PI / 2 + 0.25 },
-};
+// Teacher greeting position right beside any active classroom door
+function getTeacherSpotForSubject(subj: SubjectId): { x: number; z: number; greetYaw: number } {
+  const zone = WORLD_ZONES.find((z) => z.id === subj);
+  if (!zone) {
+    return { x: 10.3, z: 0.3, greetYaw: -Math.PI / 2 + 0.25 };
+  }
+  const isWest = zone.x < 0;
+  const zOffset = zone.z > 5.8 ? -2.5 : 2.5;
+  return {
+    x: isWest ? -10.3 : 10.3,
+    z: zone.z + zOffset,
+    greetYaw: isWest ? Math.PI / 2 - 0.25 : -Math.PI / 2 + 0.25,
+  };
+}
 
 // Same-gender 3-line coherent Uzbek Q&A conversations (Savol -> Javob -> Xulosa)
 const BOY_DIALOGUES: string[][] = [
@@ -423,6 +437,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
   scene,
   castShadow,
   currentFloor,
+  grade,
   inGym,
   npcUpdateRef,
   greetTriggerToken,
@@ -430,6 +445,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
   onTeacherGreetingOutcome,
 }) => {
   const currentFloorRef = useRef<FloorNumber>(currentFloor);
+  const gradeRef = useRef<number>(grade);
   const inGymRef = useRef<boolean>(inGym);
   const npcGroupRef = useRef<THREE.Group | null>(null);
   const greetTriggerTokenRef = useRef<number>(greetTriggerToken);
@@ -439,6 +455,10 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
   useEffect(() => {
     currentFloorRef.current = currentFloor;
   }, [currentFloor]);
+
+  useEffect(() => {
+    gradeRef.current = grade;
+  }, [grade]);
 
   useEffect(() => {
     inGymRef.current = inGym;
@@ -587,10 +607,8 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
       };
     });
 
-    const getFloorDoors = (fl: FloorNumber): DoorWaypoint[] => FLOOR_DOOR_WAYPOINTS[fl];
-
     const assignRandomClassroom = (s: DynamicStudentNpc, fl: FloorNumber) => {
-      const doors = getFloorDoors(fl);
+      const doors = getFloorDoors(fl, gradeRef.current);
       const candidates =
         doors.length > 1
           ? doors.map((_, idx) => idx).filter((idx) => idx !== s.lastDoorIdx)
@@ -663,7 +681,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
     };
 
     const resetStudentsForFloor = (fl: FloorNumber) => {
-      const doors = getFloorDoors(fl);
+      const doors = getFloorDoors(fl, gradeRef.current);
       students.forEach((s, idx) => {
         s.bubbleSprite.visible = false;
         s.isSpeakingNow = false;
@@ -962,7 +980,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
     };
 
     const spawnTeacherAtActiveRoom = (subj: SubjectId) => {
-      const spot = TEACHER_ROOM_SPOTS[subj];
+      const spot = getTeacherSpotForSubject(subj);
       teacherState.targetSubject = subj;
       teacherState.lastKnownActive = subj;
       teacherState.x = spot.x;
@@ -986,8 +1004,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
       return currentYaw + diff * (1 - Math.exp(-rate * dt));
     };
 
-    // Initialize students for initial floor
+    // Initialize students for initial floor & grade
     let initializedFloor: FloorNumber = currentFloorRef.current;
+    let initializedGrade: number = gradeRef.current;
     resetStudentsForFloor(initializedFloor);
 
     const updateNpcs: NpcUpdateFn = (dt, elapsed, activeSubject, playerPos, doorRequestsOut) => {
@@ -999,6 +1018,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
       npcGroup.visible = true;
 
       const fl = currentFloorRef.current;
+      const gr = gradeRef.current;
 
       // Decrement per-teacher greeting cooldowns every unpaused frame
       for (const key in teacherCooldowns) {
@@ -1007,9 +1027,10 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
         }
       }
 
-      // Detect floor change -> cleanly reposition students onto this floor's valid doors/corridor!
-      if (fl !== initializedFloor) {
+      // Detect floor or grade change -> cleanly reposition students onto this floor's valid doors/corridor!
+      if (fl !== initializedFloor || gr !== initializedGrade) {
         initializedFloor = fl;
+        initializedGrade = gr;
         resetStudentsForFloor(fl);
         teacherState.wasOnFloor = false;
         clearGreetingPrompt();
@@ -1020,14 +1041,11 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
         }
       }
 
-      doorRequestsOut.alifbe = 0;
-      doorRequestsOut.math = 0;
-      doorRequestsOut.english = 0;
-      doorRequestsOut.pe = 0;
-      doorRequestsOut.cs = 0;
-      doorRequestsOut.science = 0;
+      for (const id of ALL_SUBJECTS) {
+        doorRequestsOut[id] = 0;
+      }
 
-      const doors = getFloorDoors(fl);
+      const doors = getFloorDoors(fl, gr);
 
       // --- 1. Check for Dynamic Same-Gender Hallway Encounters ---
       const activeChattersCount = students.filter((s) => s.state === 'chatting').length;
@@ -1282,8 +1300,8 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
       }
 
       const activeTeacherSubj = teacherState.targetSubject!;
-      const teacherSpot = TEACHER_ROOM_SPOTS[activeTeacherSubj];
-      const teacherDoor = DOOR_BY_SUBJECT[activeTeacherSubj];
+      const teacherSpot = getTeacherSpotForSubject(activeTeacherSubj);
+      const teacherDoor = getDoorForSubject(activeTeacherSubj);
       const activeTeacherMeta = SUBJECT_META[activeTeacherSubj];
       const activeTeacherId = `teacher_${activeTeacherSubj}`;
 

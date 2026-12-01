@@ -6,6 +6,8 @@ import { CS_GRADE_1_LESSONS } from './csGrade1';
 import { SCIENCE_GRADE_1_LESSONS } from './scienceGrade1';
 import { ALIFBE_GRADE_1_LESSONS } from './alifbeGrade1';
 import { PE_GRADE_1_LESSONS } from './peGrade1';
+import { ART_GRADE_1_LESSONS } from './artGrade1';
+import { EXTRA_SUBJECT_LESSONS } from './extraSubjects';
 
 export interface FloorMeta {
   floor: FloorNumber;
@@ -46,8 +48,8 @@ export const FLOOR_META: Record<FloorNumber, FloorMeta> = {
   2: {
     floor: 2,
     title: '2-qavat',
-    subtitle: 'Tillar, Sport va Ijtimoiy fanlar',
-    roomsSummary: 'Ingliz tili, Sport zali, Ona tili, Tarix',
+    subtitle: 'Tillar, Sport, San’at va Ijtimoiy fanlar',
+    roomsSummary: 'Ingliz tili, Sport zali, Tarbiya, Tasviriy san’at, Tarix',
     accentColor: '#059669',
     accentHexNum: 0x10b981,
     wallColorNum: 0xf6fbf8,
@@ -58,13 +60,13 @@ export const FLOOR_META: Record<FloorNumber, FloorMeta> = {
     floorDarkHex: '#D1FAE5',
     medallionBgHex: '#ECFDF5',
     medallionRingHex: '#10B981',
-    medallionSubLabel: '2-QAVAT • TILLAR',
+    medallionSubLabel: '2-QAVAT • TILLAR & SPORT',
   },
   3: {
     floor: 3,
     title: '3-qavat',
-    subtitle: 'Aniq va Tabiiy fanlar',
-    roomsSummary: 'Informatika, Tabiiy fanlar, Fizika',
+    subtitle: 'Aniq, Tabiiy va Texnologik fanlar',
+    roomsSummary: 'Informatika, Tabiiy fanlar, Texnologiya, Fizika, Kimyo',
     accentColor: '#7C3AED',
     accentHexNum: 0x7c3aed,
     wallColorNum: 0xf5f7ff,
@@ -82,6 +84,8 @@ export const FLOOR_META: Record<FloorNumber, FloorMeta> = {
 export interface SubjectMeta {
   id: SubjectId;
   floor: FloorNumber;
+  minGrade: number;
+  maxGrade: number;
   name: string;
   roomName: string;
   teacherName: string;
@@ -96,6 +100,8 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
   alifbe: {
     id: 'alifbe',
     floor: 1,
+    minGrade: 1,
+    maxGrade: 1,
     name: 'Alifbe',
     roomName: 'Alifbe xonasi',
     teacherName: 'Ustoz Dilnoza',
@@ -105,9 +111,25 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     borderTint: '#FECDD3',
     notificationText: 'Hozir Alifbe darsi! Alifbe xonasiga kiring!',
   },
+  ona_tili: {
+    id: 'ona_tili',
+    floor: 1,
+    minGrade: 2,
+    maxGrade: 11,
+    name: "Ona tili va O'qish",
+    roomName: "Ona tili xonasi",
+    teacherName: 'Ustoz Madina',
+    teacherTitle: 'Ona tili va adabiyot o‘qituvchisi',
+    color: '#0891B2',
+    bgTint: '#ECFEFF',
+    borderTint: '#A5F3FC',
+    notificationText: 'Hozir Ona tili darsi! Ona tili xonasiga kiring!',
+  },
   math: {
     id: 'math',
     floor: 1,
+    minGrade: 1,
+    maxGrade: 11,
     name: 'Matematika',
     roomName: 'Matematika xonasi',
     teacherName: 'Ustoz Aziza',
@@ -120,6 +142,8 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
   english: {
     id: 'english',
     floor: 2,
+    minGrade: 1,
+    maxGrade: 11,
     name: 'Ingliz tili',
     roomName: 'Ingliz tili xonasi',
     teacherName: 'Teacher Malika',
@@ -129,9 +153,67 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     borderTint: '#BBF7D0',
     notificationText: 'Hozir Ingliz tili darsi! Ingliz tili xonasiga kiring!',
   },
+  pe: {
+    id: 'pe',
+    floor: 2,
+    minGrade: 1,
+    maxGrade: 11,
+    name: 'Jismoniy tarbiya',
+    roomName: 'Sport zali',
+    teacherName: 'Ustoz Rustam',
+    teacherTitle: 'Jismoniy tarbiya o‘qituvchisi',
+    color: '#0284C7',
+    bgTint: '#F0F9FF',
+    borderTint: '#BAE6FD',
+    notificationText: 'Hozir Jismoniy tarbiya darsi! Sport zaliga kiring!',
+  },
+  tarbiya: {
+    id: 'tarbiya',
+    floor: 2,
+    minGrade: 1,
+    maxGrade: 11,
+    name: 'Tarbiya',
+    roomName: 'Tarbiya xonasi',
+    teacherName: 'Ustoz Barno',
+    teacherTitle: 'Tarbiya fani o‘qituvchisi',
+    color: '#EC4899',
+    bgTint: '#FDF2F8',
+    borderTint: '#FBCFE8',
+    notificationText: 'Hozir Tarbiya darsi! Tarbiya xonasiga kiring!',
+  },
+  art: {
+    id: 'art',
+    floor: 2,
+    minGrade: 1,
+    maxGrade: 7,
+    name: "Tasviriy san'at",
+    roomName: "Tasviriy san'at xonasi",
+    teacherName: 'Ustoz Kamola',
+    teacherTitle: "Tasviriy san'at o'qituvchisi",
+    color: '#9333EA',
+    bgTint: '#FAF5FF',
+    borderTint: '#E9D5FF',
+    notificationText: "Hozir Tasviriy san'at darsi! Tasviriy san'at xonasiga kiring!",
+  },
+  tarix: {
+    id: 'tarix',
+    floor: 2,
+    minGrade: 5,
+    maxGrade: 11,
+    name: 'Tarix',
+    roomName: 'Tarix xonasi',
+    teacherName: 'Ustoz Javohir',
+    teacherTitle: 'Tarix fani o‘qituvchisi',
+    color: '#B45309',
+    bgTint: '#FFFBEB',
+    borderTint: '#FDE68A',
+    notificationText: 'Hozir Tarix darsi! Tarix xonasiga kiring!',
+  },
   cs: {
     id: 'cs',
     floor: 3,
+    minGrade: 1,
+    maxGrade: 11,
     name: 'Informatika',
     roomName: 'Informatika xonasi',
     teacherName: 'Ustoz Sardor',
@@ -144,6 +226,8 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
   science: {
     id: 'science',
     floor: 3,
+    minGrade: 1,
+    maxGrade: 6,
     name: 'Tabiiy fanlar',
     roomName: 'Tabiiy fanlar xonasi',
     teacherName: 'Ustoz Nodir',
@@ -153,17 +237,47 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     borderTint: '#FED7AA',
     notificationText: 'Hozir Tabiiy fanlar darsi! Tabiiy fanlar xonasiga kiring!',
   },
-  pe: {
-    id: 'pe',
-    floor: 2,
-    name: 'Jismoniy tarbiya',
-    roomName: 'Sport zali',
-    teacherName: 'Ustoz Rustam',
-    teacherTitle: 'Jismoniy tarbiya o‘qituvchisi',
-    color: '#0284C7',
+  technology: {
+    id: 'technology',
+    floor: 3,
+    minGrade: 1,
+    maxGrade: 9,
+    name: "Texnologiya / Mohir qo'llar",
+    roomName: 'Texnologiya xonasi',
+    teacherName: 'Ustoz Temur',
+    teacherTitle: 'Texnologiya fani o‘qituvchisi',
+    color: '#CA8A04',
+    bgTint: '#FEFCE8',
+    borderTint: '#FEF08A',
+    notificationText: 'Hozir Texnologiya darsi! Texnologiya xonasiga kiring!',
+  },
+  fizika: {
+    id: 'fizika',
+    floor: 3,
+    minGrade: 6,
+    maxGrade: 11,
+    name: 'Fizika',
+    roomName: 'Fizika laboratoriyasi',
+    teacherName: 'Ustoz Farrux',
+    teacherTitle: 'Fizika o‘qituvchisi',
+    color: '#0369A1',
     bgTint: '#F0F9FF',
     borderTint: '#BAE6FD',
-    notificationText: 'Hozir Jismoniy tarbiya darsi! Sport zaliga kiring!',
+    notificationText: 'Hozir Fizika darsi! Fizika laboratoriyasiga kiring!',
+  },
+  kimyo: {
+    id: 'kimyo',
+    floor: 3,
+    minGrade: 7,
+    maxGrade: 11,
+    name: 'Kimyo va Biologiya',
+    roomName: 'Kimyo/Biologiya laboratoriyasi',
+    teacherName: 'Ustoz Nilufar',
+    teacherTitle: 'Kimyo va biologiya o‘qituvchisi',
+    color: '#059669',
+    bgTint: '#ECFDF5',
+    borderTint: '#A7F3D0',
+    notificationText: 'Hozir Kimyo va Biologiya darsi! Laboratoriyaga kiring!',
   },
 };
 
@@ -195,6 +309,8 @@ export const WORLD_ZONES: WorldZone[] = [
   {
     id: 'alifbe',
     floor: 1,
+    minGrade: 1,
+    maxGrade: 1,
     title: 'Alifbe xonasi',
     shortTitle: 'Alifbe',
     color: '#E11D48',
@@ -206,8 +322,25 @@ export const WORLD_ZONES: WorldZone[] = [
     facingAngle: Math.PI / 2,
   },
   {
+    id: 'ona_tili',
+    floor: 1,
+    minGrade: 2,
+    maxGrade: 11,
+    title: "Ona tili va O'qish xonasi",
+    shortTitle: 'Ona tili',
+    color: '#0891B2',
+    x: -14.8,
+    z: -2.2,
+    triggerX: -12.0,
+    triggerZ: -2.2,
+    triggerRadius: 2.75,
+    facingAngle: Math.PI / 2,
+  },
+  {
     id: 'math',
     floor: 1,
+    minGrade: 1,
+    maxGrade: 11,
     title: 'Matematika xonasi',
     shortTitle: 'Matematika',
     color: '#2563EB',
@@ -258,7 +391,7 @@ export const WORLD_ZONES: WorldZone[] = [
     facingAngle: 0,
   },
 
-  // ==================== 2-QAVAT (Tillar va Ijtimoiy fanlar) ====================
+  // ==================== 2-QAVAT (Tillar, Sport, San'at va Ijtimoiy fanlar) ====================
   {
     id: 'elevator',
     floor: 2,
@@ -275,19 +408,23 @@ export const WORLD_ZONES: WorldZone[] = [
   {
     id: 'english',
     floor: 2,
+    minGrade: 1,
+    maxGrade: 11,
     title: 'Ingliz tili xonasi',
     shortTitle: 'Ingliz tili',
     color: '#16A34A',
     x: -14.8,
-    z: -2.2,
+    z: -5.4,
     triggerX: -12.0,
-    triggerZ: -2.2,
+    triggerZ: -5.4,
     triggerRadius: 2.75,
     facingAngle: Math.PI / 2,
   },
   {
     id: 'pe',
     floor: 2,
+    minGrade: 1,
+    maxGrade: 11,
     title: 'Sport zali',
     shortTitle: 'Sport zali',
     color: '#0284C7',
@@ -299,35 +436,52 @@ export const WORLD_ZONES: WorldZone[] = [
     facingAngle: Math.PI / 2,
   },
   {
-    id: 'ona_tili',
+    id: 'tarbiya',
     floor: 2,
-    title: 'Ona tili xonasi',
-    shortTitle: 'Ona tili',
-    color: '#0891B2',
+    minGrade: 1,
+    maxGrade: 11,
+    title: 'Tarbiya xonasi',
+    shortTitle: 'Tarbiya',
+    color: '#EC4899',
     x: 14.8,
-    z: -5.4,
+    z: -6.8,
     triggerX: 12.0,
-    triggerZ: -5.4,
-    triggerRadius: 2.55,
+    triggerZ: -6.8,
+    triggerRadius: 2.45,
     facingAngle: -Math.PI / 2,
-    comingSoon: true,
+  },
+  {
+    id: 'art',
+    floor: 2,
+    minGrade: 1,
+    maxGrade: 7,
+    title: "Tasviriy san'at xonasi",
+    shortTitle: "Tasviriy san'at",
+    color: '#9333EA',
+    x: 14.8,
+    z: 0.0,
+    triggerX: 12.0,
+    triggerZ: 0.0,
+    triggerRadius: 2.45,
+    facingAngle: -Math.PI / 2,
   },
   {
     id: 'tarix',
     floor: 2,
+    minGrade: 5,
+    maxGrade: 11,
     title: 'Tarix xonasi',
     shortTitle: 'Tarix',
     color: '#B45309',
     x: 14.8,
-    z: 5.4,
+    z: 6.8,
     triggerX: 12.0,
-    triggerZ: 5.4,
-    triggerRadius: 2.55,
+    triggerZ: 6.8,
+    triggerRadius: 2.45,
     facingAngle: -Math.PI / 2,
-    comingSoon: true,
   },
 
-  // ==================== 3-QAVAT (Aniq va Tabiiy fanlar) ====================
+  // ==================== 3-QAVAT (Aniq, Tabiiy va Texnologik fanlar) ====================
   {
     id: 'elevator',
     floor: 3,
@@ -344,6 +498,8 @@ export const WORLD_ZONES: WorldZone[] = [
   {
     id: 'cs',
     floor: 3,
+    minGrade: 1,
+    maxGrade: 11,
     title: 'Informatika xonasi',
     shortTitle: 'Informatika',
     color: '#7C3AED',
@@ -355,8 +511,25 @@ export const WORLD_ZONES: WorldZone[] = [
     facingAngle: Math.PI / 2,
   },
   {
+    id: 'fizika',
+    floor: 3,
+    minGrade: 6,
+    maxGrade: 11,
+    title: 'Fizika laboratoriyasi',
+    shortTitle: 'Fizika',
+    color: '#0369A1',
+    x: -14.8,
+    z: 5.4,
+    triggerX: -12.0,
+    triggerZ: 5.4,
+    triggerRadius: 2.65,
+    facingAngle: Math.PI / 2,
+  },
+  {
     id: 'science',
     floor: 3,
+    minGrade: 1,
+    maxGrade: 6,
     title: 'Tabiiy fanlar xonasi',
     shortTitle: 'Tabiiy fanlar',
     color: '#EA580C',
@@ -368,23 +541,56 @@ export const WORLD_ZONES: WorldZone[] = [
     facingAngle: -Math.PI / 2,
   },
   {
-    id: 'fizika',
+    id: 'kimyo',
     floor: 3,
-    title: 'Fizika laboratoriyasi',
-    shortTitle: 'Fizika',
-    color: '#0284C7',
-    x: -14.8,
+    minGrade: 7,
+    maxGrade: 11,
+    title: 'Kimyo va Biologiya',
+    shortTitle: 'Kimyo/Biologiya',
+    color: '#059669',
+    x: 14.8,
+    z: -5.4,
+    triggerX: 12.0,
+    triggerZ: -5.4,
+    triggerRadius: 2.65,
+    facingAngle: -Math.PI / 2,
+  },
+  {
+    id: 'technology',
+    floor: 3,
+    minGrade: 1,
+    maxGrade: 9,
+    title: "Texnologiya / Mohir qo'llar",
+    shortTitle: 'Texnologiya',
+    color: '#CA8A04',
+    x: 14.8,
     z: 5.4,
-    triggerX: -12.0,
+    triggerX: 12.0,
     triggerZ: 5.4,
-    triggerRadius: 2.55,
-    facingAngle: Math.PI / 2,
-    comingSoon: true,
+    triggerRadius: 2.65,
+    facingAngle: -Math.PI / 2,
   },
 ];
 
-export function getZonesForFloor(floor: FloorNumber): WorldZone[] {
-  return WORLD_ZONES.filter((z) => z.floor === floor);
+export function isZoneAvailableForGrade(zone: WorldZone, grade: number): boolean {
+  if (zone.minGrade !== undefined && grade < zone.minGrade) return false;
+  if (zone.maxGrade !== undefined && grade > zone.maxGrade) return false;
+  return true;
+}
+
+export function getZonesForFloor(floor: FloorNumber, grade?: number): WorldZone[] {
+  return WORLD_ZONES.filter((z) => {
+    if (z.floor !== floor) return false;
+    if (grade !== undefined) {
+      return isZoneAvailableForGrade(z, grade);
+    }
+    return true;
+  });
+}
+
+export function getFloorSummaryForGrade(floor: FloorNumber, grade: number): string {
+  const zones = getZonesForFloor(floor, grade).filter((z) => z.id !== 'elevator');
+  return zones.map((z) => z.shortTitle).join(', ');
 }
 
 // --- Mini-game Round Schemas ---
@@ -1263,6 +1469,127 @@ export type AlifbeRound =
   | AlifbeLetterMatchRound
   | AlifbeInteractiveRound;
 
+export type ArtGameType =
+  | 'canvas_draw'
+  | 'proportion_scale'
+  | 'color_temp_sort'
+  | 'stamp_collage'
+  | 'ornament_pattern'
+  | 'shape_to_art'
+  | 'pixel_grid'
+  | 'symmetry_mirror';
+
+export interface ArtCanvasDrawData {
+  mode: 'trace_sun' | 'trace_waves' | 'splatter_art';
+  guideLabel: string;
+  palette: { id: string; label: string; hex: string }[];
+  defaultColor: string;
+  targetStrokes: number;
+  subjectHint?: string;
+}
+
+export interface ArtProportionScaleData {
+  mode: 'animal_scale' | 'shape_house';
+  leftAnimal?: {
+    emoji: string;
+    label: string;
+    initialScale: number;
+    minTarget: number;
+    maxTarget: number;
+  };
+  rightAnimal?: {
+    emoji: string;
+    label: string;
+    initialScale: number;
+    minTarget: number;
+    maxTarget: number;
+  };
+  houseParts?: {
+    id: 'roof' | 'wall' | 'window' | 'door';
+    label: string;
+    shapeName: string;
+    colorHex: string;
+    slotLabel: string;
+  }[];
+}
+
+export interface ArtColorTempSortData {
+  mode: 'temp_buckets' | 'color_mix';
+  items?: {
+    id: string;
+    emoji: string;
+    label: string;
+    colorName: string;
+    colorHex: string;
+    temp: 'warm' | 'cool';
+  }[];
+  mixPuzzles?: {
+    id: string;
+    prompt: string;
+    colorA: { id: string; name: string; hex: string };
+    colorB: { id: string; name: string; hex: string };
+    choices: { id: string; name: string; hex: string; isCorrect: boolean }[];
+  }[];
+}
+
+export interface ArtStampCollageData {
+  scene: 'autumn_tree' | 'autumn_forest' | 'spring_branch' | 'handprint_bird';
+  stamps: { id: string; emoji: string; label: string; colorHex: string }[];
+  targetCount: number;
+}
+
+export interface ArtOrnamentPatternData {
+  title: string;
+  sequence: {
+    shape: 'circle' | 'triangle' | 'square' | 'diamond' | 'star';
+    colorHex: string;
+    label: string;
+    missing?: boolean;
+  }[];
+  options: {
+    id: string;
+    shape: 'circle' | 'triangle' | 'square' | 'diamond' | 'star';
+    colorHex: string;
+    label: string;
+    isCorrect: boolean;
+  }[];
+}
+
+export interface ArtShapeToArtData {
+  mode: 'snowman_build' | 'winter_scene';
+  parts: { id: string; emoji: string; label: string; hint: string }[];
+}
+
+export interface ArtPixelGridData {
+  title: string;
+  gridSize: number;
+  palette: { id: string; label: string; hex: string }[];
+  targetGrid: string[][];
+}
+
+export interface ArtSymmetryMirrorData {
+  mode: 'butterfly' | 'rocket';
+  guideTitle: string;
+  palette: { id: string; label: string; hex: string }[];
+  defaultColor: string;
+  targetStrokes: number;
+}
+
+export interface ArtRound {
+  kind: ArtGameType;
+  prompt: string;
+  fact: string;
+  teacherHint?: string;
+  canvasData?: ArtCanvasDrawData;
+  proportionData?: ArtProportionScaleData;
+  colorSortData?: ArtColorTempSortData;
+  stampData?: ArtStampCollageData;
+  patternData?: ArtOrnamentPatternData;
+  shapeData?: ArtShapeToArtData;
+  pixelData?: ArtPixelGridData;
+  mirrorData?: ArtSymmetryMirrorData;
+}
+
 export interface LessonPlan {
   subject: SubjectId;
   tier: DifficultyTier;
@@ -1273,6 +1600,7 @@ export interface LessonPlan {
   englishGameType?: EnglishGameType;
   alifbeGameType?: AlifbeGameType;
   peGameType?: PeGameType;
+  artGameType?: ArtGameType;
   topicTitle: string;
   ruleTitle: string;
   explanation: string;
@@ -1290,6 +1618,7 @@ export interface LessonPlan {
   csRounds?: CsRound[];
   scienceRounds?: ScienceRound[];
   peRounds?: PeRound[];
+  artRounds?: ArtRound[];
 }
 
 const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
@@ -2030,6 +2359,12 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ],
       },
     ],
+  },
+  ...EXTRA_SUBJECT_LESSONS,
+  art: {
+    elementary: [...ART_GRADE_1_LESSONS, ...EXTRA_SUBJECT_LESSONS.art.elementary],
+    middle: [...EXTRA_SUBJECT_LESSONS.art.middle],
+    high: [...EXTRA_SUBJECT_LESSONS.art.high],
   },
 };
 

@@ -24,6 +24,7 @@ import { CS_GAME_TITLES } from './CsGrade1MiniGames';
 import { ENGLISH_GAME_TITLES } from './EnglishGrade1MiniGames';
 import { ALIFBE_GAME_TITLES } from './AlifbeGrade1MiniGames';
 import { PE_GAME_TITLES } from './PeGrade1MiniGames';
+import { ART_GAME_TITLES } from './ArtGrade1MiniGames';
 
 interface CurriculumInspectorModalProps {
   onClose: () => void;
@@ -42,16 +43,30 @@ function getLessonGameTypeLabel(subject: SubjectId): string {
   switch (subject) {
     case 'alifbe':
       return "Ovozli Alifbe: Harf topish, So'z yig'ish, Rasm juftlash";
+    case 'ona_tili':
+      return "Imlo, so'z boyligi va gap tuzish viktorinasi";
     case 'math':
       return 'Harakatlanuvchi javob bloklari + Taymer';
     case 'english':
       return "So'zlarni juftlash va Bo'sh joyni to'ldirish";
+    case 'pe':
+      return 'Sport zali: Saf, Estafeta, Gimnastika va Harakatli o‘yinlar';
+    case 'tarbiya':
+      return 'Axloqiy vaziyatlar, odob va hayotiy viktorina';
+    case 'art':
+      return "Tasviriy san'at: Chizish, Ranglar, Kollaj, Naqsh va Simmetriya";
+    case 'tarix':
+      return 'Tarixiy sanalar, shaxslar va sivilizatsiya viktorinasi';
     case 'cs':
       return 'Algoritm bloklarini tartiblash va Mantiq';
     case 'science':
       return "To'g'ri / Noto'g'ri va Tezkor viktorina";
-    case 'pe':
-      return 'Sport zali: Saf, Estafeta, Gimnastika va Harakatli o‘yinlar';
+    case 'technology':
+      return 'Mehnat, loyihalash, xavfsizlik va hunarmandchilik';
+    case 'fizika':
+      return 'Fizik qonunlar, formulalar va tajriba viktorinasi';
+    case 'kimyo':
+      return 'Elementlar, reaksiyalar va laboratoriya viktorinasi';
   }
 }
 
@@ -63,6 +78,7 @@ function getLessonRoundCount(lesson: LessonPlan): number {
     lesson.csRounds?.length ||
     lesson.scienceRounds?.length ||
     lesson.peRounds?.length ||
+    lesson.artRounds?.length ||
     0
   );
 }
@@ -87,25 +103,15 @@ export const CurriculumInspectorModal: React.FC<CurriculumInspectorModalProps> =
   } | null>(null);
 
   const allBySubject = useMemo(() => {
-    return {
-      alifbe: getAllLessonsBySubject('alifbe'),
-      math: getAllLessonsBySubject('math'),
-      english: getAllLessonsBySubject('english'),
-      cs: getAllLessonsBySubject('cs'),
-      science: getAllLessonsBySubject('science'),
-      pe: getAllLessonsBySubject('pe'),
-    };
+    const map = {} as Record<SubjectId, LessonPlan[]>;
+    for (const subj of ALL_SUBJECTS) {
+      map[subj] = getAllLessonsBySubject(subj);
+    }
+    return map;
   }, []);
 
   const totalStats = useMemo(() => {
-    const all = [
-      ...allBySubject.alifbe,
-      ...allBySubject.math,
-      ...allBySubject.english,
-      ...allBySubject.cs,
-      ...allBySubject.science,
-      ...allBySubject.pe,
-    ];
+    const all = ALL_SUBJECTS.flatMap((id) => allBySubject[id]);
     const totalRounds = all.reduce((sum, l) => sum + getLessonRoundCount(l), 0);
     return { totalLessons: all.length, totalRounds };
   }, [allBySubject]);
@@ -154,6 +160,7 @@ export const CurriculumInspectorModal: React.FC<CurriculumInspectorModalProps> =
         ) || []),
         ...(lesson.scienceRounds?.map((r) => `${r.statement} ${r.correctAnswer} ${r.fact}`) || []),
         ...(lesson.peRounds?.map((r) => `${r.prompt} ${r.correctAnswer} ${r.fact}`) || []),
+        ...(lesson.artRounds?.map((r) => `${r.prompt} ${r.fact} ${r.teacherHint ?? ''}`) || []),
       ]
         .join(' ')
         .toLowerCase();
@@ -197,7 +204,7 @@ export const CurriculumInspectorModal: React.FC<CurriculumInspectorModalProps> =
           {/* Subject Tabs + Level Filter + Search */}
           <div className="px-5 sm:px-6 py-3.5 border-b border-slate-200 bg-white flex flex-col gap-3">
             {/* Subject Switcher */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
               {ALL_SUBJECTS.map((subj) => {
                 const meta = SUBJECT_META[subj];
                 const count = allBySubject[subj].length;
@@ -809,6 +816,42 @@ export const CurriculumInspectorModal: React.FC<CurriculumInspectorModalProps> =
                               {round.teacherHint && (
                                 <div className="text-xs text-sky-800/90">
                                   <strong>Ustoz Rustam maslahati:</strong> {round.teacherHint}
+                                </div>
+                              )}
+                            </div>
+                            <div className="text-xs text-slate-600">
+                              <strong>Fakt:</strong> {round.fact}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {/* ART ROUNDS */}
+                    {activeLesson.artRounds && (
+                      <div className="space-y-3">
+                        {activeLesson.artRounds.map((round, i) => (
+                          <div
+                            key={i}
+                            className="rounded-2xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/50"
+                          >
+                            <div className="flex items-center justify-between text-xs text-slate-500">
+                              <span className="font-bold text-slate-700">Raund {i + 1}</span>
+                              <span>{ART_GAME_TITLES[round.kind] ?? "Tasviriy san'at o'yini"}</span>
+                            </div>
+                            <div className="text-sm sm:text-base font-bold text-slate-900">
+                              {round.prompt}
+                            </div>
+                            <div className="rounded-xl bg-purple-50/80 border border-purple-200 px-3.5 py-2.5 text-xs sm:text-sm text-purple-950 space-y-1">
+                              <div className="font-bold flex items-center gap-1.5">
+                                <Gamepad2 className="w-4 h-4 text-purple-600 shrink-0" />
+                                <span>
+                                  Interaktiv ijodiy o&apos;yin:{' '}
+                                  {ART_GAME_TITLES[round.kind] ?? round.kind}
+                                </span>
+                              </div>
+                              {round.teacherHint && (
+                                <div className="text-xs text-purple-800/90">
+                                  <strong>Ustoz Kamola maslahati:</strong> {round.teacherHint}
                                 </div>
                               )}
                             </div>

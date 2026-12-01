@@ -27,7 +27,7 @@ import {
   recordDailyHistory,
   saveProfile,
 } from './utils/storage';
-import { FLOOR_META, getLessonForPlayer, SUBJECT_META } from './data/curriculum';
+import { getFloorSummaryForGrade, getLessonForPlayer, SUBJECT_META } from './data/curriculum';
 import { ALL_AWARDS, evaluateNewlyUnlockedAwards } from './data/awards';
 import {
   getClaimableRewardsCount,
@@ -763,9 +763,15 @@ export default function App() {
     const safeCorrect = Math.max(0, Math.min(safeTotal, Math.floor(correctCount)));
     const isPerfect = safeCorrect >= safeTotal;
     const isGreat = safeCorrect >= Math.max(1, Math.ceil(safeTotal * 0.75));
-    const countsForMath = isGreat && (finishedSubject === 'math' || finishedSubject === 'cs');
+    const countsForMath =
+      isGreat &&
+      (finishedSubject === 'math' || finishedSubject === 'cs' || finishedSubject === 'fizika');
     const countsForLanguage =
-      isGreat && (finishedSubject === 'alifbe' || finishedSubject === 'english');
+      isGreat &&
+      (finishedSubject === 'alifbe' ||
+        finishedSubject === 'ona_tili' ||
+        finishedSubject === 'english' ||
+        finishedSubject === 'tarix');
     const countsForSport = isGreat && finishedSubject === 'pe';
     const gainedXp = 35 + (isPerfect ? 15 : 0);
 
@@ -958,6 +964,7 @@ export default function App() {
     grade: number,
     shirtColor: string
   ) => {
+    const nextOrder = getSubjectOrderForGrade(grade);
     setProfile((prev) => ({
       ...prev,
       name,
@@ -966,6 +973,7 @@ export default function App() {
       gender,
       grade,
       shirtColor,
+      activeSubjectIndex: prev.activeSubjectIndex % nextOrder.length,
       equipped: filterEquippedForGender(prev.equipped, gender),
     }));
   };
@@ -1005,6 +1013,7 @@ export default function App() {
       <Suspense fallback={<SchoolLoadingFallback />}>
         <SchoolCanvas3D
           currentFloor={currentFloor}
+          grade={profile.grade}
           gender={profile.gender}
           shirtColor={profile.shirtColor}
           equipped={profile.equipped}
@@ -1163,7 +1172,7 @@ export default function App() {
             </div>
             {elevatorTransition && (
               <div className="text-sm font-medium text-slate-500 mt-1.5">
-                {FLOOR_META[elevatorTransition.targetFloor].roomsSummary}
+                {getFloorSummaryForGrade(elevatorTransition.targetFloor, profile.grade)}
               </div>
             )}
           </div>
@@ -1176,6 +1185,7 @@ export default function App() {
           <LiftModal
             currentFloor={currentFloor}
             activeSubject={activeSubject}
+            grade={profile.grade}
             onSelectFloor={handleSelectFloor}
             onClose={closeModalAndNudge}
           />

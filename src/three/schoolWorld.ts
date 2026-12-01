@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FloorNumber, LeaderboardRow, SubjectId, TrashKind, WorldZone } from '../types';
 import { ELEVATOR_TRIGGER, FLOOR_META, getZonesForFloor, SUBJECT_META } from '../data/curriculum';
+import { getSubjectOrderForGrade } from '../utils/storage';
 import {
   createAwningTexture,
   createChalkboardTexture,
@@ -68,11 +69,17 @@ interface ClassroomVisualMeta {
   boardOffsetX: number;
 }
 
-const CLASSROOM_VISUALS: Record<string, ClassroomVisualMeta> = {
+const CLASSROOM_VISUALS: Record<SubjectId, ClassroomVisualMeta> = {
   alifbe: {
     subtitle: '1-SINF • HARFLAR, OVOZ VA SO‘ZLAR',
     formula: 'A · O · I · U',
     boardLabel: 'ALIFBE',
+    boardOffsetX: -3.4,
+  },
+  ona_tili: {
+    subtitle: '2–11-SINF • ONA TILI VA ADABIYOT',
+    formula: 'Gap · Imlo · Ma’no',
+    boardLabel: 'ONA TILI',
     boardOffsetX: -3.4,
   },
   math: {
@@ -87,6 +94,30 @@ const CLASSROOM_VISUALS: Record<string, ClassroomVisualMeta> = {
     boardLabel: 'ENGLISH CLASS',
     boardOffsetX: -3.4,
   },
+  pe: {
+    subtitle: '1–11-SINF • HARAKAT, GIMNASTIKA VA O‘YINLAR',
+    formula: 'SPORT • KUCH • CHAQQONLIK',
+    boardLabel: 'SPORT ZALI',
+    boardOffsetX: -3.1,
+  },
+  tarbiya: {
+    subtitle: '1–11-SINF • ODOB, AXLOQ VA QADRIYATLAR',
+    formula: 'Hurmat · Halollik',
+    boardLabel: 'TARBIYA',
+    boardOffsetX: 3.3,
+  },
+  art: {
+    subtitle: '1–7-SINF • CHIZISH, RANGLAR VA IJOD',
+    formula: 'Qizil · Sariq · Ko‘k',
+    boardLabel: 'TASVIRIY SAN’AT',
+    boardOffsetX: 3.3,
+  },
+  tarix: {
+    subtitle: '5–11-SINF • VATAN VA JAHON TARIXI',
+    formula: 'Buyuk Ipak Yo‘li',
+    boardLabel: 'TARIX',
+    boardOffsetX: -3.3,
+  },
   cs: {
     subtitle: '1–11-SINF • ALGORITM VA KODLASH',
     formula: '0101 -> CODE',
@@ -94,33 +125,27 @@ const CLASSROOM_VISUALS: Record<string, ClassroomVisualMeta> = {
     boardOffsetX: -3.3,
   },
   science: {
-    subtitle: '1–11-SINF • FIZIKA, KIMYO, TABIAT',
-    formula: 'H2O + O2 + NUR',
+    subtitle: '1–6-SINF • TABIAT, EKOLOGIYA VA OLAM',
+    formula: 'Suv · Havo · Quyosh',
     boardLabel: 'TABIIY FANLAR',
     boardOffsetX: 3.3,
   },
-  pe: {
-    subtitle: '1–11-SINF • HARAKAT, GIMNASTIKA VA O‘YINLAR',
-    formula: 'SPORT • KUCH • CHAQQONLIK',
-    boardLabel: 'SPORT ZALI',
-    boardOffsetX: -3.1,
-  },
-  ona_tili: {
-    subtitle: 'TEZ KUNDA OCHILADI',
-    formula: 'Ona tili va adabiyot',
-    boardLabel: 'TEZ KUNDA',
-    boardOffsetX: 3.3,
-  },
-  tarix: {
-    subtitle: 'TEZ KUNDA OCHILADI',
-    formula: 'Buyuk Ipak Yo‘li',
-    boardLabel: 'TEZ KUNDA',
+  technology: {
+    subtitle: '1–9-SINF • MOHIR QO‘LLAR VA DIZAYN',
+    formula: 'Chizma · Hunarmandlik',
+    boardLabel: 'TEXNOLOGIYA',
     boardOffsetX: -3.3,
   },
   fizika: {
-    subtitle: 'TEZ KUNDA OCHILADI',
+    subtitle: '6–11-SINF • MEXANIKA, OPTIKA VA ELEKTR',
     formula: 'F = m · a',
-    boardLabel: 'TEZ KUNDA',
+    boardLabel: 'FIZIKA',
+    boardOffsetX: -3.3,
+  },
+  kimyo: {
+    subtitle: '7–11-SINF • KIMYO VA BIOLOGIYA',
+    formula: 'H₂O · DNK · Reaksiya',
+    boardLabel: 'KIMYO / BIOLOGIYA',
     boardOffsetX: 3.3,
   },
 };
@@ -128,10 +153,11 @@ const CLASSROOM_VISUALS: Record<string, ClassroomVisualMeta> = {
 export function buildSchoolWorld(
   floor: FloorNumber,
   maxAnisotropy: number,
-  castShadow: boolean
+  castShadow: boolean,
+  grade = 5
 ): SchoolWorldHandle {
   const floorMeta = FLOOR_META[floor];
-  const floorZones = getZonesForFloor(floor);
+  const floorZones = getZonesForFloor(floor, grade);
 
   const group = new THREE.Group();
   const geometries: THREE.BufferGeometry[] = [];
@@ -483,7 +509,17 @@ export function buildSchoolWorld(
     scheduleInnerTrim.position.set(0, 2.48, 0.18);
     scheduleGroup.add(scheduleInnerTrim);
 
-    const scheduleBoardTex = trackTex(createScheduleBoardTexture(maxAnisotropy));
+    const scheduleRows = getSubjectOrderForGrade(grade).map((subjId, idx) => {
+      const meta = SUBJECT_META[subjId];
+      return {
+        num: `${idx + 1}-soat`,
+        label: meta.name,
+        floor: `${meta.floor}-qavat`,
+        color: meta.color,
+        bg: meta.bgTint,
+      };
+    });
+    const scheduleBoardTex = trackTex(createScheduleBoardTexture(maxAnisotropy, scheduleRows));
     const scheduleBoardMesh = new THREE.Mesh(
       trackGeo(new THREE.BoxGeometry(3.16, 2.02, 0.06)),
       trackMat(new THREE.MeshStandardMaterial({ map: scheduleBoardTex, roughness: 0.42, metalness: 0.03 }))
@@ -791,17 +827,65 @@ export function buildSchoolWorld(
     });
   }
 
-  // Floor 2 & 3 North Wall thematic showcase panels flanking the Lift
+  // Floor 2 & 3 North Wall thematic showcase panels flanking the Lift (strictly grade-aware)
   if (floor === 2 || floor === 3) {
+    const activeSet = new Set(getSubjectOrderForGrade(grade));
     const posters =
       floor === 2
         ? [
-            { x: -8.0, title: 'TILLAR VA MADANIYAT', sub: 'Ingliz tili • Ona tili', accent: '#059669', bg: '#ECFDF5' },
-            { x: 8.0, title: 'TARIX VA MEROS', sub: 'Vatanimiz tarixi • Tez kunda', accent: '#B45309', bg: '#FFFBEB' },
+            {
+              x: -8.0,
+              title: 'TILLAR VA MADANIYAT',
+              sub: [
+                'Ingliz tili',
+                'Tarbiya',
+                activeSet.has('art') ? 'Tasviriy san’at' : null,
+              ]
+                .filter(Boolean)
+                .join(' • '),
+              accent: '#059669',
+              bg: '#ECFDF5',
+            },
+            activeSet.has('tarix')
+              ? {
+                  x: 8.0,
+                  title: 'TARIX VA MEROS',
+                  sub: 'Vatan va Jahon tarixi',
+                  accent: '#B45309',
+                  bg: '#FFFBEB',
+                }
+              : {
+                  x: 8.0,
+                  title: 'SPORT VA SALOMATLIK',
+                  sub: 'Jismoniy tarbiya • Sog‘lom avlod',
+                  accent: '#0284C7',
+                  bg: '#F0F9FF',
+                },
           ]
         : [
-            { x: -8.0, title: 'RAQAMLI KELAJAK', sub: 'Informatika va Dasturlash', accent: '#7C3AED', bg: '#F5F3FF' },
-            { x: 8.0, title: 'FAN VA TABIAT', sub: 'Tabiiy fanlar • Fizika', accent: '#0284C7', bg: '#F0F9FF' },
+            {
+              x: -8.0,
+              title: 'RAQAMLI KELAJAK',
+              sub: [
+                'Informatika',
+                activeSet.has('technology') ? 'Texnologiya' : 'Dasturlash',
+              ].join(' • '),
+              accent: '#7C3AED',
+              bg: '#F5F3FF',
+            },
+            {
+              x: 8.0,
+              title: 'FAN VA TABIAT',
+              sub: [
+                activeSet.has('science') ? 'Tabiiy fanlar' : null,
+                activeSet.has('fizika') ? 'Fizika' : null,
+                activeSet.has('kimyo') ? 'Kimyo/Biologiya' : null,
+              ]
+                .filter(Boolean)
+                .join(' • '),
+              accent: '#0284C7',
+              bg: '#F0F9FF',
+            },
           ];
 
     posters.forEach((p) => {
@@ -853,9 +937,6 @@ export function buildSchoolWorld(
   const doorKnobMat = trackMat(
     new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.2, metalness: 0.88 })
   );
-  const comingSoonLockMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.38, metalness: 0.65 })
-  );
 
   const classroomZones = floorZones.filter(
     (z) =>
@@ -865,8 +946,12 @@ export function buildSchoolWorld(
       z.id !== 'leaderboard'
   );
 
+  const placedBoardWorldZsWest: number[] = [];
+  const placedBoardWorldZsEast: number[] = [];
+
   classroomZones.forEach((zone) => {
-    const visual = CLASSROOM_VISUALS[zone.id] ?? {
+    const subjId = zone.id as SubjectId;
+    const visual = CLASSROOM_VISUALS[subjId] ?? {
       subtitle: 'DARS XONASI',
       formula: zone.shortTitle,
       boardLabel: zone.shortTitle.toUpperCase(),
@@ -887,13 +972,11 @@ export function buildSchoolWorld(
     const accentMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: new THREE.Color(zone.color),
-        roughness: zone.comingSoon ? 0.58 : 0.38,
+        roughness: 0.38,
         metalness: 0.12,
       })
     );
-    const doorLeafColor = zone.comingSoon
-      ? new THREE.Color('#94A3B8').lerp(new THREE.Color(zone.color), 0.25)
-      : new THREE.Color(zone.color).lerp(new THREE.Color('#ffffff'), 0.22);
+    const doorLeafColor = new THREE.Color(zone.color).lerp(new THREE.Color('#ffffff'), 0.22);
     const doorLeafMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: doorLeafColor,
@@ -918,180 +1001,141 @@ export function buildSchoolWorld(
     topLintel.castShadow = castShadow;
     doorGroup.add(topLintel);
 
-    if (zone.comingSoon) {
-      // Closed decorative door with centered metallic lock emblem
-      const closedLeft = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.24, 3.55, 0.16)), doorLeafMat);
-      closedLeft.position.set(-0.65, 1.78, 0.18);
-      closedLeft.castShadow = castShadow;
-      doorGroup.add(closedLeft);
-
-      const closedRight = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.24, 3.55, 0.16)), doorLeafMat);
-      closedRight.position.set(0.65, 1.78, 0.18);
-      closedRight.castShadow = castShadow;
-      doorGroup.add(closedRight);
-
-      // Decorative cross-bar lock plate across closed doors
-      const lockPlate = new THREE.Mesh(
-        trackGeo(new THREE.BoxGeometry(0.92, 0.42, 0.12)),
-        comingSoonLockMat
-      );
-      lockPlate.position.set(0, 1.72, 0.3);
-      doorGroup.add(lockPlate);
-
-      const lockStud = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.24, 0.14)), doorKnobMat);
-      lockStud.position.set(0, 1.72, 0.34);
-      doorGroup.add(lockStud);
-
-      // Overhead signboard: "Ona tili • Tez kunda" / "Tarix • Tez kunda" / "Fizika • Tez kunda"
-      const signTex = trackTex(
-        createSignboardTexture(`${zone.shortTitle} • Tez kunda`, 'BU XONA TEZ ORADA OCHILADI', zone.color, maxAnisotropy)
-      );
-      const signBoard = new THREE.Mesh(
-        trackGeo(new THREE.BoxGeometry(5.0, 1.25, 0.22)),
-        trackMat(new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.38, metalness: 0.05 }))
-      );
-      signBoard.position.set(0, 4.78, 0.32);
-      signBoard.castShadow = castShadow;
-      doorGroup.add(signBoard);
-
-      // Subtle muted floor ring for decorative door
-      const mutedRing = new THREE.Mesh(
-        trackGeo(new THREE.TorusGeometry(1.55, 0.09, 10, 36)),
-        trackMat(
-          new THREE.MeshStandardMaterial({
-            color: 0x94a3b8,
-            emissive: 0x64748b,
-            emissiveIntensity: 0.15,
-            roughness: 0.45,
-          })
-        )
-      );
-      mutedRing.rotation.x = Math.PI / 2;
-      mutedRing.position.set(zone.triggerX, 0.07, zone.triggerZ);
-      group.add(mutedRing);
-    } else {
-      const subjId = zone.id as SubjectId;
-
-      // Dark recessed doorway interior
-      const recessBacking = new THREE.Mesh(
-        trackGeo(new THREE.PlaneGeometry(2.68, 3.62)),
-        interiorPortalMat
-      );
-      recessBacking.position.set(0, 1.81, 0.04);
-      doorGroup.add(recessBacking);
-
-      const interiorFloorHint = new THREE.Mesh(
-        trackGeo(new THREE.PlaneGeometry(2.62, 1.1)),
-        interiorGlowMat
-      );
-      interiorFloorHint.position.set(0, 0.55, 0.055);
-      doorGroup.add(interiorFloorHint);
-
-      // Hinged Double Doors
-      const leftPivot = new THREE.Group();
-      leftPivot.position.set(-1.3, 0, 0.18);
-      doorGroup.add(leftPivot);
-
-      const rightPivot = new THREE.Group();
-      rightPivot.position.set(1.3, 0, 0.18);
-      doorGroup.add(rightPivot);
-
-      (
-        [
-          { pivot: leftPivot, offsetX: 0.64, handleX: 1.06 },
-          { pivot: rightPivot, offsetX: -0.64, handleX: -1.06 },
-        ] as const
-      ).forEach(({ pivot, offsetX, handleX }) => {
-        const leaf = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.24, 3.55, 0.16)), doorLeafMat);
-        leaf.position.set(offsetX, 1.78, 0);
-        leaf.castShadow = castShadow;
-        pivot.add(leaf);
-
-        const pane = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 1.1, 0.2)), glassMat);
-        pane.position.set(offsetX, 2.45, 0);
-        pivot.add(pane);
-
-        const handle = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.09, 10, 10)), doorKnobMat);
-        handle.position.set(handleX, 1.6, 0.13);
-        pivot.add(handle);
-      });
-
-      doorHinges[subjId] = {
-        leftPivot,
-        rightPivot,
-        openAmount: 0,
-        triggerX: zone.triggerX,
-        triggerZ: zone.triggerZ,
-      };
-
-      const signTex = trackTex(
-        createSignboardTexture(zone.title.toUpperCase(), visual.subtitle, zone.color, maxAnisotropy)
-      );
-      const signBoard = new THREE.Mesh(
-        trackGeo(new THREE.BoxGeometry(5.0, 1.25, 0.22)),
-        trackMat(new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.35, metalness: 0.05 }))
-      );
-      signBoard.position.set(0, 4.78, 0.32);
-      signBoard.castShadow = castShadow;
-      doorGroup.add(signBoard);
-
-      // Glowing floor trigger ring & disc
-      const ring = new THREE.Mesh(
-        trackGeo(new THREE.TorusGeometry(1.75, 0.13, 12, 42)),
-        trackMat(
-          new THREE.MeshStandardMaterial({
-            color: new THREE.Color(zone.color),
-            emissive: new THREE.Color(zone.color),
-            emissiveIntensity: 0.35,
-            roughness: 0.25,
-            metalness: 0.2,
-          })
-        )
-      );
-      ring.rotation.x = Math.PI / 2;
-      ring.position.set(zone.triggerX, 0.09, zone.triggerZ);
-      group.add(ring);
-
-      const glowDisc = new THREE.Mesh(
-        trackGeo(new THREE.CircleGeometry(1.68, 36)),
-        trackMat(
-          new THREE.MeshBasicMaterial({
-            color: new THREE.Color(zone.color),
-            transparent: true,
-            opacity: 0.14,
-            depthWrite: false,
-          })
-        )
-      );
-      glowDisc.rotation.x = -Math.PI / 2;
-      glowDisc.position.set(zone.triggerX, 0.03, zone.triggerZ);
-      group.add(glowDisc);
-
-      doorFloorPads[subjId] = { ring, glowDisc, color: zone.color, zone };
-    }
-
-    // Side chalkboard & mini desk display beside each doorway
-    const boardTex = trackTex(createChalkboardTexture(visual.formula, visual.boardLabel, maxAnisotropy));
-    const boardMesh = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(2.4, 1.32, 0.12)),
-      trackMat(new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.8, metalness: 0.02 }))
+    // Dark recessed doorway interior
+    const recessBacking = new THREE.Mesh(
+      trackGeo(new THREE.PlaneGeometry(2.68, 3.62)),
+      interiorPortalMat
     );
-    boardMesh.position.set(visual.boardOffsetX, 2.65, 0.16);
-    doorGroup.add(boardMesh);
+    recessBacking.position.set(0, 1.81, 0.04);
+    doorGroup.add(recessBacking);
 
-    const boardFrame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.58, 1.48, 0.08)), woodTrimMat);
-    boardFrame.position.set(visual.boardOffsetX, 2.65, 0.1);
-    doorGroup.add(boardFrame);
+    const interiorFloorHint = new THREE.Mesh(
+      trackGeo(new THREE.PlaneGeometry(2.62, 1.1)),
+      interiorGlowMat
+    );
+    interiorFloorHint.position.set(0, 0.55, 0.055);
+    doorGroup.add(interiorFloorHint);
 
-    const deskTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.35, 0.1, 0.7)), deskWoodMat);
-    deskTop.position.set(visual.boardOffsetX, 1.05, 0.65);
-    deskTop.castShadow = castShadow;
-    doorGroup.add(deskTop);
-    [-0.54, 0.54].forEach((lx) => {
-      const leg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.08, 1.02, 0.54)), metalLegMat);
-      leg.position.set(visual.boardOffsetX + lx, 0.51, 0.65);
-      doorGroup.add(leg);
+    // Hinged Double Doors
+    const leftPivot = new THREE.Group();
+    leftPivot.position.set(-1.3, 0, 0.18);
+    doorGroup.add(leftPivot);
+
+    const rightPivot = new THREE.Group();
+    rightPivot.position.set(1.3, 0, 0.18);
+    doorGroup.add(rightPivot);
+
+    (
+      [
+        { pivot: leftPivot, offsetX: 0.64, handleX: 1.06 },
+        { pivot: rightPivot, offsetX: -0.64, handleX: -1.06 },
+      ] as const
+    ).forEach(({ pivot, offsetX, handleX }) => {
+      const leaf = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.24, 3.55, 0.16)), doorLeafMat);
+      leaf.position.set(offsetX, 1.78, 0);
+      leaf.castShadow = castShadow;
+      pivot.add(leaf);
+
+      const pane = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 1.1, 0.2)), glassMat);
+      pane.position.set(offsetX, 2.45, 0);
+      pivot.add(pane);
+
+      const handle = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.09, 10, 10)), doorKnobMat);
+      handle.position.set(handleX, 1.6, 0.13);
+      pivot.add(handle);
     });
+
+    doorHinges[subjId] = {
+      leftPivot,
+      rightPivot,
+      openAmount: 0,
+      triggerX: zone.triggerX,
+      triggerZ: zone.triggerZ,
+    };
+
+    const signTex = trackTex(
+      createSignboardTexture(zone.title.toUpperCase(), visual.subtitle, zone.color, maxAnisotropy)
+    );
+    const signBoard = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(5.0, 1.25, 0.22)),
+      trackMat(new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.35, metalness: 0.05 }))
+    );
+    signBoard.position.set(0, 4.78, 0.32);
+    signBoard.castShadow = castShadow;
+    doorGroup.add(signBoard);
+
+    // Glowing floor trigger ring & disc
+    const ring = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.75, 0.13, 12, 42)),
+      trackMat(
+        new THREE.MeshStandardMaterial({
+          color: new THREE.Color(zone.color),
+          emissive: new THREE.Color(zone.color),
+          emissiveIntensity: 0.35,
+          roughness: 0.25,
+          metalness: 0.2,
+        })
+      )
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(zone.triggerX, 0.09, zone.triggerZ);
+    group.add(ring);
+
+    const glowDisc = new THREE.Mesh(
+      trackGeo(new THREE.CircleGeometry(1.68, 36)),
+      trackMat(
+        new THREE.MeshBasicMaterial({
+          color: new THREE.Color(zone.color),
+          transparent: true,
+          opacity: 0.14,
+          depthWrite: false,
+        })
+      )
+    );
+    glowDisc.rotation.x = -Math.PI / 2;
+    glowDisc.position.set(zone.triggerX, 0.03, zone.triggerZ);
+    group.add(glowDisc);
+
+    doorFloorPads[subjId] = { ring, glowDisc, color: zone.color, zone };
+
+    // Side chalkboard & mini desk display beside each doorway (skip/flip cleanly if colliding with another door/plant)
+    const sameWallDoors = classroomZones.filter((other) => (other.x < 0) === isWest);
+    const placedBoards = isWest ? placedBoardWorldZsWest : placedBoardWorldZsEast;
+    const candidateOffsets = [visual.boardOffsetX, -visual.boardOffsetX];
+    const chosenOffsetX = candidateOffsets.find((offsetX) => {
+      const worldZ = isWest ? zone.z - offsetX : zone.z + offsetX;
+      if (Math.abs(worldZ) > 9.2) return false;
+      if (sameWallDoors.some((d) => Math.abs(worldZ - d.z) < 3.4)) return false;
+      if (placedBoards.some((pz) => Math.abs(worldZ - pz) < 2.8)) return false;
+      return true;
+    });
+
+    if (chosenOffsetX !== undefined) {
+      const worldZ = isWest ? zone.z - chosenOffsetX : zone.z + chosenOffsetX;
+      placedBoards.push(worldZ);
+
+      const boardTex = trackTex(createChalkboardTexture(visual.formula, visual.boardLabel, maxAnisotropy));
+      const boardMesh = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(2.4, 1.32, 0.12)),
+        trackMat(new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.8, metalness: 0.02 }))
+      );
+      boardMesh.position.set(chosenOffsetX, 2.65, 0.16);
+      doorGroup.add(boardMesh);
+
+      const boardFrame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.58, 1.48, 0.08)), woodTrimMat);
+      boardFrame.position.set(chosenOffsetX, 2.65, 0.1);
+      doorGroup.add(boardFrame);
+
+      const deskTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.35, 0.1, 0.7)), deskWoodMat);
+      deskTop.position.set(chosenOffsetX, 1.05, 0.65);
+      deskTop.castShadow = castShadow;
+      doorGroup.add(deskTop);
+      [-0.54, 0.54].forEach((lx) => {
+        const leg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.08, 1.02, 0.54)), metalLegMat);
+        leg.position.set(chosenOffsetX + lx, 0.51, 0.65);
+        doorGroup.add(leg);
+      });
+    }
   });
 
   // =========================================================================
@@ -1152,35 +1196,58 @@ export function buildSchoolWorld(
     new THREE.MeshStandardMaterial({ color: floorMeta.lockerVentColorNum, roughness: 0.5 })
   );
 
-  const lockerBays: { side: -1 | 1; centerZ: number }[] =
+  type LockerBay =
+    | { axis: 'side'; side: -1 | 1; centerZ: number }
+    | { axis: 'north'; centerX: number };
+
+  const lockerBays: LockerBay[] =
     floor === 1
       ? [
-          { side: -1, centerZ: 6.2 },
-          { side: 1, centerZ: 6.2 },
+          { axis: 'side', side: -1, centerZ: 6.2 },
+          { axis: 'side', side: 1, centerZ: 6.2 },
         ]
-      : floor === 2
-      ? [{ side: -1, centerZ: -7.2 }]
-      : [{ side: 1, centerZ: 5.4 }];
+      : [{ axis: 'north', centerX: 4.2 }];
 
-  lockerBays.forEach(({ side, centerZ }) => {
-    for (let i = -1; i <= 1; i++) {
-      const lx = side * (HALL_W / 2 - 0.45);
-      const lz = centerZ + i * 1.15;
-      const locker = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, 2.4, 1.05)), lockerMat);
-      locker.position.set(lx, 1.2, lz);
-      locker.castShadow = castShadow;
-      group.add(locker);
+  lockerBays.forEach((bay) => {
+    if (bay.axis === 'side') {
+      for (let i = -1; i <= 1; i++) {
+        const lx = bay.side * (HALL_W / 2 - 0.45);
+        const lz = bay.centerZ + i * 1.15;
+        const locker = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, 2.4, 1.05)), lockerMat);
+        locker.position.set(lx, 1.2, lz);
+        locker.castShadow = castShadow;
+        group.add(locker);
 
-      const vent = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.08, 0.25, 0.65)), lockerVentMat);
-      vent.position.set(lx - side * 0.38, 2.0, lz);
-      group.add(vent);
+        const vent = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.08, 0.25, 0.65)), lockerVentMat);
+        vent.position.set(lx - bay.side * 0.38, 2.0, lz);
+        group.add(vent);
+      }
+      colliders.push({
+        minX: bay.side === -1 ? -15 : 13.7,
+        maxX: bay.side === -1 ? -13.7 : 15,
+        minZ: bay.centerZ - 2.0,
+        maxZ: bay.centerZ + 2.0,
+      });
+    } else {
+      for (let i = -1; i <= 1; i++) {
+        const lx = bay.centerX + i * 1.15;
+        const lz = -HALL_D / 2 + 0.45;
+        const locker = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.05, 2.4, 0.75)), lockerMat);
+        locker.position.set(lx, 1.2, lz);
+        locker.castShadow = castShadow;
+        group.add(locker);
+
+        const vent = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.65, 0.25, 0.08)), lockerVentMat);
+        vent.position.set(lx, 2.0, lz + 0.38);
+        group.add(vent);
+      }
+      colliders.push({
+        minX: bay.centerX - 1.85,
+        maxX: bay.centerX + 1.85,
+        minZ: -13.0,
+        maxZ: -12.0,
+      });
     }
-    colliders.push({
-      minX: side === -1 ? -15 : 13.7,
-      maxX: side === -1 ? -13.7 : 15,
-      minZ: centerZ - 2.0,
-      maxZ: centerZ + 2.0,
-    });
   });
 
   // Two welcoming wooden benches near South wall

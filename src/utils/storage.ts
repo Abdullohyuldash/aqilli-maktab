@@ -18,11 +18,44 @@ import {
   syncProfileDailyState,
 } from '../data/gamification';
 
-export const SUBJECT_ORDER: SubjectId[] = ['math', 'english', 'cs', 'science'];
-export const ALL_SUBJECTS: SubjectId[] = ['alifbe', 'math', 'english', 'cs', 'science', 'pe'];
+export const ALL_SUBJECTS: SubjectId[] = [
+  'alifbe',
+  'ona_tili',
+  'math',
+  'english',
+  'tarbiya',
+  'art',
+  'tarix',
+  'cs',
+  'science',
+  'technology',
+  'fizika',
+  'kimyo',
+  'pe',
+];
+
+const SUBJECT_GRADE_BOUNDS: Record<SubjectId, [number, number]> = {
+  alifbe: [1, 1],
+  ona_tili: [2, 11],
+  math: [1, 11],
+  english: [1, 11],
+  tarbiya: [1, 11],
+  art: [1, 7],
+  tarix: [5, 11],
+  cs: [1, 11],
+  science: [1, 6],
+  technology: [1, 9],
+  fizika: [6, 11],
+  kimyo: [7, 11],
+  pe: [1, 11],
+};
 
 export function getSubjectOrderForGrade(grade: number): SubjectId[] {
-  return grade === 1 ? ALL_SUBJECTS : SUBJECT_ORDER;
+  const safeGrade = Number.isFinite(grade) ? Math.max(1, Math.min(11, Math.round(grade))) : 5;
+  return ALL_SUBJECTS.filter((id) => {
+    const [min, max] = SUBJECT_GRADE_BOUNDS[id];
+    return safeGrade >= min && safeGrade <= max;
+  });
 }
 
 export const SHIRT_COLORS: ShirtColorOption[] = [
@@ -331,14 +364,19 @@ export const DEFAULT_STATS: PlayerStats = {
 };
 
 export function createEmptySubjectStats(): Record<SubjectId, SubjectAccuracyStat> {
-  return {
-    alifbe: { completed: 0, correct: 0, totalQuestions: 0 },
-    math: { completed: 0, correct: 0, totalQuestions: 0 },
-    english: { completed: 0, correct: 0, totalQuestions: 0 },
-    cs: { completed: 0, correct: 0, totalQuestions: 0 },
-    science: { completed: 0, correct: 0, totalQuestions: 0 },
-    pe: { completed: 0, correct: 0, totalQuestions: 0 },
-  };
+  const stats = {} as Record<SubjectId, SubjectAccuracyStat>;
+  for (const subj of ALL_SUBJECTS) {
+    stats[subj] = { completed: 0, correct: 0, totalQuestions: 0 };
+  }
+  return stats;
+}
+
+export function createEmptySubjectCompletions(): Record<SubjectId, number> {
+  const completions = {} as Record<SubjectId, number>;
+  for (const subj of ALL_SUBJECTS) {
+    completions[subj] = 0;
+  }
+  return completions;
 }
 
 export const DEFAULT_PROFILE: PlayerProfile = {
@@ -361,14 +399,7 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   ownedItems: [],
   equipped: {},
   completedLessons: 0,
-  subjectCompletions: {
-    alifbe: 0,
-    math: 0,
-    english: 0,
-    cs: 0,
-    science: 0,
-    pe: 0,
-  },
+  subjectCompletions: createEmptySubjectCompletions(),
   subjectStats: createEmptySubjectStats(),
   dailyHistory: {},
   etiquettePenalties: 0,
@@ -493,7 +524,8 @@ function sanitizeSubjectStats(
   const obj = rawStats && typeof rawStats === 'object' ? (rawStats as Record<string, unknown>) : {};
 
   for (const subj of ALL_SUBJECTS) {
-    const entry = obj[subj];
+    const legacyArtEntry = subj === 'art' ? obj['art_music'] : undefined;
+    const entry = obj[subj] ?? legacyArtEntry;
     const fallbackCompleted = sanitizeNonNegInt(completions[subj]);
     if (entry && typeof entry === 'object') {
       const e = entry as Record<string, unknown>;
@@ -563,14 +595,16 @@ export function sanitizeProfile(raw: unknown): PlayerProfile | null {
       )
     );
 
-    const cleanSubjectCompletions: Record<SubjectId, number> = {
-      alifbe: sanitizeNonNegInt(parsed.subjectCompletions?.alifbe),
-      math: sanitizeNonNegInt(parsed.subjectCompletions?.math),
-      english: sanitizeNonNegInt(parsed.subjectCompletions?.english),
-      cs: sanitizeNonNegInt(parsed.subjectCompletions?.cs),
-      science: sanitizeNonNegInt(parsed.subjectCompletions?.science),
-      pe: sanitizeNonNegInt(parsed.subjectCompletions?.pe),
-    };
+    const rawCompletions = parsed.subjectCompletions as Record<string, unknown> | undefined;
+    const cleanSubjectCompletions = createEmptySubjectCompletions();
+    for (const subj of ALL_SUBJECTS) {
+      const val = sanitizeNonNegInt(rawCompletions?.[subj]);
+      if (subj === 'art') {
+        cleanSubjectCompletions[subj] = Math.max(val, sanitizeNonNegInt(rawCompletions?.['art_music']));
+      } else {
+        cleanSubjectCompletions[subj] = val;
+      }
+    }
 
     const cleanCompletedLessons =
       typeof parsed.completedLessons === 'number' && Number.isFinite(parsed.completedLessons)

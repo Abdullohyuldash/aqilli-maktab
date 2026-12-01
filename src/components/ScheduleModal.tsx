@@ -1,15 +1,22 @@
 import React from 'react';
 import {
   Activity,
+  Atom,
   Bell,
   BookOpen,
   Calculator,
   CalendarDays,
   CheckCircle2,
   Clock,
+  FlaskConical,
   Globe,
+  HeartHandshake,
+  Landmark,
   Laptop,
   Leaf,
+  Palette,
+  PenTool,
+  Wrench,
   X,
 } from 'lucide-react';
 import { PlayerProfile, SubjectId } from '../types';
@@ -24,20 +31,34 @@ interface ScheduleModalProps {
 
 const SUBJECT_ICON: Record<SubjectId, React.ReactNode> = {
   alifbe: <BookOpen className="w-5 h-5" />,
+  ona_tili: <PenTool className="w-5 h-5" />,
   math: <Calculator className="w-5 h-5" />,
   english: <Globe className="w-5 h-5" />,
+  pe: <Activity className="w-5 h-5" />,
+  tarbiya: <HeartHandshake className="w-5 h-5" />,
+  art: <Palette className="w-5 h-5" />,
+  tarix: <Landmark className="w-5 h-5" />,
   cs: <Laptop className="w-5 h-5" />,
   science: <Leaf className="w-5 h-5" />,
-  pe: <Activity className="w-5 h-5" />,
+  technology: <Wrench className="w-5 h-5" />,
+  fizika: <Atom className="w-5 h-5" />,
+  kimyo: <FlaskConical className="w-5 h-5" />,
 };
 
 const ROOM_COLOR_LABEL: Record<SubjectId, string> = {
   alifbe: 'Marjon xona',
+  ona_tili: 'Feruza xona',
   math: "Ko'k xona",
   english: 'Yashil xona',
+  pe: 'Moviy zal',
+  tarbiya: 'Oltin xona',
+  art: 'Binafsha-pushti xona',
+  tarix: 'Qahrabo xona',
   cs: 'Binafsha xona',
   science: "To'q sariq xona",
-  pe: 'Moviy zal',
+  technology: 'Zumrad xona',
+  fizika: 'Indigo xona',
+  kimyo: 'Nilufar xona',
 };
 
 export const ScheduleModal: React.FC<ScheduleModalProps> = ({ profile, onClose }) => {
