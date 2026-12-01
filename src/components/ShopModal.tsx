@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Coins, ShoppingBag, X } from 'lucide-react';
+import { Award, Backpack, Check, Coins, Crown, Shirt, ShoppingBag, User, X } from 'lucide-react';
 import { PlayerProfile, ShopCategory, ShopItem, ShopItemId } from '../types';
 import { SHOP_ITEMS } from '../utils/storage';
 import { AutoFitModal } from './AutoFitModal';
@@ -246,10 +246,10 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   const [activeTab, setActiveTab] = useState<ShopCategory>('outfit');
   const isGirl = profile.gender === 'girl';
 
-  const shopTabs: { id: ShopCategory; emoji: string; label: string; hint: string }[] = [
+  const shopTabs: { id: ShopCategory; icon: React.ReactNode; label: string; hint: string }[] = [
     {
       id: 'outfit',
-      emoji: isGirl ? '👗' : '👔',
+      icon: <Shirt className="w-4 h-4 shrink-0" />,
       label: 'Kiyimlar',
       hint: isGirl
         ? "Qiz bolalar maktab formalari — bir vaqtda bitta kiyim kiyiladi."
@@ -257,7 +257,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     },
     {
       id: 'hat',
-      emoji: isGirl ? '🎀' : '🧢',
+      icon: <Crown className="w-4 h-4 shrink-0" />,
       label: 'Bosh kiyim',
       hint: isGirl
         ? "Oq bantik, milliy Iroqi do'ppi va bilimdon qalpoqchasi — bir vaqtda bitta tanlanadi."
@@ -265,13 +265,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     },
     {
       id: 'bag',
-      emoji: '🎒',
+      icon: <Backpack className="w-4 h-4 shrink-0" />,
       label: 'Sumkalar',
       hint: "Maktab ryukzagi va portfellari — bir vaqtda bitta sumka taqiladi.",
     },
     {
       id: 'accessory',
-      emoji: '🏅',
+      icon: <Award className="w-4 h-4 shrink-0" />,
       label: 'Aksessuar',
       hint: "Soat, oltin medal va kitobni bir vaqtda birga taqish mumkin!",
     },
@@ -307,13 +307,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   Maktab Do&apos;koni
                 </h2>
                 <span
-                  className={`text-xs font-bold px-2.5 py-0.5 rounded-lg border ${
+                  className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-lg border ${
                     isGirl
                       ? 'bg-pink-50 text-pink-700 border-pink-200'
                       : 'bg-blue-50 text-blue-700 border-blue-200'
                   }`}
                 >
-                  {isGirl ? '👧 Qiz bola' : "👦 O'g'il bola"}
+                  <User className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isGirl ? 'Qiz bola' : "O'g'il bola"}</span>
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-600">
@@ -357,9 +358,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       : 'bg-white border-slate-200 text-slate-700 hover:border-blue-300 hover:bg-blue-50/40'
                   }`}
                 >
-                  <span aria-hidden="true" className="text-base">
-                    {tab.emoji}
-                  </span>
+                  {tab.icon}
                   <span className="truncate">{tab.label}</span>
                   {eqCount > 0 && (
                     <span

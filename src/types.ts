@@ -85,12 +85,49 @@ export interface AwardDefinition {
   unitLabel: string;
 }
 
+export type DailyQuestId = 'daily_sport' | 'daily_greet' | 'daily_lesson';
+
+export interface DailyQuestState {
+  id: DailyQuestId;
+  title: string;
+  emoji: string;
+  progress: number;
+  target: number;
+  rewardCoins: number;
+  rewardXp: number;
+  claimed: boolean;
+}
+
+export type LeaderboardCategory = 'xp' | 'sport' | 'etiquette';
+
+export interface LeaderboardRow {
+  id: string;
+  name: string;
+  isPlayer: boolean;
+  gender: PlayerGender;
+  grade: number;
+  xp: number;
+  level: number;
+  levelTitle: string;
+  levelEmoji: string;
+  sportCompleted: number;
+  etiquetteScore: number;
+  streakDays: number;
+  accentColor: string;
+}
+
 export interface PlayerProfile {
   name: string;
   gender: PlayerGender;
   grade: number; // 1 to 11
   shirtColor: string;
   coins: number;
+  xp: number;
+  streakDays: number;
+  lastVisitDate: string;
+  streakBonusClaimedDate: string;
+  questsDate: string;
+  dailyQuests: DailyQuestState[];
   ownedItems: ShopItemId[];
   equipped: EquippedAccessories;
   completedLessons: number;
@@ -111,7 +148,14 @@ export type FloorNumber = 1 | 2 | 3;
 
 export type ComingSoonZoneId = 'ona_tili' | 'tarix' | 'fizika';
 
-export type ZoneId = SubjectId | 'shop' | 'schedule' | 'elevator' | ComingSoonZoneId | 'exit_gym';
+export type ZoneId =
+  | SubjectId
+  | 'shop'
+  | 'schedule'
+  | 'elevator'
+  | 'leaderboard'
+  | ComingSoonZoneId
+  | 'exit_gym';
 
 export interface WorldZone {
   id: ZoneId;

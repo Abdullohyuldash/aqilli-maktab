@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Camera, Check, Sparkles, Volume2 } from 'lucide-react';
+import { Camera, Check, Cloud, Droplets, Image, Mic, ShoppingBag, Sparkles, Volume2 } from 'lucide-react';
 import type { EnglishInteractiveRound } from '../data/curriculum';
 import { soundEngine, speakEnglish } from '../utils/sound';
 
@@ -222,7 +222,7 @@ export const GreetingsClubStage: React.FC<EnglishGrade1StageProps> = ({
                 : 'bg-white hover:bg-emerald-50 border-emerald-400 border-b-emerald-600 text-emerald-950'
             }`}
           >
-            <span className="text-2xl">🗣️</span>
+            <Mic className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>My name is {displayName}!</span>
             <Volume2 className="w-5 h-5 shrink-0 opacity-80" />
           </button>
@@ -320,7 +320,7 @@ export const RainbowPaintStage: React.FC<EnglishGrade1StageProps> = ({
         englishText={
           activeBand
             ? `Color ${activeBand.numberWord} (${activeBand.number}) — ${activeBand.colorNameEn}! 🎨`
-            : 'Magical Glowing Rainbow! 🌈✨'
+            : 'Magical Glowing Rainbow! 🌈'
         }
         uzbekHint={
           activeBand
@@ -405,10 +405,10 @@ export const RainbowPaintStage: React.FC<EnglishGrade1StageProps> = ({
 
           {/* Sparkling Stars on Completion */}
           {allPainted && (
-            <g fill="#FACC15" fontSize="18">
-              <text x="58" y="54">✨</text>
-              <text x="284" y="52">✨</text>
-              <text x="171" y="24">⭐</text>
+            <g fill="#FACC15" stroke="#CA8A04" strokeWidth="1">
+              <path d="M62,38 L64.5,45.5 L72,48 L64.5,50.5 L62,58 L59.5,50.5 L52,48 L59.5,45.5 Z" />
+              <path d="M292,36 L294.5,43.5 L302,46 L294.5,48.5 L292,56 L289.5,48.5 L282,46 L289.5,43.5 Z" />
+              <polygon points="180,8 183,15 190,16 185,21 186,28 180,24 174,28 175,21 170,16 177,15" />
             </g>
           )}
         </svg>
@@ -522,7 +522,7 @@ export const BackpackPackStage: React.FC<EnglishGrade1StageProps> = ({
     <div className="space-y-4">
       <ListenBanner
         englishText={
-          activeTarget ? activeTarget.commandEn : 'Backpack zipped! Ready for school! 🎒✨'
+          activeTarget ? activeTarget.commandEn : 'Backpack zipped! Ready for school! 🎒'
         }
         uzbekHint={
           activeTarget
@@ -598,8 +598,15 @@ export const BackpackPackStage: React.FC<EnglishGrade1StageProps> = ({
             />
             <circle cx={allPacked ? 82 : 38} cy="66" r="5" fill="#F59E0B" />
           </svg>
-          <span className="text-xs font-extrabold text-blue-900 mt-1">
-            {allPacked ? 'Yopildi! ✓' : `Sumka (${packedIds.length}/${data.targets.length})`}
+          <span className="text-xs font-extrabold text-blue-900 mt-1 inline-flex items-center gap-1">
+            {allPacked ? (
+              <>
+                <span>Yopildi!</span>
+                <Check className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              `Sumka (${packedIds.length}/${data.targets.length})`
+            )}
           </span>
         </motion.div>
 
@@ -870,7 +877,7 @@ export const FamilyAlbumStage: React.FC<EnglishGrade1StageProps> = ({
   return (
     <div className="space-y-4">
       <ListenBanner
-        englishText={activeFrame ? activeFrame.sentenceEn : 'I love my FAMILY! ❤️'}
+        englishText={activeFrame ? activeFrame.sentenceEn : 'I love my FAMILY! 💖'}
         uzbekHint={
           activeFrame
             ? `${activeFrame.roleUz} (${activeFrame.roleEn}) fotosuratini ramkaga joylashtiring!`
@@ -915,13 +922,14 @@ export const FamilyAlbumStage: React.FC<EnglishGrade1StageProps> = ({
                     <span className="text-xs font-display font-extrabold text-slate-900 mt-1.5">
                       {frame.roleEn}
                     </span>
-                    <span className="text-[11px] font-medium text-emerald-700">
-                      {frame.roleUz} ✓
+                    <span className="text-[11px] font-medium text-emerald-700 inline-flex items-center gap-1">
+                      <span>{frame.roleUz}</span>
+                      <Check className="w-3 h-3" />
                     </span>
                   </>
                 ) : (
                   <>
-                    <span className="text-2xl opacity-50">🖼️</span>
+                    <Image className="w-6 h-6 text-slate-400" />
                     <span className="text-xs font-bold text-slate-600 mt-1">
                       {isActive ? `${frame.roleEn}?` : 'Bo‘sh ramka'}
                     </span>
@@ -1034,7 +1042,7 @@ export const HouseBuilderStage: React.FC<EnglishGrade1StageProps> = ({
   return (
     <div className="space-y-4">
       <ListenBanner
-        englishText={activeSlot ? activeSlot.commandEn : 'Dream House Complete! 🏠✨'}
+        englishText={activeSlot ? activeSlot.commandEn : 'Dream House Complete! 🏠'}
         uzbekHint={
           activeSlot
             ? `${activeSlot.labelUz} (${activeSlot.shapeEn} ${activeSlot.itemEn}) shaklini tanlang!`
@@ -1063,9 +1071,12 @@ export const HouseBuilderStage: React.FC<EnglishGrade1StageProps> = ({
                 strokeDasharray={isDone('sun') ? 'none' : '5 4'}
               />
               {isDone('sun') && (
-                <text x="294" y="42" textAnchor="middle" fontSize="24">
-                  ☀️
-                </text>
+                <g>
+                  <circle cx="294" cy="34" r="12" fill="#FDE047" stroke="#CA8A04" strokeWidth="1.5" />
+                  <circle cx="290" cy="32" r="1.4" fill="#92400E" />
+                  <circle cx="298" cy="32" r="1.4" fill="#92400E" />
+                  <path d="M290,37 Q294,40 298,37" fill="none" stroke="#92400E" strokeWidth="1.4" strokeLinecap="round" />
+                </g>
               )}
             </g>
           ) : (
@@ -1222,9 +1233,10 @@ export const HouseBuilderStage: React.FC<EnglishGrade1StageProps> = ({
                 strokeDasharray={isDone('bed') ? 'none' : '4 4'}
               />
               {isDone('bed') && (
-                <text x="201" y="146" textAnchor="middle" fontSize="20">
-                  🛏️
-                </text>
+                <g>
+                  <rect x="187" y="136" width="28" height="12" rx="2" fill="#6366F1" />
+                  <rect x="189" y="131" width="10" height="6" rx="2" fill="#FFFFFF" />
+                </g>
               )}
             </g>
           )}
@@ -1243,9 +1255,11 @@ export const HouseBuilderStage: React.FC<EnglishGrade1StageProps> = ({
                 strokeDasharray={isDone('table') ? 'none' : '4 4'}
               />
               {isDone('table') && (
-                <text x="113" y="152" textAnchor="middle" fontSize="18">
-                  🪑
-                </text>
+                <g>
+                  <rect x="103" y="140" width="20" height="4" rx="1.5" fill="#9A3412" />
+                  <rect x="106" y="144" width="3" height="10" fill="#9A3412" />
+                  <rect x="117" y="144" width="3" height="10" fill="#9A3412" />
+                </g>
               )}
             </g>
           )}
@@ -1348,7 +1362,7 @@ export const FaceMakerStage: React.FC<EnglishGrade1StageProps> = ({
       if (solved) return;
       if (!soapDone) {
         soundEngine.playWrong();
-        onStepMistake?.("Avval sovun (Soap 🧼) bilan ko'piklang, keyin suv quying!");
+        onStepMistake?.("Avval sovun (Soap) bilan ko'piklang, keyin suv quying!");
         return;
       }
       speakEnglish('Clean hands! Great job!');
@@ -1360,7 +1374,7 @@ export const FaceMakerStage: React.FC<EnglishGrade1StageProps> = ({
     return (
       <div className="space-y-4">
         <ListenBanner
-          englishText="Wash your HANDS! 🧼💧"
+          englishText="Wash your HANDS! 💧"
           uzbekHint="Avval sovun (Soap), keyin suv (Water) tugmasini bosing!"
           speakText="Wash your hands!"
           accent="sky"
@@ -1373,15 +1387,15 @@ export const FaceMakerStage: React.FC<EnglishGrade1StageProps> = ({
           >
             <span>🙌</span>
             {soapDone && !waterDone && (
-              <span className="absolute -top-3 -right-4 text-3xl">🫧</span>
+              <Droplets className="w-8 h-8 text-sky-400 absolute -top-2 -right-5" />
             )}
             {waterDone && (
-              <span className="absolute -top-3 -right-4 text-3xl">✨</span>
+              <Sparkles className="w-8 h-8 text-amber-400 absolute -top-2 -right-5" />
             )}
           </motion.div>
           <div className="text-sm font-display font-extrabold text-sky-900 mt-3">
             {waterDone
-              ? 'Clean hands! Sparkling! ✨'
+              ? 'Clean hands! Sparkling!'
               : soapDone
               ? 'Bubbly soap! Now add Water! 💧'
               : 'Wash with Soap & Water!'}
@@ -1398,7 +1412,7 @@ export const FaceMakerStage: React.FC<EnglishGrade1StageProps> = ({
                 : 'bg-white hover:bg-pink-50 border-pink-300 border-b-pink-500 text-slate-900'
             }`}
           >
-            <span className="text-2xl">🧼</span>
+            <Sparkles className="w-5 h-5 text-pink-500" />
             <span>1. SOAP (Sovun)</span>
           </button>
           <button
@@ -1512,7 +1526,7 @@ export const FaceMakerStage: React.FC<EnglishGrade1StageProps> = ({
   return (
     <div className="space-y-4">
       <ListenBanner
-        englishText={activePart ? activePart.commandEn : 'Haha! Funny Smiling Face! 😄✨'}
+        englishText={activePart ? activePart.commandEn : 'Haha! Funny Smiling Face! 😄'}
         uzbekHint={
           activePart
             ? `${activePart.labelUz} (${activePart.labelEn}) ni tanlab yuzga joylashtiring!`
@@ -1731,8 +1745,11 @@ export const PicnicBasketStage: React.FC<EnglishGrade1StageProps> = ({
         }}
       >
         <div className="bg-white/95 rounded-2xl border border-rose-200 px-4 py-3 shadow-sm flex flex-col items-center gap-2 min-w-[230px]">
-          <div className="text-xs font-extrabold text-rose-700">
-            🧺 Picnic Blanket ({pickedIds.length} / {likedFoods.length})
+          <div className="text-xs font-extrabold text-rose-700 inline-flex items-center gap-1.5">
+            <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Picnic Blanket ({pickedIds.length} / {likedFoods.length})
+            </span>
           </div>
           <div className="flex items-center justify-center gap-3 min-h-[54px]">
             {likedFoods.map((food) => {
@@ -1777,8 +1794,15 @@ export const PicnicBasketStage: React.FC<EnglishGrade1StageProps> = ({
             >
               <span className="text-3xl leading-none">{food.emoji}</span>
               <span className="text-sm font-display font-extrabold">{food.labelEn}</span>
-              <span className="text-[11px] font-medium text-slate-500">
-                {placed ? 'Dasturxonda ✓' : food.labelUz}
+              <span className="text-[11px] font-medium text-slate-500 inline-flex items-center gap-1">
+                {placed ? (
+                  <>
+                    <span>Dasturxonda</span>
+                    <Check className="w-3 h-3 text-emerald-600" />
+                  </>
+                ) : (
+                  food.labelUz
+                )}
               </span>
             </motion.button>
           );
@@ -1849,7 +1873,7 @@ export const SuperheroActionsStage: React.FC<EnglishGrade1StageProps> = ({
   return (
     <div className="space-y-4">
       <ListenBanner
-        englishText={activeObs ? activeObs.sentenceEn : 'Superhero Finish! 🏆✨'}
+        englishText={activeObs ? activeObs.sentenceEn : 'Superhero Finish! 🏆'}
         uzbekHint={
           activeObs
             ? `To'siq: ${activeObs.obstacleLabelUz} ${activeObs.obstacleEmoji} — To'g'ri harakat tugmasini bosing!`
@@ -1862,8 +1886,12 @@ export const SuperheroActionsStage: React.FC<EnglishGrade1StageProps> = ({
       {/* Adventure Track Stage */}
       <div className="relative rounded-3xl border border-sky-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-200 p-4 min-h-[168px] overflow-hidden flex flex-col justify-end">
         {/* Decorative clouds */}
-        <div className="absolute top-3 left-6 text-2xl opacity-80">☁️</div>
-        <div className="absolute top-5 right-10 text-2xl opacity-80">☁️</div>
+        <div className="absolute top-3 left-6 opacity-85">
+          <Cloud className="w-8 h-8 text-white fill-white" />
+        </div>
+        <div className="absolute top-5 right-10 opacity-85">
+          <Cloud className="w-7 h-7 text-white fill-white" />
+        </div>
 
         {/* Obstacles along track */}
         <div className="relative z-10 flex items-end justify-around pb-2 pt-10">
@@ -1884,15 +1912,15 @@ export const SuperheroActionsStage: React.FC<EnglishGrade1StageProps> = ({
                 >
                   {obs.obstacleEmoji}
                 </span>
-                <span className="text-[11px] font-bold text-slate-800 bg-white/85 rounded-lg px-2 py-0.5 mt-1">
-                  {cleared ? '✓' : obs.obstacleLabelUz}
+                <span className="text-[11px] font-bold text-slate-800 bg-white/85 rounded-lg px-2 py-0.5 mt-1 inline-flex items-center justify-center">
+                  {cleared ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : obs.obstacleLabelUz}
                 </span>
               </div>
             );
           })}
         </div>
 
-        {/* Animated Superhero Character */}
+        {/* Animated Superhero Character SVG */}
         <motion.div
           animate={{
             left: `${progressPct}%`,
@@ -1902,7 +1930,20 @@ export const SuperheroActionsStage: React.FC<EnglishGrade1StageProps> = ({
           transition={{ type: 'spring', stiffness: 220, damping: 18 }}
           className="absolute bottom-9 -translate-x-1/2 z-20 pointer-events-none select-none"
         >
-          <span className="text-5xl leading-none block drop-shadow-md">🦸</span>
+          <svg width="46" height="54" viewBox="0 0 46 54" aria-hidden="true" className="drop-shadow-md">
+            {/* Red Cape */}
+            <path d="M16 20 L4 44 L22 40 Z" fill="#EF4444" stroke="#B91C1C" strokeWidth="1.5" />
+            {/* Blue Hero Suit */}
+            <rect x="16" y="20" width="16" height="22" rx="6" fill="#2563EB" stroke="#1E40AF" strokeWidth="1.5" />
+            {/* Golden Star Emblem */}
+            <polygon points="24,25 25.5,28.5 29,29 26.5,31.5 27,35 24,33 21,35 21.5,31.5 19,29 22.5,28.5" fill="#FACC15" />
+            {/* Head */}
+            <circle cx="24" cy="12" r="9" fill="#FED7AA" stroke="#F59E0B" strokeWidth="1.2" />
+            {/* Hero Mask */}
+            <rect x="16" y="8" width="16" height="5" rx="2.5" fill="#DC2626" />
+            <circle cx="20.5" cy="10.5" r="1.3" fill="#FFFFFF" />
+            <circle cx="27.5" cy="10.5" r="1.3" fill="#FFFFFF" />
+          </svg>
         </motion.div>
 
         {/* Ground Track Strip */}

@@ -171,7 +171,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
     speakText: 'One, red! Two, blue! Three, yellow! Four, green!',
     speakUzbek:
       'Ranglar va sonlarni kamalak boʻyab oʻrganamiz: "One" — "Red" (qizil), "Two" — "Blue" (koʻk), "Three" — "Yellow" (sariq)!',
-    formulaOrRule: '1️⃣ One · 2️⃣ Two · 3️⃣ Three  |  🔴 Red · 🔵 Blue · 🟡 Yellow · 🟢 Green',
+    formulaOrRule: '1. One · 2. Two · 3. Three | 🔴 Red · 🔵 Blue · 🔵 Yellow · 🍏 Green',
     exampleProblem: '🎨 "Color ONE — RED! Color TWO — BLUE!"',
     exampleSolution: '1-chiziq Qizil (Red), 2-chiziq Ko‘k (Blue)!',
     englishRounds: [
@@ -308,8 +308,8 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Sehrli katta kamalak! Barcha 4 ta rangni to'g'ri bo'yang:",
         speakText: 'Color one, red! Color two, yellow! Color three, green! Color four, blue!',
         translation: "1 — Qizil, 2 — Sariq, 3 — Yashil, 4 — Ko'k!",
-        praiseText: 'Amazing Rainbow Master! 🌈✨',
-        teacherHint: "Ketma-ket: Red (qizil) → Yellow (sariq) → Green (yashil) → Blue (ko'k)!",
+        praiseText: 'Amazing Rainbow Master! 🌈🌟',
+        teacherHint: "Ketma-ket: Red (qizil) -> Yellow (sariq) -> Green (yashil) -> Blue (ko'k)!",
         rainbowData: {
           bands: [
             {
@@ -375,7 +375,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
     speakText: 'Book, pencil, ruler, pen, and bag!',
     speakUzbek:
       'Maktab sumkamizni inglizcha yigʻamiz: "Book" (kitob), "Pencil" (qalam), "Ruler" (chizgʻich), "Pen" (ruchka)!',
-    formulaOrRule: '📖 Book · ✏️ Pencil · 📏 Ruler · 🖊️ Pen · 🎒 Bag',
+    formulaOrRule: '📖 Book · 📝 Pencil · 📏 Ruler · 📝 Pen · 🎒 Bag',
     exampleProblem: '🎒 "Put the BOOK into the bag!"',
     exampleSolution: 'Kitobni (Book 📖) sumkaga solamiz!',
     englishRounds: [
@@ -385,9 +385,9 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: 'Put the book into the bag!',
         speakUzbek: 'Kitob, qalam va chizgʻichni maktab sumkasiga joylang!',
         translation: "Kitob, qalam va chizg'ichni sumkaga joylang!",
-        praiseText: 'Great job! Backpack is ready! 🎒✨',
+        praiseText: 'Great job! Backpack is ready! 🎒🌟',
         praiseSpeakText: 'Great job! Your backpack is ready!',
-        teacherHint: "Book — kitob 📖, Pencil — qalam ✏️, Ruler — chizg'ich 📏!",
+        teacherHint: "Book — kitob 📖, Pencil — qalam 📝, Ruler — chizg'ich 📏!",
         backpackData: {
           targets: [
             {
@@ -402,9 +402,9 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
               id: 'pencil',
               labelEn: 'PENCIL',
               labelUz: 'Qalam',
-              emoji: '✏️',
+              emoji: '📝',
               speakText: 'Pencil',
-              commandEn: 'Put the PENCIL ✏️ into the bag!',
+              commandEn: 'Put the PENCIL 📝 into the bag!',
             },
             {
               id: 'ruler',
@@ -426,17 +426,17 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Ruchka va daftarni sumkaga soling!",
         speakText: 'Put the pen into the bag!',
         translation: 'Ruchka (Pen) va daftarni (Notebook) sumkaga soling!',
-        praiseText: 'Well done! Ready to write! 🖊️📓',
-        teacherHint: "Pen — ruchka 🖊️, Notebook — daftar 📓!",
+        praiseText: 'Well done! Ready to write! 📝📓',
+        teacherHint: "Pen — ruchka 📝, Notebook — daftar 📓!",
         backpackData: {
           targets: [
             {
               id: 'pen',
               labelEn: 'PEN',
               labelUz: 'Ruchka',
-              emoji: '🖊️',
+              emoji: '📝',
               speakText: 'Pen',
-              commandEn: 'Put the PEN 🖊️ into the bag!',
+              commandEn: 'Put the PEN 📝 into the bag!',
             },
             {
               id: 'notebook',
@@ -458,25 +458,25 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Rasm darsi uchun kerakli narsalarni yig'ing!",
         speakText: 'Put the crayon into the bag!',
         translation: "Rangli qalam (Crayon) va qaychini (Scissors) sumkaga soling!",
-        praiseText: 'Awesome! Art class ready! 🖍️✂️',
-        teacherHint: "Crayon — rangli qalam 🖍️, Scissors — qaychi ✂️!",
+        praiseText: 'Awesome! Art class ready! 🎨📐',
+        teacherHint: "Crayon — rangli qalam 🎨, Scissors — qaychi 📐!",
         backpackData: {
           targets: [
             {
               id: 'crayon',
               labelEn: 'CRAYON',
               labelUz: 'Rangli qalam',
-              emoji: '🖍️',
+              emoji: '🎨',
               speakText: 'Crayon',
-              commandEn: 'Put the CRAYON 🖍️ into the bag!',
+              commandEn: 'Put the CRAYON 🎨 into the bag!',
             },
             {
               id: 'scissors',
               labelEn: 'SCISSORS',
               labelUz: 'Qaychi',
-              emoji: '✂️',
+              emoji: '📐',
               speakText: 'Scissors',
-              commandEn: 'Put the SCISSORS ✂️ into the bag!',
+              commandEn: 'Put the SCISSORS 📐 into the bag!',
             },
           ],
           distractors: [
@@ -491,7 +491,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: 'Put the book, pen, and pencil into the bag!',
         translation: 'Kitob, ruchka va qalamni sumkaga soling!',
         praiseText: 'Super student! Off to school! 🏫🎉',
-        teacherHint: "Har bir buyumni sumkaga solib chiqing: Book → Pen → Pencil!",
+        teacherHint: "Har bir buyumni sumkaga solib chiqing: Book -> Pen -> Pencil!",
         backpackData: {
           targets: [
             {
@@ -506,21 +506,21 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
               id: 'pen',
               labelEn: 'PEN',
               labelUz: 'Ruchka',
-              emoji: '🖊️',
+              emoji: '📝',
               speakText: 'Pen',
-              commandEn: 'Put the PEN 🖊️ into the bag!',
+              commandEn: 'Put the PEN 📝 into the bag!',
             },
             {
               id: 'pencil',
               labelEn: 'PENCIL',
               labelUz: 'Qalam',
-              emoji: '✏️',
+              emoji: '📝',
               speakText: 'Pencil',
-              commandEn: 'Put the PENCIL ✏️ into the bag!',
+              commandEn: 'Put the PENCIL 📝 into the bag!',
             },
           ],
           distractors: [
-            { id: 'teddy', labelEn: 'TEDDY', labelUz: 'Ayiqcha', emoji: '🧸', speakText: 'Teddy bear' },
+            { id: 'teddy', labelEn: 'TEDDY', labelUz: 'Ayiqcha', emoji: '🐻', speakText: 'Teddy bear' },
             { id: 'cake', labelEn: 'CAKE', labelUz: 'Tort', emoji: '🎂', speakText: 'Cake' },
           ],
         },
@@ -543,7 +543,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
     speakText: 'What is it? It is a ball, a car, a robot, a teddy bear!',
     speakUzbek:
       'Narsa nimaligini soʻrash uchun "What is it?" (Bu nima?), javob berishda esa "It is a ball, a car, a robot!" deymiz.',
-    formulaOrRule: '❓ What is it? → ⚽ It is a Ball · 🚗 A Car · 🤖 A Robot · 🧸 A Teddy Bear',
+    formulaOrRule: '? What is it? -> ⚽ It is a Ball · 🚗 A Car · 👾 A Robot · 🐻 A Teddy Bear',
     exampleProblem: '🔦 Soya ostida nima yashiringan? "What is it?"',
     exampleSolution: 'It is a ball! (Bu koptok!)',
     englishRounds: [
@@ -565,7 +565,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
           options: [
             { id: 'ball', labelEn: 'A Ball', labelUz: 'Koptok', emoji: '⚽', speakText: 'A ball', isCorrect: true },
             { id: 'car', labelEn: 'A Car', labelUz: 'Mashina', emoji: '🚗', speakText: 'A car', isCorrect: false },
-            { id: 'robot', labelEn: 'A Robot', labelUz: 'Robot', emoji: '🤖', speakText: 'A robot', isCorrect: false },
+            { id: 'robot', labelEn: 'A Robot', labelUz: 'Robot', emoji: '👾', speakText: 'A robot', isCorrect: false },
           ],
         },
       },
@@ -585,7 +585,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
           options: [
             { id: 'ball', labelEn: 'A Ball', labelUz: 'Koptok', emoji: '⚽', speakText: 'A ball', isCorrect: false },
             { id: 'car', labelEn: 'A Car', labelUz: 'Mashina', emoji: '🚗', speakText: 'A car', isCorrect: true },
-            { id: 'teddy', labelEn: 'A Teddy', labelUz: 'Ayiqcha', emoji: '🧸', speakText: 'A teddy bear', isCorrect: false },
+            { id: 'teddy', labelEn: 'A Teddy', labelUz: 'Ayiqcha', emoji: '🐻', speakText: 'A teddy bear', isCorrect: false },
           ],
         },
       },
@@ -594,17 +594,17 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Antennali qiziqarli soya! What is it?",
         speakText: 'What is it?',
         translation: 'Bu nima? Soyadan toping!',
-        praiseText: 'Awesome! It is a ROBOT! 🤖⚡',
+        praiseText: 'Awesome! It is a ROBOT! 👾💥',
         teacherHint: "Aqlli temir do'stimiz — 'A Robot'!",
         toyBoxData: {
           toyId: 'robot',
-          toyEmoji: '🤖',
+          toyEmoji: '👾',
           answerEn: 'It is a Robot!',
           answerUz: 'Bu robot!',
-          actionCaptionEn: 'Beep! Boop! Dance! 🤖',
+          actionCaptionEn: 'Beep! Boop! Dance! 👾',
           options: [
             { id: 'car', labelEn: 'A Car', labelUz: 'Mashina', emoji: '🚗', speakText: 'A car', isCorrect: false },
-            { id: 'robot', labelEn: 'A Robot', labelUz: 'Robot', emoji: '🤖', speakText: 'A robot', isCorrect: true },
+            { id: 'robot', labelEn: 'A Robot', labelUz: 'Robot', emoji: '👾', speakText: 'A robot', isCorrect: true },
             { id: 'ball', labelEn: 'A Ball', labelUz: 'Koptok', emoji: '⚽', speakText: 'A ball', isCorrect: false },
           ],
         },
@@ -614,18 +614,18 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Yumshoq quloqli do'stimiz kim? What is it?",
         speakText: 'What is it?',
         translation: 'Bu nima? Soyadan toping!',
-        praiseText: 'Super detective! It is a TEDDY BEAR! 🧸⭐',
+        praiseText: 'Super detective! It is a TEDDY BEAR! 🐻⭐',
         teacherHint: "Yumshoq ayiqcha inglizcha 'A Teddy Bear' deyiladi!",
         toyBoxData: {
           toyId: 'teddy',
-          toyEmoji: '🧸',
+          toyEmoji: '🐻',
           answerEn: 'It is a Teddy Bear!',
           answerUz: 'Bu yumshoq ayiqcha!',
-          actionCaptionEn: 'Hug! Hug! 🧸💛',
+          actionCaptionEn: 'Hug! Hug! 🐻💛',
           options: [
-            { id: 'robot', labelEn: 'A Robot', labelUz: 'Robot', emoji: '🤖', speakText: 'A robot', isCorrect: false },
+            { id: 'robot', labelEn: 'A Robot', labelUz: 'Robot', emoji: '👾', speakText: 'A robot', isCorrect: false },
             { id: 'ball', labelEn: 'A Ball', labelUz: 'Koptok', emoji: '⚽', speakText: 'A ball', isCorrect: false },
-            { id: 'teddy', labelEn: 'A Teddy Bear', labelUz: 'Ayiqcha', emoji: '🧸', speakText: 'A teddy bear', isCorrect: true },
+            { id: 'teddy', labelEn: 'A Teddy Bear', labelUz: 'Ayiqcha', emoji: '🐻', speakText: 'A teddy bear', isCorrect: true },
           ],
         },
       },
@@ -647,8 +647,8 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
     speakText: 'This is my mother, father, sister, and brother! I love my family!',
     speakUzbek:
       'Oilamiz aʼzolarini tanishtirishda "This is my..." (Bu mening...) deymiz: "Mother" (ona), "Father" (ota), "Sister" (opa yoki singil), "Brother" (aka yoki uka)!',
-    formulaOrRule: '👩 Mother · 👨 Father · 👧 Sister · 👦 Brother · ❤️ I love my family!',
-    exampleProblem: '🖼️ "This is my MOTHER!"',
+    formulaOrRule: '👩 Mother · 👨 Father · 👧 Sister · 👦 Brother · 💖 I love my family!',
+    exampleProblem: '🎨 "This is my MOTHER!"',
     exampleSolution: 'Onamiz suratini (Mother 👩) fotoalbom ramkasiga joylaymiz!',
     englishRounds: [
       {
@@ -657,7 +657,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: 'This is my mother!',
         speakUzbek: 'Bu mening onam, otam, opam va ukam!',
         translation: 'Bu mening onam, otam, opam va ukam!',
-        praiseText: 'Great job! Happy family album! ❤️',
+        praiseText: 'Great job! Happy family album! 💖',
         praiseSpeakText: 'Great job! Happy family album!',
         teacherHint: "Mother — ona 👩, Father — ota 👨, Sister — opa/singil 👧, Brother — aka/uka 👦!",
         familyData: {
@@ -766,17 +766,17 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Oila daraxtini yakunlang! 'I love my family!' suratini joylang:",
         speakText: 'I love my family!',
         translation: "Men oilamni yaxshi ko'raman!",
-        praiseText: 'I love my family! Superstar! 👨‍👩‍👧‍👦❤️',
-        teacherHint: "Butun oila jamlangan 'FAMILY' 👨‍👩‍👧‍👦 suratini tanlang!",
+        praiseText: 'I love my family! Superstar! 👪💖',
+        teacherHint: "Butun oila jamlangan 'FAMILY' 👪 suratini tanlang!",
         familyData: {
           frames: [
             {
               id: 'family',
               roleEn: 'MY FAMILY',
               roleUz: 'Mening oilam',
-              emoji: '👨‍👩‍👧‍👦',
+              emoji: '👪',
               speakText: 'I love my family!',
-              sentenceEn: 'I love my FAMILY! ❤️',
+              sentenceEn: 'I love my FAMILY! 💖',
             },
           ],
           extraCards: [
@@ -803,7 +803,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
     speakText: 'A triangle roof, a square window, a round clock, and a door!',
     speakUzbek:
       'Orzudagi uychamizni shakllar bilan quramiz: "Triangle" (uchburchak), "Square" (kvadrat), "Round" va "Circle" (dumaloq)!',
-    formulaOrRule: '🔺 Triangle Roof · 🪟 Square Window · 🕒 Round Clock · 🚪 Door',
+    formulaOrRule: '🔺 Triangle Roof · 🏠 Square Window · 🕒 Round Clock · 🚪 Door',
     exampleProblem: '🏠 "Put a TRIANGLE ROOF!"',
     exampleSolution: 'Uchburchak tomni (Triangle Roof 🔺) uy tepasiga qo‘yamiz!',
     englishRounds: [
@@ -813,9 +813,9 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: 'Put a triangle roof!',
         speakUzbek: 'Uchburchak tom, kvadrat deraza va dumaloq soatni joylashtiring!',
         translation: 'Uchburchak tom, kvadrat deraza va dumaloq soatni joylashtiring!',
-        praiseText: 'Great job! Dream house is ready! 🏠✨',
+        praiseText: 'Great job! Dream house is ready! 🏠🌟',
         praiseSpeakText: 'Great job! Your dream house is ready!',
-        teacherHint: "Triangle — uchburchak tom 🔺, Square — kvadrat deraza 🪟, Round — dumaloq soat 🕒!",
+        teacherHint: "Triangle — uchburchak tom 🔺, Square — kvadrat deraza 🏠, Round — dumaloq soat 🕒!",
         houseData: {
           slots: [
             {
@@ -832,9 +832,9 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
               shapeEn: 'SQUARE',
               itemEn: 'WINDOW',
               labelUz: 'Kvadrat deraza',
-              emoji: '🪟',
+              emoji: '🏠',
               speakText: 'Put a square window!',
-              commandEn: 'Put a SQUARE WINDOW 🪟!',
+              commandEn: 'Put a SQUARE WINDOW 🏠!',
             },
             {
               id: 'clock',
@@ -896,8 +896,8 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Xonani bezang! Karavot (Bed) va stulni (Chair) joylashtiring:",
         speakText: 'Put the bed in the room!',
         translation: 'Xonaga karavot va stul joylang!',
-        praiseText: 'Awesome room designer! 🛏️🪑',
-        teacherHint: "Bed — karavot 🛏️, Chair — stul 🪑!",
+        praiseText: 'Awesome room designer! 🏠🏠',
+        teacherHint: "Bed — karavot 🏠, Chair — stul 🏠!",
         houseData: {
           slots: [
             {
@@ -905,18 +905,18 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
               shapeEn: 'COZY',
               itemEn: 'BED',
               labelUz: 'Karavot',
-              emoji: '🛏️',
+              emoji: '🏠',
               speakText: 'Put the bed in the room!',
-              commandEn: 'Put the BED 🛏️ in the room!',
+              commandEn: 'Put the BED 🏠 in the room!',
             },
             {
               id: 'table',
               shapeEn: 'SQUARE',
               itemEn: 'CHAIR',
               labelUz: 'Stul',
-              emoji: '🪑',
+              emoji: '🏠',
               speakText: 'Put the chair in the room!',
-              commandEn: 'Put the CHAIR 🪑 in the room!',
+              commandEn: 'Put the CHAIR 🏠 in the room!',
             },
           ],
           extraPieces: [
@@ -929,8 +929,8 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Hovlini bezaymiz! Dumaloq quyosh va uchburchak daraxtni qo'ying:",
         speakText: 'Put a round sun!',
         translation: 'Dumaloq quyosh (Round Sun) va uchburchak daraxt (Triangle Tree)!',
-        praiseText: 'Super architect! Beautiful home! ☀️🌲',
-        teacherHint: "Round Sun — dumaloq quyosh ☀️, Triangle Tree — uchburchak archa 🌲!",
+        praiseText: 'Super architect! Beautiful home! 🌞🌲',
+        teacherHint: "Round Sun — dumaloq quyosh 🌞, Triangle Tree — uchburchak archa 🌲!",
         houseData: {
           slots: [
             {
@@ -938,9 +938,9 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
               shapeEn: 'ROUND',
               itemEn: 'SUN',
               labelUz: 'Dumaloq quyosh',
-              emoji: '☀️',
+              emoji: '🌞',
               speakText: 'Put a round sun!',
-              commandEn: 'Put a ROUND SUN ☀️!',
+              commandEn: 'Put a ROUND SUN 🌞!',
             },
             {
               id: 'tree',
@@ -953,7 +953,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
             },
           ],
           extraPieces: [
-            { id: 'pencil', shapeEn: 'LONG', itemEn: 'PENCIL', labelUz: 'Qalam', emoji: '✏️', speakText: 'Pencil' },
+            { id: 'pencil', shapeEn: 'LONG', itemEn: 'PENCIL', labelUz: 'Qalam', emoji: '📝', speakText: 'Pencil' },
           ],
         },
       },
@@ -975,7 +975,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
     speakText: 'Eyes, nose, mouth, ears, and hands! Wash your hands!',
     speakUzbek:
       'Yuz aʼzolarimizni inglizcha oʻrganamiz: "Eyes" (koʻzlar), "Nose" (burun), "Mouth" (ogʻiz), "Ears" (quloqlar). Qoʻllarimizni doim toza yuvamiz: "Wash your hands!"',
-    formulaOrRule: '👀 Eyes · 👃 Nose · 👄 Mouth · 👂 Ears · 🧼 Wash your hands!',
+    formulaOrRule: '👀 Eyes · 👃 Nose · 👄 Mouth · 👂 Ears · 💧 Wash your hands!',
     exampleProblem: '😊 "Where are the EYES?"',
     exampleSolution: 'Ko‘zlarni (Eyes 👀) qahramon yuziga joylashtiramiz!',
     englishRounds: [
@@ -985,7 +985,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: 'Where are the eyes?',
         speakUzbek: 'Koʻzlar, burun va ogʻizni toʻgʻri joylashtiring!',
         translation: "Ko'zlar, burun va og'izni to'g'ri joylashtiring!",
-        praiseText: 'Great job! Haha, funny smiling face! 😄✨',
+        praiseText: 'Great job! Haha, funny smiling face! 😄🌟',
         praiseSpeakText: 'Great job! Funny smiling face!',
         teacherHint: "Eyes — ko'zlar 👀, Nose — burun 👃, Mouth — og'iz 👄!",
         faceData: {
@@ -1017,7 +1017,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
             },
           ],
           extraParts: [
-            { id: 'hand', labelEn: 'HAND', labelUz: "Qo'l", emoji: '✋', speakText: 'Hand' },
+            { id: 'hand', labelEn: 'HAND', labelUz: "Qo'l", emoji: '👋', speakText: 'Hand' },
           ],
         },
       },
@@ -1087,8 +1087,8 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Ozodalik qoidasi! 'Wash your hands!' — Sovun va suv bilan qo'llarni yuving:",
         speakText: 'Wash your hands!',
         translation: "Qo'llaringni yuv!",
-        praiseText: 'Sparkling clean hands! Great job! 🧼✨',
-        teacherHint: "Avval sovun (Soap 🧼), keyin suv (Water 💧) tugmasini bosing!",
+        praiseText: 'Sparkling clean hands! Great job! 💧🌟',
+        teacherHint: "Avval sovun (Soap 💧), keyin suv (Water 💧) tugmasini bosing!",
         faceData: {
           mode: 'wash_hands',
         },
@@ -1111,8 +1111,8 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
     speakText: "I like apples and milk! I don't like onions!",
     speakUzbek:
       'Yaxshi koʻrgan ovqatimizga "I like..." (Menga yoqadi), yoqtirmagan narsaga esa "I don\'t like..." (Menga yoqmaydi) deymiz!',
-    formulaOrRule: "😋 I like APPLES 🍎 & MILK 🥛  |  🙅 I don't like ONIONS 🧅",
-    exampleProblem: '🧺 "I like APPLES! I don\'t like ONIONS!"',
+    formulaOrRule: "😋 I like APPLES 🍎 & MILK 🍼 | 🙅 I don't like ONIONS 🌰",
+    exampleProblem: '🎒 "I like APPLES! I don\'t like ONIONS!"',
     exampleSolution: 'Piknik dasturxoniga faqat olma (Apples 🍎) qo‘yamiz!',
     englishRounds: [
       {
@@ -1121,16 +1121,16 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: "I like apples and milk! I don't like onions!",
         speakUzbek: 'Men olma va sutni yaxshi koʻraman! Piyozni yoqtirmayman!',
         translation: "Men olma va sutni yaxshi ko'raman! Piyozni yoqtirmayman!",
-        praiseText: 'Yummy! Great picnic! 🍎🥛⭐',
+        praiseText: 'Yummy! Great picnic! 🍎🍼⭐',
         praiseSpeakText: 'Yummy! Great picnic!',
-        teacherHint: "Faqat 'I like' (APPLES 🍎 va MILK 🥛) ni tanlang — ONIONS 🧅 ni olmang!",
+        teacherHint: "Faqat 'I like' (APPLES 🍎 va MILK 🍼) ni tanlang — ONIONS 🌰 ni olmang!",
         picnicData: {
-          characterQuoteEn: "I like APPLES 🍎 and MILK 🥛! I don't like ONIONS 🧅.",
+          characterQuoteEn: "I like APPLES 🍎 and MILK 🍼! I don't like ONIONS 🌰.",
           characterQuoteUz: "Men olma va sutni yaxshi ko'raman! Piyozni yoqtirmayman.",
           foods: [
             { id: 'apple', labelEn: 'Apples', labelUz: 'Olma', emoji: '🍎', speakText: 'I like apples!', liked: true },
-            { id: 'milk', labelEn: 'Milk', labelUz: 'Sut', emoji: '🥛', speakText: 'I like milk!', liked: true },
-            { id: 'onion', labelEn: 'Onions', labelUz: 'Piyoz', emoji: '🧅', speakText: "I don't like onions!", liked: false },
+            { id: 'milk', labelEn: 'Milk', labelUz: 'Sut', emoji: '🍼', speakText: 'I like milk!', liked: true },
+            { id: 'onion', labelEn: 'Onions', labelUz: 'Piyoz', emoji: '🌰', speakText: "I don't like onions!", liked: false },
           ],
         },
       },
@@ -1139,15 +1139,15 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Qahramonga yoqadigan meva va sharbatni piknikka qo'ying!",
         speakText: "I like bananas and juice! I don't like lemons!",
         translation: "Men banan va sharbatni yaxshi ko'raman! Limonni yoqtirmayman!",
-        praiseText: 'Well done! Sweet bananas and juice! 🍌🧃',
-        teacherHint: "BANANAS 🍌 va JUICE 🧃 ni tanlang — nordon LEMONS 🍋 ni qoldiring!",
+        praiseText: 'Well done! Sweet bananas and juice! 🍌🍹',
+        teacherHint: "BANANAS 🍌 va JUICE 🍹 ni tanlang — nordon LEMONS 🍋 ni qoldiring!",
         picnicData: {
-          characterQuoteEn: "I like BANANAS 🍌 and JUICE 🧃! I don't like LEMONS 🍋.",
+          characterQuoteEn: "I like BANANAS 🍌 and JUICE 🍹! I don't like LEMONS 🍋.",
           characterQuoteUz: "Men banan va sharbatni yaxshi ko'raman! Limonni yoqtirmayman.",
           foods: [
             { id: 'banana', labelEn: 'Bananas', labelUz: 'Banan', emoji: '🍌', speakText: 'I like bananas!', liked: true },
             { id: 'lemon', labelEn: 'Lemons', labelUz: 'Limon', emoji: '🍋', speakText: "I don't like lemons!", liked: false },
-            { id: 'juice', labelEn: 'Juice', labelUz: 'Sharbat', emoji: '🧃', speakText: 'I like juice!', liked: true },
+            { id: 'juice', labelEn: 'Juice', labelUz: 'Sharbat', emoji: '🍹', speakText: 'I like juice!', liked: true },
           ],
         },
       },
@@ -1157,12 +1157,12 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: "I like bread and water! I don't like peppers!",
         translation: "Men non va suvni yaxshi ko'raman! Achchiq qalampirni yoqtirmayman!",
         praiseText: 'Awesome! Healthy bread and water! 🍞💧',
-        teacherHint: "BREAD 🍞 va WATER 💧 ni tanlang — achchiq PEPPERS 🌶️ ni olmang!",
+        teacherHint: "BREAD 🍞 va WATER 💧 ni tanlang — achchiq PEPPERS 🔥 ni olmang!",
         picnicData: {
-          characterQuoteEn: "I like BREAD 🍞 and WATER 💧! I don't like PEPPERS 🌶️.",
+          characterQuoteEn: "I like BREAD 🍞 and WATER 💧! I don't like PEPPERS 🔥.",
           characterQuoteUz: "Men non va suvni yaxshi ko'raman! Qalampirni yoqtirmayman.",
           foods: [
-            { id: 'pepper', labelEn: 'Peppers', labelUz: 'Qalampir', emoji: '🌶️', speakText: "I don't like peppers!", liked: false },
+            { id: 'pepper', labelEn: 'Peppers', labelUz: 'Qalampir', emoji: '🔥', speakText: "I don't like peppers!", liked: false },
             { id: 'bread', labelEn: 'Bread', labelUz: 'Non', emoji: '🍞', speakText: 'I like bread!', liked: true },
             { id: 'water', labelEn: 'Water', labelUz: 'Suv', emoji: '💧', speakText: 'I like water!', liked: true },
           ],
@@ -1174,13 +1174,13 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: "I like cake and tea! I don't like garlic!",
         translation: "Men tort va choyni yaxshi ko'raman! Sarimsoqni yoqtirmayman!",
         praiseText: 'Super picnic chef! Yummy cake and tea! 🎂🍵🎉',
-        teacherHint: "CAKE 🎂 va TEA 🍵 ni dasturxonga qo'ying — GARLIC 🧄 ni qoldiring!",
+        teacherHint: "CAKE 🎂 va TEA 🍵 ni dasturxonga qo'ying — GARLIC 🍄 ni qoldiring!",
         picnicData: {
-          characterQuoteEn: "I like CAKE 🎂 and TEA 🍵! I don't like GARLIC 🧄.",
+          characterQuoteEn: "I like CAKE 🎂 and TEA 🍵! I don't like GARLIC 🍄.",
           characterQuoteUz: "Men tort va choyni yaxshi ko'raman! Sarimsoqni yoqtirmayman.",
           foods: [
             { id: 'cake', labelEn: 'Cake', labelUz: 'Tort', emoji: '🎂', speakText: 'I like cake!', liked: true },
-            { id: 'garlic', labelEn: 'Garlic', labelUz: 'Sarimsoq', emoji: '🧄', speakText: "I don't like garlic!", liked: false },
+            { id: 'garlic', labelEn: 'Garlic', labelUz: 'Sarimsoq', emoji: '🍄', speakText: "I don't like garlic!", liked: false },
             { id: 'tea', labelEn: 'Tea', labelUz: 'Choy', emoji: '🍵', speakText: 'I like tea!', liked: true },
           ],
         },
@@ -1203,9 +1203,9 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
     speakText: 'I can jump! I can swim! I can run! I can sing!',
     speakUzbek:
       'Qila oladigan harakatlarimizni "I can..." deb aytamiz: "I can jump" (sakray olaman), "I can swim" (suza olaman), "I can run" (yugura olaman)!',
-    formulaOrRule: '🦘 I can JUMP! · 🏊 I can SWIM! · 🏃 I can RUN! · 🎤 I can SING!',
-    exampleProblem: '🧱 Oldinda baland devor bor! Qaysi tugmani bosamiz?',
-    exampleSolution: 'I can JUMP! (Sakray olaman! 🦘)',
+    formulaOrRule: '🏃 I can JUMP! · 🏊 I can SWIM! · 🏃 I can RUN! · 🎤 I can SING!',
+    exampleProblem: '🏰 Oldinda baland devor bor! Qaysi tugmani bosamiz?',
+    exampleSolution: 'I can JUMP! (Sakray olaman! 🏃)',
     englishRounds: [
       {
         kind: 'superhero_actions',
@@ -1213,20 +1213,20 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: 'I can jump! I can swim! I can run!',
         speakUzbek: 'Devor ustidan sakrang, daryodan suzing va finishga yuguring!',
         translation: 'Devor ustidan sakrang, daryodan suzing va finishga yuguring!',
-        praiseText: 'Great job! Superhero Winner! 🦸🏆',
+        praiseText: 'Great job! Superhero Winner! 🚀🏆',
         praiseSpeakText: 'Great job! Superhero winner!',
-        teacherHint: "Devor 🧱 → JUMP 🦘, Daryo 🌊 → SWIM 🏊, Finish yo'li 🏁 → RUN 🏃!",
+        teacherHint: "Devor 🏰 -> JUMP 🏃, Daryo 🌊 -> SWIM 🏊, Finish yo'li 🏁 -> RUN 🏃!",
         superheroData: {
           obstacles: [
             {
               id: 'wall',
-              obstacleEmoji: '🧱',
+              obstacleEmoji: '🏰',
               obstacleLabelUz: 'Baland devor',
               actionId: 'jump',
               actionEn: 'JUMP',
               actionUz: 'Sakramoq',
-              actionEmoji: '🦘',
-              sentenceEn: 'I can JUMP! 🦘',
+              actionEmoji: '🏃',
+              sentenceEn: 'I can JUMP! 🏃',
               speakText: 'I can jump!',
             },
             {
@@ -1253,7 +1253,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
             },
           ],
           actionButtons: [
-            { id: 'jump', labelEn: 'JUMP', labelUz: 'Sakramoq', emoji: '🦘', speakText: 'I can jump!' },
+            { id: 'jump', labelEn: 'JUMP', labelUz: 'Sakramoq', emoji: '🏃', speakText: 'I can jump!' },
             { id: 'swim', labelEn: 'SWIM', labelUz: 'Suzmoq', emoji: '🏊', speakText: 'I can swim!' },
             { id: 'run', labelEn: 'RUN', labelUz: 'Yugurmoq', emoji: '🏃', speakText: 'I can run!' },
           ],
@@ -1265,7 +1265,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: 'I can sing! I can dance!',
         translation: "Men kuylay olaman (Sing) va raqsga tusha olaman (Dance)!",
         praiseText: 'Well done! Music superstar! 🎤💃',
-        teacherHint: "Mikrofon sahnasi 🎵 → SING 🎤, Raqs maydoni 🪩 → DANCE 💃!",
+        teacherHint: "Mikrofon sahnasi 🎵 -> SING 🎤, Raqs maydoni 🎵 -> DANCE 💃!",
         superheroData: {
           obstacles: [
             {
@@ -1281,7 +1281,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
             },
             {
               id: 'disco',
-              obstacleEmoji: '🪩',
+              obstacleEmoji: '🎵',
               obstacleLabelUz: 'Raqs maydoni',
               actionId: 'dance',
               actionEn: 'DANCE',
@@ -1304,7 +1304,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         speakText: 'I can read! I can play!',
         translation: "Men o'qiy olaman (Read) va o'ynay olaman (Play)!",
         praiseText: 'Awesome! Smart and active! 📖⚽',
-        teacherHint: "Kitob javoni 📚 → READ 📖, Stadion 🥅 → PLAY ⚽!",
+        teacherHint: "Kitob javoni 📚 -> READ 📖, Stadion ⚽ -> PLAY ⚽!",
         superheroData: {
           obstacles: [
             {
@@ -1320,7 +1320,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
             },
             {
               id: 'field',
-              obstacleEmoji: '🥅',
+              obstacleEmoji: '⚽',
               obstacleLabelUz: "O'yin maydoni",
               actionId: 'play',
               actionEn: 'PLAY',
@@ -1333,7 +1333,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
           actionButtons: [
             { id: 'read', labelEn: 'READ', labelUz: "O'qimoq", emoji: '📖', speakText: 'I can read!' },
             { id: 'play', labelEn: 'PLAY', labelUz: "O'ynamoq", emoji: '⚽', speakText: 'I can play!' },
-            { id: 'jump', labelEn: 'JUMP', labelUz: 'Sakramoq', emoji: '🦘', speakText: 'I can jump!' },
+            { id: 'jump', labelEn: 'JUMP', labelUz: 'Sakramoq', emoji: '🏃', speakText: 'I can jump!' },
           ],
         },
       },
@@ -1342,36 +1342,36 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Superqahramonlik missiyasi! Do'stingizga yordam bering va osmonga uching:",
         speakText: 'I can help! I can fly!',
         translation: "Men yordam bera olaman (Help) va ucha olaman (Fly)!",
-        praiseText: 'Kind Superhero! You did it! 🤝🦸✨',
-        teacherHint: "Do'stingizga yordam 🎒 → HELP 🤝, Bulutli osmon ☁️ → FLY 🦸!",
+        praiseText: 'Kind Superhero! You did it! 🙌🚀🌟',
+        teacherHint: "Do'stingizga yordam 🎒 -> HELP 🙌, Bulutli osmon 🌿 -> FLY 🚀!",
         superheroData: {
           obstacles: [
             {
               id: 'friend',
-              obstacleEmoji: '🧸',
+              obstacleEmoji: '🐻',
               obstacleLabelUz: "Do'stga yordam",
               actionId: 'help',
               actionEn: 'HELP',
               actionUz: 'Yordam bermoq',
-              actionEmoji: '🤝',
-              sentenceEn: 'I can HELP! 🤝',
+              actionEmoji: '🙌',
+              sentenceEn: 'I can HELP! 🙌',
               speakText: 'I can help!',
             },
             {
               id: 'clouds',
-              obstacleEmoji: '☁️',
+              obstacleEmoji: '🌿',
               obstacleLabelUz: 'Moviy osmon',
               actionId: 'fly',
               actionEn: 'FLY',
               actionUz: 'Uchmoq',
-              actionEmoji: '🦸',
-              sentenceEn: 'I can FLY! 🦸',
+              actionEmoji: '🚀',
+              sentenceEn: 'I can FLY! 🚀',
               speakText: 'I can fly!',
             },
           ],
           actionButtons: [
-            { id: 'help', labelEn: 'HELP', labelUz: 'Yordam', emoji: '🤝', speakText: 'I can help!' },
-            { id: 'fly', labelEn: 'FLY', labelUz: 'Uchmoq', emoji: '🦸', speakText: 'I can fly!' },
+            { id: 'help', labelEn: 'HELP', labelUz: 'Yordam', emoji: '🙌', speakText: 'I can help!' },
+            { id: 'fly', labelEn: 'FLY', labelUz: 'Uchmoq', emoji: '🚀', speakText: 'I can fly!' },
             { id: 'run', labelEn: 'RUN', labelUz: 'Yugurmoq', emoji: '🏃', speakText: 'I can run!' },
           ],
         },
@@ -1394,7 +1394,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
     speakText: 'A big elephant! A fast lion! A small cat! A happy bird!',
     speakUzbek:
       'Sehrli safarida hayvonlarni sifatlar bilan tasvirlaymiz: "Big" (katta), "Fast" (tez), "Small" (kichik), "Happy" (xursand)!',
-    formulaOrRule: '🐘 Big Elephant · 🦁 Fast Lion · 🐱 Small Cat · 🐦 Happy Bird',
+    formulaOrRule: '🐘 Big Elephant · 🐯 Fast Lion · 🐱 Small Cat · 🐦 Happy Bird',
     exampleProblem: '📸 "Look! A BIG ELEPHANT!" — Filni rasmga oling!',
     exampleSolution: '📸 Click! Katta fil (A BIG ELEPHANT 🐘) suratga olindi!',
     englishRounds: [
@@ -1457,11 +1457,11 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
         instruction: "Tezkor sherni topib 📸 suratga oling!",
         speakText: 'Look! A fast lion!',
         translation: 'Qara! Tez sher (A FAST LION)!',
-        praiseText: 'Roar! Well done! A FAST LION! 📸🦁',
-        teacherHint: "Fast — tez, Lion — sher 🦁! Sherni bosing!",
+        praiseText: 'Roar! Well done! A FAST LION! 📸🐯',
+        teacherHint: "Fast — tez, Lion — sher 🐯! Sherni bosing!",
         safariData: {
           targetId: 'lion',
-          targetPhraseEn: 'Look! A FAST LION! 🦁',
+          targetPhraseEn: 'Look! A FAST LION! 🐯',
           targetPhraseUz: 'Qara! Tez sher!',
           soundType: 'lion',
           animals: [
@@ -1470,7 +1470,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
               labelEn: 'Lion',
               adjectiveEn: 'FAST',
               labelUz: 'Tez sher',
-              emoji: '🦁',
+              emoji: '🐯',
               speakText: 'A fast lion!',
               xPct: 55,
               yPct: 62,
@@ -1534,7 +1534,7 @@ export const ENGLISH_GRADE_1_LESSONS: LessonPlan[] = [
               labelEn: 'Lion',
               adjectiveEn: 'FAST',
               labelUz: 'Tez sher',
-              emoji: '🦁',
+              emoji: '🐯',
               speakText: 'A fast lion!',
               xPct: 30,
               yPct: 62,

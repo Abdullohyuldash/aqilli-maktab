@@ -15,7 +15,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Sport zalida xavfsizlik va tartib',
     explanation:
       "Sport zaliga faqat toza sport kiyimi va qulay krossovkada kiriladi. Dars boshida ustoz hushtagi chalingach, hamma shovqin qilmay bir safga tiziladi!",
-    formulaOrRule: '👟 Sport kiyimi · 🤫 Tartib · 📏 Safga turish',
+    formulaOrRule: '👟 Sport kiyimi · 😊 Tartib · 📏 Safga turish',
     exampleProblem: 'Sport zaliga kirishdan oldin nima kiyishimiz kerak?',
     exampleSolution: 'Qulay sport formasi va tagi sirpanmaydigan krossovka kiyamiz!',
     peRounds: [
@@ -31,7 +31,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           steps: [
             { id: 'dress', emoji: '👟', label: 'Sport formasi kiyish' },
             { id: 'enter', emoji: '🚪', label: 'Zalga tartibli kirish' },
-            { id: 'lineup', emoji: '🧍', label: 'Bir safga turish' },
+            { id: 'lineup', emoji: '🏃', label: 'Bir safga turish' },
           ],
         },
       },
@@ -46,9 +46,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'command_pick',
           commandBadge: '📣 Safga turing!',
           choices: [
-            { id: 'ok', emoji: '🧍🧍🧍', label: 'Tinchgina bir safga turish', isCorrect: true },
+            { id: 'ok', emoji: '🏃🏃🏃', label: 'Tinchgina bir safga turish', isCorrect: true },
             { id: 'run', emoji: '🏃💨', label: 'Har tomonga yugurib ketish', isCorrect: false },
-            { id: 'sit', emoji: '🪑😴', label: 'O‘tirib dam olish', isCorrect: false },
+            { id: 'sit', emoji: '😴', label: 'O‘tirib dam olish', isCorrect: false },
           ],
         },
       },
@@ -62,9 +62,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         lineData: {
           mode: 'order_steps',
           steps: [
-            { id: 'tall', emoji: '🦒', label: 'Eng baland (1-o‘rin)' },
-            { id: 'mid', emoji: '🧑', label: 'O‘rtacha bo‘y (2-o‘rin)' },
-            { id: 'small', emoji: '🧒', label: 'Kichikroq bo‘y (3-o‘rin)' },
+            { id: 'tall', emoji: '🏃', label: 'Eng baland (1-o‘rin)' },
+            { id: 'mid', emoji: '👦', label: 'O‘rtacha bo‘y (2-o‘rin)' },
+            { id: 'small', emoji: '👧', label: 'Kichikroq bo‘y (3-o‘rin)' },
           ],
         },
       },
@@ -81,7 +81,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: '«Tekislan!» va «Rostlan!» komandalari',
     explanation:
       "«Tekislan!» komandasida boshimizni o‘ngga burib, qo‘shnimizning ko‘kragiga qarab qatorni to‘g‘rilaymiz. «Rostlan!» deganda esa to‘g‘riga qarab qo‘llarimizni yonimizga tushiramiz!",
-    formulaOrRule: '👀 «Tekislan!» = o‘ngga qara  |  🧍 «Rostlan!» = to‘g‘riga qotib tur',
+    formulaOrRule: '👀 «Tekislan!» = o‘ngga qara | 🏃 «Rostlan!» = to‘g‘riga qotib tur',
     exampleProblem: '«Rostlan!» komandasida qanday turamiz?',
     exampleSolution: 'Gavdani tik tutib, qo‘llarni yonimizda ushlab to‘g‘riga qaraymiz!',
     peRounds: [
@@ -96,8 +96,8 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'command_pick',
           commandBadge: '📣 Tekislan!',
           choices: [
-            { id: 'right_look', emoji: '👀➡️', label: 'O‘ngga qarab qatorni tekislash', isCorrect: true },
-            { id: 'jump', emoji: '🤸', label: 'Sakrab qo‘l silkitish', isCorrect: false },
+            { id: 'right_look', emoji: '👀', label: 'O‘ngga qarab qatorni tekislash', isCorrect: true },
+            { id: 'jump', emoji: '🏃', label: 'Sakrab qo‘l silkitish', isCorrect: false },
             { id: 'back', emoji: '🙈', label: 'Orqaga qarab olish', isCorrect: false },
           ],
         },
@@ -113,9 +113,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'command_pick',
           commandBadge: '📣 Rostlan!',
           choices: [
-            { id: 'straight', emoji: '🧍‍♂️✨', label: 'Tik turish, qo‘llar yonida', isCorrect: true },
-            { id: 'wave', emoji: '🙋‍♂️', label: 'Qo‘lni baland ko‘tarish', isCorrect: false },
-            { id: 'squat', emoji: '🧎', label: 'O‘tirib olish', isCorrect: false },
+            { id: 'straight', emoji: '🏃🌟', label: 'Tik turish, qo‘llar yonida', isCorrect: true },
+            { id: 'wave', emoji: '🙋', label: 'Qo‘lni baland ko‘tarish', isCorrect: false },
+            { id: 'squat', emoji: '🙇', label: 'O‘tirib olish', isCorrect: false },
           ],
         },
       },
@@ -131,7 +131,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           steps: [
             { id: 's1', emoji: '📏', label: 'Saflan!' },
             { id: 's2', emoji: '👀', label: 'Tekislan!' },
-            { id: 's3', emoji: '🧍', label: 'Rostlan!' },
+            { id: 's3', emoji: '🏃', label: 'Rostlan!' },
           ],
         },
       },
@@ -148,7 +148,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'O‘ng, chap va ortga aniq burilish',
     explanation:
       "Joyida burilganda tovon va oyoq uchiga tayanib, gavdani tik tutgan holda burilamiz. O‘ng qo‘l tomon — o‘ngga, chap qo‘l tomon — chapga, orqaga to‘liq aylanish esa — ortga burilishdir!",
-    formulaOrRule: '➡️ O‘ngga (90°) · ⬅️ Chapga (90°) · 🔄 Ortga (180°)',
+    formulaOrRule: 'O‘ngga (90°) · Chapga (90°) · 🔄 Ortga (180°)',
     exampleProblem: '«Ortga buril!» deganda qaysi tomondan aylanamiz?',
     exampleSolution: 'Chap yelka orqali to‘liq orqa tomonga (180°) burilamiz!',
     peRounds: [
@@ -163,9 +163,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'command_pick',
           commandBadge: '📣 O‘ngga buril!',
           choices: [
-            { id: 'right', emoji: '➡️', label: 'O‘ng tomonga (90°)', isCorrect: true },
-            { id: 'left', emoji: '⬅️', label: 'Chap tomonga (90°)', isCorrect: false },
-            { id: 'back', emoji: '⬇️', label: 'Ortga (180°)', isCorrect: false },
+            { id: 'right', emoji: 'O‘ngga', label: 'O‘ng tomonga (90°)', isCorrect: true },
+            { id: 'left', emoji: 'Chapga', label: 'Chap tomonga (90°)', isCorrect: false },
+            { id: 'back', emoji: 'Pastga', label: 'Ortga (180°)', isCorrect: false },
           ],
         },
       },
@@ -180,9 +180,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'command_pick',
           commandBadge: '📣 Chapga buril!',
           choices: [
-            { id: 'left', emoji: '⬅️', label: 'Chap tomonga (90°)', isCorrect: true },
-            { id: 'right', emoji: '➡️', label: 'O‘ng tomonga (90°)', isCorrect: false },
-            { id: 'up', emoji: '⬆️', label: 'Oldinga yurish', isCorrect: false },
+            { id: 'left', emoji: 'Chapga', label: 'Chap tomonga (90°)', isCorrect: true },
+            { id: 'right', emoji: 'O‘ngga', label: 'O‘ng tomonga (90°)', isCorrect: false },
+            { id: 'up', emoji: 'Tepaga', label: 'Oldinga yurish', isCorrect: false },
           ],
         },
       },
@@ -198,8 +198,8 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           commandBadge: '📣 Ortga buril!',
           choices: [
             { id: 'around', emoji: '🔄', label: 'Chap yelka orqali ortga (180°)', isCorrect: true },
-            { id: 'right', emoji: '➡️', label: 'O‘ngga burilish', isCorrect: false },
-            { id: 'left', emoji: '⬅️', label: 'Chapga burilish', isCorrect: false },
+            { id: 'right', emoji: 'O‘ngga', label: 'O‘ngga burilish', isCorrect: false },
+            { id: 'left', emoji: 'Chapga', label: 'Chapga burilish', isCorrect: false },
           ],
         },
       },
@@ -216,7 +216,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: '«Qadam bos!» va 1-2 sanab saflanish',
     explanation:
       "Safda yurish doim chap oyoqdan boshlanadi: «Chap-o‘ng, chap-o‘ng!». Ikki qatorga saflanish uchun esa navbatma-navbat «Bir, ikki!» deb sanab, ikkinchilar bir qadam oldinga yoki orqaga chiqadi.",
-    formulaOrRule: '🥾 «Qadam bos!» = Chap oyoqdan  |  ✌️ 1-2 sanab ikki qator',
+    formulaOrRule: '👟 «Qadam bos!» = Chap oyoqdan | 👏 1-2 sanab ikki qator',
     exampleProblem: 'Safda yurish qaysi oyoqdan boshlanadi?',
     exampleSolution: 'Har doim chap oyoqdan boshlanadi!',
     peRounds: [
@@ -230,9 +230,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         lineData: {
           mode: 'order_steps',
           steps: [
-            { id: 'l', emoji: '🦶1️⃣', label: 'Chap oyoq bilan boshlash' },
-            { id: 'r', emoji: '🦶2️⃣', label: 'O‘ng oyoq bilan davom etish' },
-            { id: 'stop', emoji: '🛑', label: '«Guruh, to‘xta!» komandasi' },
+            { id: 'l', emoji: '👟1.', label: 'Chap oyoq bilan boshlash' },
+            { id: 'r', emoji: '👟2.', label: 'O‘ng oyoq bilan davom etish' },
+            { id: 'stop', emoji: '🚨', label: '«Guruh, to‘xta!» komandasi' },
           ],
         },
       },
@@ -249,7 +249,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           choices: [
             { id: 'two_rows', emoji: '👥👥', label: '1 va 2-raqamlar ikki qator bo‘ladi', isCorrect: true },
             { id: 'circle', emoji: '⭕', label: 'Bitta katta doira qurish', isCorrect: false },
-            { id: 'sit', emoji: '🧘', label: 'Polga o‘tirish', isCorrect: false },
+            { id: 'sit', emoji: '🏃', label: 'Polga o‘tirish', isCorrect: false },
           ],
         },
       },
@@ -264,9 +264,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'command_pick',
           commandBadge: '📣 Qadam bos!',
           choices: [
-            { id: 'left_foot', emoji: '🦶⬅️', label: 'Chap oyoqdan boshlash', isCorrect: true },
-            { id: 'both', emoji: '🦘', label: 'Ikki oyoqda sakrash', isCorrect: false },
-            { id: 'right_foot', emoji: '🦶➡️', label: 'O‘ng oyoqdan boshlash', isCorrect: false },
+            { id: 'left_foot', emoji: '👟', label: 'Chap oyoqdan boshlash', isCorrect: true },
+            { id: 'both', emoji: '🏃', label: 'Ikki oyoqda sakrash', isCorrect: false },
+            { id: 'right_foot', emoji: '👟', label: 'O‘ng oyoqdan boshlash', isCorrect: false },
           ],
         },
       },
@@ -283,13 +283,13 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Raqam signaliga tezkor javob',
     explanation:
       "Bu o‘yinda har bir raqam bitta harakatni bildiradi: 1 — qo‘llar tepaga, 2 — cho‘qqayib o‘tirish, 3 — chapak chalish! Ustoz aytgan raqamni diqqat bilan eshitib, tezda bajaramiz.",
-    formulaOrRule: '1️⃣ Qo‘l tepaga · 2️⃣ Cho‘qqayish · 3️⃣ Chapak chalish',
+    formulaOrRule: '1. Qo‘l tepaga · 2. Cho‘qqayish · 3. Chapak chalish',
     exampleProblem: 'Ustoz «2!» desa qanday harakat qilamiz?',
     exampleSolution: '2-raqam harakati — tezda cho‘qqayib o‘tiramiz!',
     peRounds: [
       {
         kind: 'number_reaction',
-        prompt: 'Ustoz aytgan raqamlarni ketma-ket tezda bos: 1 → 2 → 3!',
+        prompt: 'Ustoz aytgan raqamlarni ketma-ket tezda bos: 1 -> 2 -> 3!',
         options: ['Reaksiya a’lo!'],
         correctAnswer: 'Reaksiya a’lo!',
         fact: 'Raqamli mashqlar quloq solish diqqatini va tezkor harakatni rivojlantiradi.',
@@ -297,19 +297,19 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         reactionData: {
           cues: [
             { targetNumber: 1, label: 'Qo‘l tepaga!', emoji: '🙌', actionText: '1-komanda' },
-            { targetNumber: 2, label: 'Cho‘qqay!', emoji: '🧎', actionText: '2-komanda' },
+            { targetNumber: 2, label: 'Cho‘qqay!', emoji: '🙇', actionText: '2-komanda' },
             { targetNumber: 3, label: 'Chapak chal!', emoji: '👏', actionText: '3-komanda' },
           ],
           buttons: [
             { number: 1, label: 'Qo‘l tepaga', emoji: '🙌' },
-            { number: 2, label: 'Cho‘qqay', emoji: '🧎' },
+            { number: 2, label: 'Cho‘qqay', emoji: '🙇' },
             { number: 3, label: 'Chapak', emoji: '👏' },
           ],
         },
       },
       {
         kind: 'number_reaction',
-        prompt: 'Aralash komandalar! Navbatdagi signalga qarab tez bos: 3 → 1 → 2!',
+        prompt: 'Aralash komandalar! Navbatdagi signalga qarab tez bos: 3 -> 1 -> 2!',
         options: ['Reaksiya a’lo!'],
         correctAnswer: 'Reaksiya a’lo!',
         fact: 'Tez javob berish bolalarning fikrlash tezligini oshiradi.',
@@ -318,34 +318,34 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           cues: [
             { targetNumber: 3, label: 'Chapak chal!', emoji: '👏', actionText: 'Signal: 3' },
             { targetNumber: 1, label: 'Qo‘l tepaga!', emoji: '🙌', actionText: 'Signal: 1' },
-            { targetNumber: 2, label: 'Cho‘qqay!', emoji: '🧎', actionText: 'Signal: 2' },
+            { targetNumber: 2, label: 'Cho‘qqay!', emoji: '🙇', actionText: 'Signal: 2' },
           ],
           buttons: [
             { number: 1, label: 'Qo‘l tepaga', emoji: '🙌' },
-            { number: 2, label: 'Cho‘qqay', emoji: '🧎' },
+            { number: 2, label: 'Cho‘qqay', emoji: '🙇' },
             { number: 3, label: 'Chapak', emoji: '👏' },
           ],
         },
       },
       {
         kind: 'number_reaction',
-        prompt: '4 ta tezkor sport signali! Hammasi to‘g‘ri bajar: 2 → 4 → 1 → 3!',
+        prompt: '4 ta tezkor sport signali! Hammasi to‘g‘ri bajar: 2 -> 4 -> 1 -> 3!',
         options: ['Reaksiya a’lo!'],
         correctAnswer: 'Reaksiya a’lo!',
         fact: '4 xil komandani adashmay bajarish zo‘r diqqat belgisidir.',
         teacherHint: 'Tepada yonib turgan raqamga mos tugmani bosing.',
         reactionData: {
           cues: [
-            { targetNumber: 2, label: 'Cho‘qqay!', emoji: '🧎', actionText: 'Tez!' },
-            { targetNumber: 4, label: 'Sakra!', emoji: '🦘', actionText: 'Balandroq!' },
+            { targetNumber: 2, label: 'Cho‘qqay!', emoji: '🙇', actionText: 'Tez!' },
+            { targetNumber: 4, label: 'Sakra!', emoji: '🏃', actionText: 'Balandroq!' },
             { targetNumber: 1, label: 'Qo‘l tepaga!', emoji: '🙌', actionText: 'Tik tur!' },
             { targetNumber: 3, label: 'Chapak chal!', emoji: '👏', actionText: 'Oxirgisi!' },
           ],
           buttons: [
             { number: 1, label: 'Qo‘l tepaga', emoji: '🙌' },
-            { number: 2, label: 'Cho‘qqay', emoji: '🧎' },
+            { number: 2, label: 'Cho‘qqay', emoji: '🙇' },
             { number: 3, label: 'Chapak', emoji: '👏' },
-            { number: 4, label: 'Sakra', emoji: '🦘' },
+            { number: 4, label: 'Sakra', emoji: '🏃' },
           ],
         },
       },
@@ -397,9 +397,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
             { id: 'obs', emoji: '🚇', label: 'Past tunnel' },
           ],
           choices: [
-            { id: 'duck', emoji: '🙇‍♂️🚇', label: 'Boshni egib cho‘qqayib o‘tish', isCorrect: true },
-            { id: 'jump', emoji: '🦘', label: 'Yuqoriga baland sakrash', isCorrect: false },
-            { id: 'stop', emoji: '🛑', label: 'Butunlay to‘xtab qolish', isCorrect: false },
+            { id: 'duck', emoji: '🙇', label: 'Boshni egib cho‘qqayib o‘tish', isCorrect: true },
+            { id: 'jump', emoji: '🏃', label: 'Yuqoriga baland sakrash', isCorrect: false },
+            { id: 'stop', emoji: '🚨', label: 'Butunlay to‘xtab qolish', isCorrect: false },
           ],
         },
       },
@@ -414,7 +414,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'build_route',
           stations: [
             { id: 's1', emoji: '🚉', label: 'Vokzal' },
-            { id: 's2', emoji: '⛰️', label: 'Qiyalik yo‘l' },
+            { id: 's2', emoji: '🌋', label: 'Qiyalik yo‘l' },
             { id: 's3', emoji: '🚇', label: 'Tog‘ tunneli' },
             { id: 's4', emoji: '🏆', label: 'G‘alaba bekati' },
           ],
@@ -433,13 +433,13 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Chigil yozdi mashqlar yuqoridan boshlanadi',
     explanation:
       "Ertalabki badantarbiya doimo tepadan — bosh va bo‘yinni sekin egishdan boshlanadi, so‘ng yelkalar aylantiriladi. Tez va keskin harakat qilmaslik kerak!",
-    formulaOrRule: '1️⃣ Boshni egish · 2️⃣ Boshni burish · 3️⃣ Yelkani aylantirish',
+    formulaOrRule: '1. Boshni egish · 2. Boshni burish · 3. Yelkani aylantirish',
     exampleProblem: 'Badantarbiyani qaysi tana qismidan boshlaymiz?',
     exampleSolution: 'Avval bosh va bo‘yinni sekin qizdirishdan boshlaymiz!',
     peRounds: [
       {
         kind: 'warmup_rhythm',
-        prompt: 'Bosh va yelka mashqlarini tartib bilan bajar: 1 → 2 → 3!',
+        prompt: 'Bosh va yelka mashqlarini tartib bilan bajar: 1 -> 2 -> 3!',
         options: ['Badantarbiya bajarildi!'],
         correctAnswer: 'Badantarbiya bajarildi!',
         fact: 'Bo‘yin va yelka mashqlari dars paytida bukchaymaslikka yordam beradi.',
@@ -465,9 +465,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           targetTaps: 4,
           poses: [
             { id: 'p1', emoji: '🙆', label: 'Yelkalarni ko‘tarish', countCue: 'Bir!' },
-            { id: 'p2', emoji: '🤷', label: 'Yelkalarni tushirish', countCue: 'Ikki!' },
+            { id: 'p2', emoji: '🙌', label: 'Yelkalarni tushirish', countCue: 'Ikki!' },
             { id: 'p3', emoji: '🙆', label: 'Oldinga aylantirish', countCue: 'Uch!' },
-            { id: 'p4', emoji: '🧍', label: 'Tik turish', countCue: 'To‘rt!' },
+            { id: 'p4', emoji: '🏃', label: 'Tik turish', countCue: 'To‘rt!' },
           ],
         },
       },
@@ -481,9 +481,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         warmupData: {
           mode: 'sequence',
           poses: [
-            { id: 'w1', emoji: '🦒', label: 'Bo‘yinni cho‘zish', countCue: '1-2' },
-            { id: 'w2', emoji: '🦋', label: 'Yelka qanotchalari', countCue: '3-4' },
-            { id: 'w3', emoji: '🌬️', label: 'Chuqur nafas olish', countCue: '5-6' },
+            { id: 'w1', emoji: '🏃', label: 'Bo‘yinni cho‘zish', countCue: '1-2' },
+            { id: 'w2', emoji: '🌸', label: 'Yelka qanotchalari', countCue: '3-4' },
+            { id: 'w3', emoji: '💨', label: 'Chuqur nafas olish', countCue: '5-6' },
           ],
         },
       },
@@ -500,7 +500,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Gavdani egish va qo‘llarni chiniqtirish',
     explanation:
       "Qo‘llarni yon tomonga yoyib, belni o‘ngga-chapga va oldinga egamiz. Egilganda tizzalarni bukmaslikka harakat qilamiz — bu umurtqa pog‘onasini mustahkamlaydi!",
-    formulaOrRule: '🙌 Qo‘l tepaga · 🤸 Yonboshga egilish · 🙇 Oldinga egilish',
+    formulaOrRule: '🙌 Qo‘l tepaga · 🏃 Yonboshga egilish · 🙇 Oldinga egilish',
     exampleProblem: 'Oldinga egilish mashqini qilayotganda tizzalar qanday turishi kerak?',
     exampleSolution: 'Tizzalar bukilmasdan tekis turishi kerak!',
     peRounds: [
@@ -515,7 +515,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'sequence',
           poses: [
             { id: 'arms', emoji: '🙌', label: 'Qo‘llarni tepaga cho‘zish', countCue: '1-2' },
-            { id: 'side', emoji: '🤸', label: 'O‘ng va chapga egilish', countCue: '3-4' },
+            { id: 'side', emoji: '🏃', label: 'O‘ng va chapga egilish', countCue: '3-4' },
             { id: 'forward', emoji: '🙇', label: 'Oldinga egilish (tizza tekis)', countCue: '5-6' },
           ],
         },
@@ -534,7 +534,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
             { id: 'm1', emoji: '🔄', label: 'O‘ng qo‘l oldinga', countCue: 'Bir!' },
             { id: 'm2', emoji: '🔁', label: 'Chap qo‘l oldinga', countCue: 'Ikki!' },
             { id: 'm3', emoji: '🙆', label: 'Ikkala qo‘l tepaga', countCue: 'Uch!' },
-            { id: 'm4', emoji: '🧍', label: 'Tinch nafas chiqarish', countCue: 'To‘rt!' },
+            { id: 'm4', emoji: '🏃', label: 'Tinch nafas chiqarish', countCue: 'To‘rt!' },
           ],
         },
       },
@@ -549,8 +549,8 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'sequence',
           poses: [
             { id: 'g1', emoji: '👐', label: 'Qo‘llarni yonga yoyish', countCue: '1' },
-            { id: 'g2', emoji: '↪️', label: 'Gavdani o‘ngga burish', countCue: '2' },
-            { id: 'g3', emoji: '↩️', label: 'Gavdani chapga burish', countCue: '3' },
+            { id: 'g2', emoji: 'O‘ngga', label: 'Gavdani o‘ngga burish', countCue: '2' },
+            { id: 'g3', emoji: 'Chapga', label: 'Gavdani chapga burish', countCue: '3' },
           ],
         },
       },
@@ -567,7 +567,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Boshdan oyoqqacha to‘liq majmua',
     explanation:
       "Umumrivojlantiruvchi mashqlar majmuasi barcha mushaklarni uyg‘otadi: avval bosh va qo‘llar, so‘ng gavda, keyin esa o‘tirib-turish va yengil sakrashlar bilan yakunlanadi!",
-    formulaOrRule: '🙆 Bosh/Qo‘l → 🤸 Gavda → 🦵 Oyoq/Sakrash',
+    formulaOrRule: '🙆 Bosh/Qo‘l -> 🏃 Gavda -> 🏃 Oyoq/Sakrash',
     exampleProblem: 'Nima uchun oyoq va sakrash mashqlari oxirida qilinadi?',
     exampleSolution: 'Tana yuqoridan pastga qarab asta-sekin qizdirib boriladi!',
     peRounds: [
@@ -577,13 +577,13 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         options: ['Majmua tayyor!'],
         correctAnswer: 'Majmua tayyor!',
         fact: 'To‘g‘ri ketma-ketlik yurak va mushaklarni zo‘riqtirmasdan qizdiradi.',
-        teacherHint: 'Bosh → Gavda → O‘tirib-turish tartibini bos.',
+        teacherHint: 'Bosh -> Gavda -> O‘tirib-turish tartibini bos.',
         warmupData: {
           mode: 'sequence',
           poses: [
             { id: 'top', emoji: '🙆', label: 'Bosh va qo‘llar', countCue: '1-bosqich' },
-            { id: 'mid', emoji: '🤸', label: 'Gavda egilishi', countCue: '2-bosqich' },
-            { id: 'leg', emoji: '🦵', label: 'O‘tirib-turish', countCue: '3-bosqich' },
+            { id: 'mid', emoji: '🏃', label: 'Gavda egilishi', countCue: '2-bosqich' },
+            { id: 'leg', emoji: '🏃', label: 'O‘tirib-turish', countCue: '3-bosqich' },
           ],
         },
       },
@@ -598,10 +598,10 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'rhythm_tap',
           targetTaps: 4,
           poses: [
-            { id: 'q1', emoji: '🧎', label: 'Cho‘qqayish', countCue: 'Bir!' },
-            { id: 'q2', emoji: '🧍', label: 'Turish', countCue: 'Ikki!' },
+            { id: 'q1', emoji: '🙇', label: 'Cho‘qqayish', countCue: 'Bir!' },
+            { id: 'q2', emoji: '🏃', label: 'Turish', countCue: 'Ikki!' },
             { id: 'q3', emoji: '⭐', label: 'Yulduzcha sakrash', countCue: 'Uch!' },
-            { id: 'q4', emoji: '🌬️', label: 'Nafas rostlash', countCue: 'To‘rt!' },
+            { id: 'q4', emoji: '💨', label: 'Nafas rostlash', countCue: 'To‘rt!' },
           ],
         },
       },
@@ -616,7 +616,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'sequence',
           poses: [
             { id: 'c1', emoji: '🚶', label: 'Joyida sekin yurish', countCue: '1' },
-            { id: 'c2', emoji: '🌬️', label: 'Qo‘lni ko‘tarib nafas olish', countCue: '2' },
+            { id: 'c2', emoji: '💨', label: 'Qo‘lni ko‘tarib nafas olish', countCue: '2' },
             { id: 'c3', emoji: '😌', label: 'Nafasni sekin chiqarish', countCue: '3' },
           ],
         },
@@ -634,7 +634,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Ilonizi va burilish marshrutlari',
     explanation:
       "Bu darsda poyezd to‘g‘ri yo‘ldan tashqari «ilonizi» (zigzag) bo‘lib, o‘ngga va chapga burilib yuradi! Har bir vagon oldingi do‘stining izidan borishi kerak.",
-    formulaOrRule: '🐍 Ilonizi yurish · ➡️ O‘ngga burilish · ⬅️ Chapga burilish',
+    formulaOrRule: '🐍 Ilonizi yurish · O‘ngga burilish · Chapga burilish',
     exampleProblem: 'Poyezd oldida to‘siq chiqsa qanday aylanib o‘tamiz?',
     exampleSolution: 'Oldingi parovoz yo‘nalishni o‘zgartiradi, vagonlar uning izidan ilonizi bo‘lib o‘tadi!',
     peRounds: [
@@ -649,8 +649,8 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'build_route',
           stations: [
             { id: 't1', emoji: '🚂', label: 'To‘g‘ri yo‘l' },
-            { id: 't2', emoji: '↪️', label: 'O‘ngga burilish' },
-            { id: 't3', emoji: '↩️', label: 'Chapga burilish' },
+            { id: 't2', emoji: 'O‘ngga', label: 'O‘ngga burilish' },
+            { id: 't3', emoji: 'Chapga', label: 'Chapga burilish' },
             { id: 't4', emoji: '🏁', label: 'Bekatga yetish' },
           ],
         },
@@ -705,13 +705,13 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Hushtak va raqamga chaqmoqdek javob',
     explanation:
       "Sportchida nafaqat kuch, balki tez reaksiya ham bo‘lishi kerak! Signal chalinganda darhol kerakli harakatni bajarish yugurish va o‘yinlarda g‘alaba keltiradi.",
-    formulaOrRule: '⚡ Eshit → 🎯 Aniqlashtir → 🏃 Tez bajar!',
+    formulaOrRule: '💥 Eshit -> 🎯 Aniqlashtir -> 🏃 Tez bajar!',
     exampleProblem: 'Yashil bayroqcha ko‘tarilsa nima qilamiz?',
     exampleSolution: 'Darhol yugurishni boshlaymiz!',
     peRounds: [
       {
         kind: 'number_reaction',
-        prompt: 'Raqamli signallarga tez javob ber: 1 → 3 → 2!',
+        prompt: 'Raqamli signallarga tez javob ber: 1 -> 3 -> 2!',
         options: ['Reaksiya a’lo!'],
         correctAnswer: 'Reaksiya a’lo!',
         fact: 'Tez reaksiya yo‘l harakati va sport o‘yinlarida juda foydali.',
@@ -719,40 +719,40 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         reactionData: {
           cues: [
             { targetNumber: 1, label: 'Yugur!', emoji: '🏃', actionText: '1-signal' },
-            { targetNumber: 3, label: 'Sakra!', emoji: '🦘', actionText: '3-signal' },
-            { targetNumber: 2, label: 'To‘xta!', emoji: '🛑', actionText: '2-signal' },
+            { targetNumber: 3, label: 'Sakra!', emoji: '🏃', actionText: '3-signal' },
+            { targetNumber: 2, label: 'To‘xta!', emoji: '🚨', actionText: '2-signal' },
           ],
           buttons: [
             { number: 1, label: 'Yugur', emoji: '🏃' },
-            { number: 2, label: 'To‘xta', emoji: '🛑' },
-            { number: 3, label: 'Sakra', emoji: '🦘' },
+            { number: 2, label: 'To‘xta', emoji: '🚨' },
+            { number: 3, label: 'Sakra', emoji: '🏃' },
           ],
         },
       },
       {
         kind: 'number_reaction',
-        prompt: 'Chalg‘ituvchi komandalar! Faqat raqamga qara: 2 → 1 → 3 → 2!',
+        prompt: 'Chalg‘ituvchi komandalar! Faqat raqamga qara: 2 -> 1 -> 3 -> 2!',
         options: ['Reaksiya a’lo!'],
         correctAnswer: 'Reaksiya a’lo!',
         fact: 'Ko‘z va qo‘lning birgalikda tez ishlashi chaqqonlik belgisidir.',
         teacherHint: 'Ketma-ket 4 ta raqamni xato qilmay bos.',
         reactionData: {
           cues: [
-            { targetNumber: 2, label: 'To‘xta!', emoji: '🛑', actionText: 'Signal: 2' },
+            { targetNumber: 2, label: 'To‘xta!', emoji: '🚨', actionText: 'Signal: 2' },
             { targetNumber: 1, label: 'Yugur!', emoji: '🏃', actionText: 'Signal: 1' },
-            { targetNumber: 3, label: 'Sakra!', emoji: '🦘', actionText: 'Signal: 3' },
-            { targetNumber: 2, label: 'To‘xta!', emoji: '🛑', actionText: 'Oxirgi: 2' },
+            { targetNumber: 3, label: 'Sakra!', emoji: '🏃', actionText: 'Signal: 3' },
+            { targetNumber: 2, label: 'To‘xta!', emoji: '🚨', actionText: 'Oxirgi: 2' },
           ],
           buttons: [
             { number: 1, label: 'Yugur', emoji: '🏃' },
-            { number: 2, label: 'To‘xta', emoji: '🛑' },
-            { number: 3, label: 'Sakra', emoji: '🦘' },
+            { number: 2, label: 'To‘xta', emoji: '🚨' },
+            { number: 3, label: 'Sakra', emoji: '🏃' },
           ],
         },
       },
       {
         kind: 'number_reaction',
-        prompt: '4 ta sport harakati signali: 4 → 2 → 3 → 1!',
+        prompt: '4 ta sport harakati signali: 4 -> 2 -> 3 -> 1!',
         options: ['Reaksiya a’lo!'],
         correctAnswer: 'Reaksiya a’lo!',
         fact: 'Sport zalida har bir signalga hushyor bo‘lish jamoaga g‘alaba olib keladi.',
@@ -760,14 +760,14 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         reactionData: {
           cues: [
             { targetNumber: 4, label: 'Buril!', emoji: '🔄', actionText: '4-signal' },
-            { targetNumber: 2, label: 'To‘xta!', emoji: '🛑', actionText: '2-signal' },
-            { targetNumber: 3, label: 'Sakra!', emoji: '🦘', actionText: '3-signal' },
+            { targetNumber: 2, label: 'To‘xta!', emoji: '🚨', actionText: '2-signal' },
+            { targetNumber: 3, label: 'Sakra!', emoji: '🏃', actionText: '3-signal' },
             { targetNumber: 1, label: 'Yugur!', emoji: '🏃', actionText: '1-signal' },
           ],
           buttons: [
             { number: 1, label: 'Yugur', emoji: '🏃' },
-            { number: 2, label: 'To‘xta', emoji: '🛑' },
-            { number: 3, label: 'Sakra', emoji: '🦘' },
+            { number: 2, label: 'To‘xta', emoji: '🚨' },
+            { number: 3, label: 'Sakra', emoji: '🏃' },
             { number: 4, label: 'Buril', emoji: '🔄' },
           ],
         },
@@ -785,7 +785,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'To‘g‘ri yugurish va estafeta uzatish',
     explanation:
       "Yugurayotganda qo‘llar tirsakdan bukilib oldinga-orqaga ishlaydi, oyoq uchiga yengil tushamiz. Estafeta tayoqchasini do‘stimizning ochiq kaftiga tushirmay uzatamiz!",
-    formulaOrRule: '🏃 Oyoq uchida yengil yugur  |  🥢 Tayoqchani qo‘lga uzat',
+    formulaOrRule: '🏃 Oyoq uchida yengil yugur | 🚩 Tayoqchani qo‘lga uzat',
     exampleProblem: 'Estafeta tayoqchasini do‘stimizga qanday beramiz?',
     exampleSolution: 'Tashlab yubormasdan, to‘g‘ri qo‘liga uzatib beramiz!',
     peRounds: [
@@ -799,7 +799,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         relayData: {
           mode: 'baton_pass',
           runnerEmoji: '🏃',
-          itemEmoji: '🥢',
+          itemEmoji: '🚩',
           itemLabel: 'Estafeta tayoqchasi',
           targetSteps: 6,
         },
@@ -813,8 +813,8 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Qadamlarni tez-tez bosib, oxirida tayoqchani uzat!',
         relayData: {
           mode: 'baton_pass',
-          runnerEmoji: '🏃‍♀️',
-          itemEmoji: '🥢',
+          runnerEmoji: '🏃',
+          itemEmoji: '🚩',
           itemLabel: 'Oltin tayoqcha',
           targetSteps: 7,
         },
@@ -828,7 +828,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Yugurish tugmalarini faol bosib chiziqni kesib o‘t!',
         relayData: {
           mode: 'baton_pass',
-          runnerEmoji: '🏃‍♂️',
+          runnerEmoji: '🏃',
           itemEmoji: '🏁',
           itemLabel: 'Marra lentasi',
           targetSteps: 8,
@@ -847,7 +847,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Mo‘ljal olish va aniq otish',
     explanation:
       "Kichik to‘pni uloqtirishda chap oyoqni bir qadam oldinga qo‘yib, o‘ng qo‘lni yelka tepasidan orqaga tortamiz va ko‘z bilan nishonni mo‘ljallab otamiz!",
-    formulaOrRule: '👀 Nishonga qara → 🎯 Mo‘ljalga ol → ⚾ Aniq ot!',
+    formulaOrRule: '👀 Nishonga qara -> 🎯 Mo‘ljalga ol -> ⚽ Aniq ot!',
     exampleProblem: 'To‘pni otishdan oldin qaysi oyoqni oldinga qo‘yamiz?',
     exampleSolution: 'O‘ng qo‘l bilan otganda chap oyoqni oldinga qo‘yamiz!',
     peRounds: [
@@ -876,11 +876,11 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'angle_pick',
           targetLabel: 'Kegli ustunchalar',
           targetEmoji: '🎳',
-          ballEmoji: '⚾',
+          ballEmoji: '⚽',
           choices: [
-            { id: 'mid', emoji: '➡️🎳', label: 'To‘g‘ri o‘rta yo‘nalishda', isCorrect: true },
-            { id: 'sky', emoji: '🚀☁️', label: 'Shiftga qarab balandga', isCorrect: false },
-            { id: 'back', emoji: '↩️', label: 'Orqa tomonga', isCorrect: false },
+            { id: 'mid', emoji: '🎳', label: 'To‘g‘ri o‘rta yo‘nalishda', isCorrect: true },
+            { id: 'sky', emoji: '🚀', label: 'Shiftga qarab balandga', isCorrect: false },
+            { id: 'back', emoji: 'Chapga', label: 'Orqa tomonga', isCorrect: false },
           ],
         },
       },
@@ -895,7 +895,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'aim_timing',
           targetLabel: 'Nishon doirasi',
           targetEmoji: '⭕',
-          ballEmoji: '⚾',
+          ballEmoji: '⚽',
         },
       },
     ],
@@ -911,7 +911,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Chaqqon qochish va xavfsiz zona',
     explanation:
       "Quvlashmachoq o‘yinida bir-birini turtmasdan, tezkor burilishlar bilan tutuvchidan qochish kerak. Xavfsiz uyga (finishga) yetib olgan o‘quvchi tutilmaydi!",
-    formulaOrRule: '🏃 Tez buril · 🛡️ Turtmasdan qoch · 🏠 Xavfsiz uyga yet',
+    formulaOrRule: '🏃 Tez buril · 🏆 Turtmasdan qoch · 🏠 Xavfsiz uyga yet',
     exampleProblem: 'Quvlashmachoqda do‘stingni itarib yuborish mumkinmi?',
     exampleSolution: 'Yo‘q! Hech qachon itarish mumkin emas, faqat qo‘l bilan yengil tegiladi!',
     peRounds: [
@@ -925,7 +925,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         tagData: {
           mode: 'escape_grid',
           targetSteps: 4,
-          chaserEmoji: '🦊',
+          chaserEmoji: '🐺',
           chaserLabel: 'Tutuvchi',
           goalEmoji: '🏠',
           goalLabel: 'Xavfsiz uy',
@@ -957,7 +957,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         tagData: {
           mode: 'escape_grid',
           targetSteps: 5,
-          chaserEmoji: '🏃‍♂️',
+          chaserEmoji: '🏃',
           chaserLabel: 'Tutuvchi',
           goalEmoji: '🏆',
           goalLabel: 'G‘alaba uyi',
@@ -976,7 +976,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'To‘pdan chaqqonlik bilan chap berish',
     explanation:
       "«To‘pga tegma» o‘yinida o‘yinchilar maydon markazida turib, dumalab yoki uchib kelayotgan yumshoq to‘pdan sakrab yoki yon tomonga chaqqon siljib qochishadi!",
-    formulaOrRule: '⚽ To‘pni kuzat · 💨 Yon tomonga silji · 🦘 Yoki sakrab o‘t',
+    formulaOrRule: '⚽ To‘pni kuzat · 💨 Yon tomonga silji · 🏃 Yoki sakrab o‘t',
     exampleProblem: 'Oyoq tomon yumshoq to‘p dumalab kelsa nima qilamiz?',
     exampleSolution: 'O‘z vaqtida yuqoriga sakraymiz yoki yon tomonga siljiymiz!',
     peRounds: [
@@ -992,7 +992,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           targetSteps: 4,
           chaserEmoji: '⚽',
           chaserLabel: 'Uchayotgan to‘p',
-          goalEmoji: '🛡️',
+          goalEmoji: '🏆',
           goalLabel: 'Xavfsiz zona',
         },
       },
@@ -1041,13 +1041,13 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: '1-yarim yillikda o‘rgangan barcha komandalar',
     explanation:
       "Tabriklaymiz, 1-yarim yillik yakuniga yetdik! Endi barcha saf komandalari, burilishlar va harakatli o‘yin signallarini adashmasdan tezda bajarib ko‘rsatamiz!",
-    formulaOrRule: '1️⃣ Tekislan · 2️⃣ Rostlan · 3️⃣ O‘ngga · 4️⃣ Qadam bos!',
+    formulaOrRule: '1. Tekislan · 2. Rostlan · 3. O‘ngga · 4. Qadam bos!',
     exampleProblem: 'Yarim yillik sinovida g‘olib bo‘lish uchun nima kerak?',
     exampleSolution: 'Diqqatli bo‘lish va komandalarni xatosiz tez bajarish!',
     peRounds: [
       {
         kind: 'number_reaction',
-        prompt: '1-sinov: Saf komandalarini tezda bajar: 1 → 2 → 3 → 4!',
+        prompt: '1-sinov: Saf komandalarini tezda bajar: 1 -> 2 -> 3 -> 4!',
         options: ['Sinovdan o‘tdim!'],
         correctAnswer: 'Sinovdan o‘tdim!',
         fact: 'Saf komandalarini bilish har bir sportchining asosiy ko‘nikmasidir.',
@@ -1055,58 +1055,58 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         reactionData: {
           cues: [
             { targetNumber: 1, label: 'Tekislan!', emoji: '👀', actionText: '1-komanda' },
-            { targetNumber: 2, label: 'Rostlan!', emoji: '🧍', actionText: '2-komanda' },
-            { targetNumber: 3, label: 'O‘ngga!', emoji: '➡️', actionText: '3-komanda' },
-            { targetNumber: 4, label: 'Qadam bos!', emoji: '🥾', actionText: '4-komanda' },
+            { targetNumber: 2, label: 'Rostlan!', emoji: '🏃', actionText: '2-komanda' },
+            { targetNumber: 3, label: 'O‘ngga!', emoji: 'O‘ngga', actionText: '3-komanda' },
+            { targetNumber: 4, label: 'Qadam bos!', emoji: '👟', actionText: '4-komanda' },
           ],
           buttons: [
             { number: 1, label: 'Tekislan', emoji: '👀' },
-            { number: 2, label: 'Rostlan', emoji: '🧍' },
-            { number: 3, label: 'O‘ngga', emoji: '➡️' },
-            { number: 4, label: 'Qadam bos', emoji: '🥾' },
+            { number: 2, label: 'Rostlan', emoji: '🏃' },
+            { number: 3, label: 'O‘ngga', emoji: 'O‘ngga' },
+            { number: 4, label: 'Qadam bos', emoji: '👟' },
           ],
         },
       },
       {
         kind: 'number_reaction',
-        prompt: '2-sinov: Teskari tartib va burilishlar: 4 → 2 → 1 → 3!',
+        prompt: '2-sinov: Teskari tartib va burilishlar: 4 -> 2 -> 1 -> 3!',
         options: ['Sinovdan o‘tdim!'],
         correctAnswer: 'Sinovdan o‘tdim!',
         fact: 'Chalg‘itadigan tartibda ham to‘g‘ri ishlash a’lo bahoga loyiq!',
         teacherHint: 'Raqamlarni diqqat bilan o‘qi: 4, 2, 1, 3!',
         reactionData: {
           cues: [
-            { targetNumber: 4, label: 'Qadam bos!', emoji: '🥾', actionText: 'Signal: 4' },
-            { targetNumber: 2, label: 'Rostlan!', emoji: '🧍', actionText: 'Signal: 2' },
+            { targetNumber: 4, label: 'Qadam bos!', emoji: '👟', actionText: 'Signal: 4' },
+            { targetNumber: 2, label: 'Rostlan!', emoji: '🏃', actionText: 'Signal: 2' },
             { targetNumber: 1, label: 'Tekislan!', emoji: '👀', actionText: 'Signal: 1' },
-            { targetNumber: 3, label: 'O‘ngga!', emoji: '➡️', actionText: 'Signal: 3' },
+            { targetNumber: 3, label: 'O‘ngga!', emoji: 'O‘ngga', actionText: 'Signal: 3' },
           ],
           buttons: [
             { number: 1, label: 'Tekislan', emoji: '👀' },
-            { number: 2, label: 'Rostlan', emoji: '🧍' },
-            { number: 3, label: 'O‘ngga', emoji: '➡️' },
-            { number: 4, label: 'Qadam bos', emoji: '🥾' },
+            { number: 2, label: 'Rostlan', emoji: '🏃' },
+            { number: 3, label: 'O‘ngga', emoji: 'O‘ngga' },
+            { number: 4, label: 'Qadam bos', emoji: '👟' },
           ],
         },
       },
       {
         kind: 'number_reaction',
-        prompt: 'Yakuniy chorak finallari: 3 → 1 → 4 → 2!',
+        prompt: 'Yakuniy chorak finallari: 3 -> 1 -> 4 -> 2!',
         options: ['Sinovdan o‘tdim!'],
         correctAnswer: 'Sinovdan o‘tdim!',
         fact: 'Sen 1-yarim yillikning barcha jismoniy tarbiya ko‘nikmalarini egallading!',
         teacherHint: 'Oxirgi 4 ta signalni chaqqonlik bilan bajar!',
         reactionData: {
           cues: [
-            { targetNumber: 3, label: 'Chapga!', emoji: '⬅️', actionText: 'Signal: 3' },
-            { targetNumber: 1, label: 'Sakra!', emoji: '🦘', actionText: 'Signal: 1' },
+            { targetNumber: 3, label: 'Chapga!', emoji: 'Chapga', actionText: 'Signal: 3' },
+            { targetNumber: 1, label: 'Sakra!', emoji: '🏃', actionText: 'Signal: 1' },
             { targetNumber: 4, label: 'Yugur!', emoji: '🏃', actionText: 'Signal: 4' },
-            { targetNumber: 2, label: 'Rostlan!', emoji: '🧍', actionText: 'Finish!' },
+            { targetNumber: 2, label: 'Rostlan!', emoji: '🏃', actionText: 'Finish!' },
           ],
           buttons: [
-            { number: 1, label: 'Sakra', emoji: '🦘' },
-            { number: 2, label: 'Rostlan', emoji: '🧍' },
-            { number: 3, label: 'Chapga', emoji: '⬅️' },
+            { number: 1, label: 'Sakra', emoji: '🏃' },
+            { number: 2, label: 'Rostlan', emoji: '🏃' },
+            { number: 3, label: 'Chapga', emoji: 'Chapga' },
             { number: 4, label: 'Yugur', emoji: '🏃' },
           ],
         },
@@ -1128,7 +1128,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Shashka — aql va mantiq sporti',
     explanation:
       "Shashka o‘yinida barcha donalar faqat qora kataklarda va faqat diagonal bo‘ylab oldinga bitta katak yuradi! Oq kataklarga yurish mumkin emas.",
-    formulaOrRule: '⬛ Faqat qora katak · ↗️ Diagonal oldinga · 1️⃣ Bitta katak',
+    formulaOrRule: '🔷 Faqat qora katak · Diagonal Diagonal oldinga · 1. Bitta katak',
     exampleProblem: 'Oddiy shashka donasi qaysi tomonga yuradi?',
     exampleSolution: 'Faqat qora kataklar bo‘ylab oldinga diagonal (qiyalab) yuradi!',
     peRounds: [
@@ -1142,9 +1142,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         checkersData: {
           mode: 'rule_pick',
           choices: [
-            { id: 'diag', emoji: '⬛↗️', label: 'Faqat qora katakda, diagonal oldinga', isCorrect: true },
-            { id: 'straight', emoji: '⬜⬆️', label: 'Oq katakda to‘g‘riga', isCorrect: false },
-            { id: 'side', emoji: '↔️', label: 'Yon tomonga to‘g‘ri', isCorrect: false },
+            { id: 'diag', emoji: '🎯', label: 'Faqat qora katakda, diagonal oldinga', isCorrect: true },
+            { id: 'straight', emoji: '🎲', label: 'Oq katakda to‘g‘riga', isCorrect: false },
+            { id: 'side', emoji: '<->', label: 'Yon tomonga to‘g‘ri', isCorrect: false },
           ],
         },
       },
@@ -1190,7 +1190,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Raqib donasi ustidan sakrab urish',
     explanation:
       "Agar sening donang yonidagi diagonal qora katakda raqib donasi tursa va uning orqasidagi katak bo‘sh bo‘lsa, raqib donasi ustidan sakrab o‘tib uni urib olasan!",
-    formulaOrRule: '⚪ Sening donang → ⚫ Raqib → ⬛ Bo‘sh katak = 💥 Urib olish!',
+    formulaOrRule: '🔵 Sening donang -> 🔴 Raqib -> 🔷 Bo‘sh katak = 💥 Urib olish!',
     exampleProblem: 'Raqib donasini urish uchun uning orqasidagi katak qanday bo‘lishi kerak?',
     exampleSolution: 'Albatta bo‘sh bo‘lishi kerak, shunda ustidan sakrab o‘tamiz!',
     peRounds: [
@@ -1249,7 +1249,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: '«Kun!» deganda harakatlan, «Tun!» deganda qotib tur!',
     explanation:
       "«Kun!» komandasida qushchalar kabi zalda erkin yuguramiz va uchamiz. «Tun!» komandasi eshitilishi bilanoq joyimizda haykal kabi qimirlamay qotib qolamiz!",
-    formulaOrRule: '☀️ KUN = Harakatlan va yugur  |  🌙 TUN = Haykaldek qotib tur!',
+    formulaOrRule: '🌞 KUN = Harakatlan va yugur | 🌙 TUN = Haykaldek qotib tur!',
     exampleProblem: '«Tun!» komandasi berilganda qimirlasak nima bo‘ladi?',
     exampleSolution: 'Qimirlagan o‘yinchi o‘yindan chiqadi yoki jarima oladi, shuning uchun qotib turamiz!',
     peRounds: [
@@ -1259,10 +1259,10 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         options: ['O‘yin g‘alaba bilan tugadi!'],
         correctAnswer: 'O‘yin g‘alaba bilan tugadi!',
         fact: '«Kun va tun» o‘yini o‘z harakatini tez to‘xtata olish (tormozlash) qobiliyatini o‘stiradi.',
-        teacherHint: 'Quyosh ☀️ chiqganda yugur, Oy 🌙 chiqganda qotib tur tugmasini bos!',
+        teacherHint: 'Quyosh 🌞 chiqganda yugur, Oy 🌙 chiqganda qotib tur tugmasini bos!',
         dayNightData: {
           requiredCycles: 2,
-          dayCommand: '☀️ KUN — Yugur!',
+          dayCommand: '🌞 KUN — Yugur!',
           nightCommand: '🌙 TUN — Qotib tur!',
         },
       },
@@ -1275,7 +1275,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Oy paydo bo‘lishi bilan harakatni to‘xtatib «Qotib tur!»ni bos!',
         dayNightData: {
           requiredCycles: 3,
-          dayCommand: '☀️ KUN — Uchamiz!',
+          dayCommand: '🌞 KUN — Uchamiz!',
           nightCommand: '🌙 TUN — Haykal!',
         },
       },
@@ -1288,7 +1288,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Kun payti oldinga silji, Tun payti esa qimirlamay qotib tur!',
         dayNightData: {
           requiredCycles: 3,
-          dayCommand: '☀️ KUN — Olg‘a!',
+          dayCommand: '🌞 KUN — Olg‘a!',
           nightCommand: '🌙 TUN — Jim va tik!',
         },
       },
@@ -1305,7 +1305,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Oldinga borib, tez burilib qaytish',
     explanation:
       "Mokisimon yugurishda birinchi chiziqdan ikkinchi chiziqqacha yugurib boramiz, yerdagi kubikni olib yoki chiziqqa tegib, darhol orqaga yugurib qaytamiz!",
-    formulaOrRule: '🏃 Borish → 🔄 Tez burilish → 🏃 Qaytish',
+    formulaOrRule: '🏃 Borish -> 🔄 Tez burilish -> 🏃 Qaytish',
     exampleProblem: 'Mokisimon yugurishda nima muhim?',
     exampleSolution: 'Finish chizig‘ida tez tormozlanib, chaqqon burilib qaytish!',
     peRounds: [
@@ -1319,7 +1319,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         relayData: {
           mode: 'shuttle_run',
           runnerEmoji: '🏃',
-          itemEmoji: '🧊',
+          itemEmoji: '⛄',
           itemLabel: 'Sport kubigi',
           targetSteps: 6,
         },
@@ -1333,7 +1333,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Yugurish tugmalarini navbatma-navbat tez bos!',
         relayData: {
           mode: 'shuttle_run',
-          runnerEmoji: '🏃‍♀️',
+          runnerEmoji: '🏃',
           itemEmoji: '🚩',
           itemLabel: 'Burilish bayrog‘i',
           targetSteps: 7,
@@ -1348,7 +1348,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Marragacha to‘xtamasdan yugur!',
         relayData: {
           mode: 'shuttle_run',
-          runnerEmoji: '🏃‍♂️',
+          runnerEmoji: '🏃',
           itemEmoji: '🏆',
           itemLabel: 'Jamoa kubogi',
           targetSteps: 8,
@@ -1395,8 +1395,8 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Yugurish va sakrash tugmalarini o‘z vaqtida ishlat!',
         relayData: {
           mode: 'hurdle_run',
-          runnerEmoji: '🏃‍♀️',
-          itemEmoji: '🪜',
+          runnerEmoji: '🏃',
+          itemEmoji: '🚩',
           itemLabel: 'Sport g‘ovi',
           targetSteps: 7,
         },
@@ -1410,7 +1410,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'To‘siq oldida «Sakra!», bo‘sh yo‘lda «Yugur!» tugmasini bos!',
         relayData: {
           mode: 'hurdle_run',
-          runnerEmoji: '🏃‍♂️',
+          runnerEmoji: '🏃',
           itemEmoji: '🚧',
           itemLabel: 'Final to‘sig‘i',
           targetSteps: 8,
@@ -1443,9 +1443,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         gymData: {
           mode: 'posture_pick',
           choices: [
-            { id: 'straight', emoji: '🧍‍♂️✨', label: 'Tik qomat, yelkalar teng', isCorrect: true },
-            { id: 'slouch', emoji: '🙇‍♂️💤', label: 'Bukchayib, bosh pastga', isCorrect: false },
-            { id: 'lean', emoji: '🥴', label: 'Bir yonga qiyshayib', isCorrect: false },
+            { id: 'straight', emoji: '🏃🌟', label: 'Tik qomat, yelkalar teng', isCorrect: true },
+            { id: 'slouch', emoji: '😴', label: 'Bukchayib, bosh pastga', isCorrect: false },
+            { id: 'lean', emoji: '😴', label: 'Bir yonga qiyshayib', isCorrect: false },
           ],
         },
       },
@@ -1491,7 +1491,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Tor o‘rindiq ustida ishonchli yurish',
     explanation:
       "Gimnastika o‘rindig‘idan yiqilmay o‘tish uchun qo‘llarimizni qanotdek ikki yonga yoyamiz, pastga emas, oldinga qaraymiz va qadamlarni tekis tashlaymiz!",
-    formulaOrRule: '👐 Qo‘llar yonda · 👀 Oldinga qara · ⚖️ Muvozanat',
+    formulaOrRule: '👐 Qo‘llar yonda · 👀 Oldinga qara · 🎯 Muvozanat',
     exampleProblem: 'O‘rindiq ustida yurayotganda qo‘llar qayerda bo‘ladi?',
     exampleSolution: 'Muvozanat saqlash uchun ikki yon tomonga yoyilgan bo‘ladi!',
     peRounds: [
@@ -1518,7 +1518,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         gymData: {
           mode: 'posture_pick',
           choices: [
-            { id: 'wings', emoji: '🧍👐', label: 'Oldinga qarab, qo‘llarni yonga yoyish', isCorrect: true },
+            { id: 'wings', emoji: '🙌', label: 'Oldinga qarab, qo‘llarni yonga yoyish', isCorrect: true },
             { id: 'pocket', emoji: '👖', label: 'Qo‘llarni cho‘ntakka solish', isCorrect: false },
             { id: 'eyes_closed', emoji: '😌', label: 'Ko‘zni yumib yurish', isCorrect: false },
           ],
@@ -1550,7 +1550,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Xavfsiz umbaloq oshish qoidasi',
     explanation:
       "Yumshoq gimnastika matida umbaloq oshganda eng muhimi — iyagimizni ko‘krakka bosib, boshning tepasini emas, ensani matga qo‘yish va tizzalarni quchoqlab dumalashdir!",
-    formulaOrRule: '🧎 Cho‘qqay → 🙇 Iyakni ko‘krakka bos → 🔄 Yumaloq dumala!',
+    formulaOrRule: '🙇 Cho‘qqay -> 🙇 Iyakni ko‘krakka bos -> 🔄 Yumaloq dumala!',
     exampleProblem: 'Umbaloq oshishda boshni nima uchun ko‘krakka egamiz?',
     exampleSolution: 'Bo‘yinni himoya qilish va koptokdek yumshoq dumalash uchun!',
     peRounds: [
@@ -1560,11 +1560,11 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         options: ['Umbaloq bajarildi!'],
         correctAnswer: 'Umbaloq bajarildi!',
         fact: 'Umbaloq oshish faqat yumshoq matda va ustoz nazorati ostida bajariladi.',
-        teacherHint: 'Cho‘qqayish → Iyakni egish → Koptokdek dumalash!',
+        teacherHint: 'Cho‘qqayish -> Iyakni egish -> Koptokdek dumalash!',
         gymData: {
           mode: 'mat_sequence',
           steps: [
-            { id: 'u1', emoji: '🧎', label: 'Mat chetiga cho‘qqayib qo‘l qo‘yish' },
+            { id: 'u1', emoji: '🙇', label: 'Mat chetiga cho‘qqayib qo‘l qo‘yish' },
             { id: 'u2', emoji: '🙇', label: 'Iyakni ko‘krakka bosish' },
             { id: 'u3', emoji: '🌀', label: 'Tizzani quchoqlab oldinga dumalash' },
           ],
@@ -1580,9 +1580,9 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         gymData: {
           mode: 'posture_pick',
           choices: [
-            { id: 'chin', emoji: '🙇‍♂️✅', label: 'Iyak ko‘krakka bosilgan', isCorrect: true },
-            { id: 'head_up', emoji: '🙄❌', label: 'Tepaga qarab boshni ko‘tarish', isCorrect: false },
-            { id: 'one_arm', emoji: '💪❌', label: 'Bir qo‘lga tayanish', isCorrect: false },
+            { id: 'chin', emoji: '🙇', label: 'Iyak ko‘krakka bosilgan', isCorrect: true },
+            { id: 'head_up', emoji: '😴', label: 'Tepaga qarab boshni ko‘tarish', isCorrect: false },
+            { id: 'one_arm', emoji: '💪', label: 'Bir qo‘lga tayanish', isCorrect: false },
           ],
         },
       },
@@ -1598,7 +1598,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           steps: [
             { id: 'm1', emoji: '👐', label: 'Qo‘llarni matga tirash' },
             { id: 'm2', emoji: '🔄', label: 'Yelkalarda yumshoq aylanish' },
-            { id: 'm3', emoji: '🧍', label: 'Cho‘qqayib tik turish' },
+            { id: 'm3', emoji: '🏃', label: 'Cho‘qqayib tik turish' },
           ],
         },
       },
@@ -1615,7 +1615,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Bir oyoqda qaldirg‘ochdek uchish',
     explanation:
       "«Qaldirg‘och» mashqida bir oyoqda tik turib, ikkinchi oyoqni orqaga ko‘taramiz, gavdani biroz oldinga egamiz va qo‘llarni ikki tomonga qanot kabi ochamiz!",
-    formulaOrRule: '🦢 Bir oyoqda tur · 👐 Qo‘llar qanot · ⏱️ 5 soniya qotib tur',
+    formulaOrRule: '🐦 Bir oyoqda tur · 👐 Qo‘llar qanot · ⏳ 5 soniya qotib tur',
     exampleProblem: '«Qaldirg‘och» mashqida qaysi tana qismlari muvozanatga yordam beradi?',
     exampleSolution: 'Ikki tomonga yoyilgan qo‘llar va oldinga qaratilgan nigoh!',
     peRounds: [
@@ -1643,8 +1643,8 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'mat_sequence',
           steps: [
             { id: 'q1', emoji: '👐', label: 'Qo‘llarni yonga yoyish' },
-            { id: 'q2', emoji: '🦩', label: 'Bir oyoqni orqaga ko‘tarish' },
-            { id: 'q3', emoji: '⏱️', label: 'Muvozanatni ushlab turish' },
+            { id: 'q2', emoji: '🐦', label: 'Bir oyoqni orqaga ko‘tarish' },
+            { id: 'q3', emoji: '⏳', label: 'Muvozanatni ushlab turish' },
           ],
         },
       },
@@ -1674,7 +1674,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Egiluvchan bel va xavfsiz ko‘prik',
     explanation:
       "Egiluvchanlik mashqlari mushaklar va bo‘g‘imlarni yumshoq cho‘zadi. «Ko‘prik» mashqi avval chalqancha yotgan holatdan kaftlar va oyoqlarga tayanib ko‘tarilish orqali bajariladi!",
-    formulaOrRule: '🧘 Avval isinish → 🛏️ Chalqancha yot → 🌉 Ko‘prik qilib ko‘taril',
+    formulaOrRule: '🏃 Avval isinish -> 🏠 Chalqancha yot -> 🌉 Ko‘prik qilib ko‘taril',
     exampleProblem: '«Ko‘prik» mashqini qilishdan oldin nima qilish shart?',
     exampleSolution: 'Albatta orqa va qo‘llarni yaxshilab qizdirib (badantarbiya qilib) olish shart!',
     peRounds: [
@@ -1688,7 +1688,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         gymData: {
           mode: 'mat_sequence',
           steps: [
-            { id: 'k1', emoji: '🛏️', label: 'Matga chalqancha yotish' },
+            { id: 'k1', emoji: '🏠', label: 'Matga chalqancha yotish' },
             { id: 'k2', emoji: '🙌', label: 'Qo‘llarni yelka yoniga tirash' },
             { id: 'k3', emoji: '🌉', label: 'Belni ko‘prikdek ko‘tarish' },
           ],
@@ -1704,8 +1704,8 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         gymData: {
           mode: 'posture_pick',
           choices: [
-            { id: 'cat', emoji: '🐈✨', label: 'To‘rt oyoqda belni yumshoq bukib-yozish', isCorrect: true },
-            { id: 'fast', emoji: '⚡💥', label: 'Keskin va tez siltash', isCorrect: false },
+            { id: 'cat', emoji: '🐱🌟', label: 'To‘rt oyoqda belni yumshoq bukib-yozish', isCorrect: true },
+            { id: 'fast', emoji: '💥', label: 'Keskin va tez siltash', isCorrect: false },
             { id: 'breath_hold', emoji: '😤', label: 'Nafasni qisib turish', isCorrect: false },
           ],
         },
@@ -1736,7 +1736,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'To‘pni tushirmay yugurish va olib yurish',
     explanation:
       "To‘p bilan estafetada katta to‘pni ikki qo‘llab mahkam ushlab yuguramiz yoki qo‘l bilan yerga urib olib yuramiz. Do‘stimizga to‘pni uloqtirmasdan, qo‘liga beramiz!",
-    formulaOrRule: '🏀 To‘pni mahkam ushla · 🏃 Tez yugur · 🤝 Qo‘lga uzat',
+    formulaOrRule: '🏀 To‘pni mahkam ushla · 🏃 Tez yugur · 🙌 Qo‘lga uzat',
     exampleProblem: 'Estafetada to‘p qo‘ldan tushib ketsa nima qilamiz?',
     exampleSolution: 'Uni olib, joyiga qaytib yugurishni davom ettiramiz!',
     peRounds: [
@@ -1764,7 +1764,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Marragacha to‘xtamay qadam tashla!',
         relayData: {
           mode: 'baton_pass',
-          runnerEmoji: '🏃‍♀️',
+          runnerEmoji: '🏃',
           itemEmoji: '⚽',
           itemLabel: 'Futbol to‘pi',
           targetSteps: 7,
@@ -1779,7 +1779,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Yugurish tugmalarini faol bos!',
         relayData: {
           mode: 'baton_pass',
-          runnerEmoji: '🏃‍♂️',
+          runnerEmoji: '🏃',
           itemEmoji: '🏐',
           itemLabel: 'Voleybol to‘pi',
           targetSteps: 8,
@@ -1798,7 +1798,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Halqa (obruch) bilan jamoaviy harakat',
     explanation:
       "Bu qiziqarli estafetada o‘yinchilar gimnastika halqasini boshidan o‘tkazib yoki oldinga yugurib borib halqa ichidan o‘tib keyingi do‘stiga uzatishadi!",
-    formulaOrRule: '⭕ Halqani uzat · 🏃 Tez yugur · 🤝 Jamoa g‘olib!',
+    formulaOrRule: '⭕ Halqani uzat · 🏃 Tez yugur · 🙌 Jamoa g‘olib!',
     exampleProblem: 'Halqa uzatish estafetasida g‘alaba nimaga bog‘liq?',
     exampleSolution: 'Butun jamoaning bir-biriga chaqqon va ahil yordam berishiga!',
     peRounds: [
@@ -1826,7 +1826,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Chap-o‘ng qadamlarni ritm bilan bos!',
         relayData: {
           mode: 'ring_relay',
-          runnerEmoji: '🏃‍♀️',
+          runnerEmoji: '🏃',
           itemEmoji: '⭕',
           itemLabel: 'Rangli halqa',
           targetSteps: 7,
@@ -1841,8 +1841,8 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Finish chizig‘igacha faol harakatlan!',
         relayData: {
           mode: 'ring_relay',
-          runnerEmoji: '🏃‍♂️',
-          itemEmoji: '🏅',
+          runnerEmoji: '🏃',
+          itemEmoji: '🏆',
           itemLabel: 'Oltin halqa',
           targetSteps: 8,
         },
@@ -1860,7 +1860,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: '«Diqqat! Marsh!» — qisqa masofaga yugurish',
     explanation:
       "Tez yugurish uchun startda bir oyoq oldinda, gavda biroz oldinga egilgan bo‘ladi. «Marsh!» degan zahoti kuch bilan oldinga otilib, marragacha tezlikni tushirmay yuguramiz!",
-    formulaOrRule: '🏁 Tayyorlan! → ⚡ Diqqat! → 🚀 Marsh va Finish!',
+    formulaOrRule: '🏁 Tayyorlan! -> 💥 Diqqat! -> 🚀 Marsh va Finish!',
     exampleProblem: 'Start chizig‘ida qaysi komandadan keyin yugurish boshlanadi?',
     exampleSolution: 'Faqat «Marsh!» (yoki hushtak) komandasidan keyin!',
     peRounds: [
@@ -1873,7 +1873,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Chap va o‘ng oyoq tugmalarini maksimal tezlikda galma-gal bos!',
         relayData: {
           mode: 'baton_pass',
-          runnerEmoji: '⚡🏃',
+          runnerEmoji: '🏃',
           itemEmoji: '🏁',
           itemLabel: '30 metr marrasi',
           targetSteps: 7,
@@ -1888,7 +1888,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'To‘xtamasdan marragacha bos!',
         relayData: {
           mode: 'baton_pass',
-          runnerEmoji: '🏃‍♀️💨',
+          runnerEmoji: '🏃💨',
           itemEmoji: '🏁',
           itemLabel: 'Finish chizig‘i',
           targetSteps: 8,
@@ -1903,7 +1903,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         teacherHint: 'Oxirgi metrlar — yanada tezroq!',
         relayData: {
           mode: 'baton_pass',
-          runnerEmoji: '🏃‍♂️🔥',
+          runnerEmoji: '🏃🔥',
           itemEmoji: '🏆',
           itemLabel: 'Rekord marrasi',
           targetSteps: 9,
@@ -1922,7 +1922,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Qo‘l siltab uzoqqa sakrash texnikasi',
     explanation:
       "Joyidan uzunlikka sakrashda oyoqlar yelka kengligida turadi, tizzalar bukilib qo‘llar orqaga tortiladi. So‘ng qo‘llarni oldinga kuchli siltab, ikki oyoqda oldinga sakraymiz va yumshoq tushamiz!",
-    formulaOrRule: '🦵 Tizzani buk → 💪 Qo‘lni silta → 🦘 Uzoqqa sakra!',
+    formulaOrRule: '🏃 Tizzani buk -> 💪 Qo‘lni silta -> 🏃 Uzoqqa sakra!',
     exampleProblem: 'Joyidan uzunlikka sakraganda necha oyoqda itarilamiz?',
     exampleSolution: 'Ikkala oyoqda bir vaqtda kuch bilan itarilamiz!',
     peRounds: [
@@ -1938,7 +1938,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           sweetMin: 40,
           sweetMax: 78,
           goalLabel: 'Qum maydonchasi (120 sm)',
-          athleteEmoji: '🦘',
+          athleteEmoji: '🏃',
         },
       },
       {
@@ -1953,7 +1953,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           sweetMin: 45,
           sweetMax: 76,
           goalLabel: 'Oltin belgi (140 sm)',
-          athleteEmoji: '🏃‍♂️',
+          athleteEmoji: '🏃',
         },
       },
       {
@@ -1984,7 +1984,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Mini-basketbol savatiga aniq tashlash',
     explanation:
       "Katta to‘pni savatga tashlashda to‘pni ko‘krak oldida ikki qo‘llab tutamiz, tizzalarni yengil bukamiz va yuqoriga yoy shaklida savatga qaratib tashlaymiz!",
-    formulaOrRule: '🏀 Ikki qo‘llab tut → 🌈 Yoy shaklida ot → 🧺 Savatga tushir!',
+    formulaOrRule: '🏀 Ikki qo‘llab tut -> 🌈 Yoy shaklida ot -> 🎒 Savatga tushir!',
     exampleProblem: 'To‘p savatga oson tushishi uchun qanday yo‘nalishda otamiz?',
     exampleSolution: 'Yuqoriga chiroyli yoy (kamalak) shaklida otamiz!',
     peRounds: [
@@ -2012,12 +2012,12 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
         throwData: {
           mode: 'angle_pick',
           targetLabel: 'Basketbol savati',
-          targetEmoji: '🧺',
+          targetEmoji: '🎒',
           ballEmoji: '🏀',
           choices: [
             { id: 'arc', emoji: '🌈🏀', label: 'Yuqoriga chiroyli yoy shaklida', isCorrect: true },
-            { id: 'floor', emoji: '⬇️', label: 'Yerga qaratib dumalatish', isCorrect: false },
-            { id: 'flat', emoji: '⬅️', label: 'Yon devorga qaratib', isCorrect: false },
+            { id: 'floor', emoji: 'Pastga', label: 'Yerga qaratib dumalatish', isCorrect: false },
+            { id: 'flat', emoji: 'Chapga', label: 'Yon devorga qaratib', isCorrect: false },
           ],
         },
       },
@@ -2048,7 +2048,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Arg‘amchini aylantirish va oyoq uchida sakrash',
     explanation:
       "Arg‘amchida sakraganda bilaklarimiz bilan arqonni aylantiramiz, tizzalarni ozgina bukib faqat oyoq uchida past va yengil sakraymiz. Arg‘amchi yerga yaqinlashganda sakraladi!",
-    formulaOrRule: '➰ Bilak bilan aylantir · 🦶 Oyoq uchida · 🎵 Bir maromda sakra!',
+    formulaOrRule: '🎵 Bilak bilan aylantir · 👟 Oyoq uchida · 🎵 Bir maromda sakra!',
     exampleProblem: 'Arg‘amchida qanday balandlikda sakrash qulay?',
     exampleSolution: 'Juda balandga emas, arg‘amchi o‘tishi uchun yetarli past balandlikda yengil sakraymiz!',
     peRounds: [
@@ -2063,7 +2063,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'rope_timing',
           targetJumps: 3,
           goalLabel: '3 marta ritmli sakrash',
-          athleteEmoji: '🤸',
+          athleteEmoji: '🏃',
         },
       },
       {
@@ -2077,7 +2077,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'rope_timing',
           targetJumps: 4,
           goalLabel: '4 marta tez sakrash',
-          athleteEmoji: '🏃‍♀️',
+          athleteEmoji: '🏃',
         },
       },
       {
@@ -2091,7 +2091,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'rope_timing',
           targetJumps: 5,
           goalLabel: '5 marta super sakrash',
-          athleteEmoji: '🏅',
+          athleteEmoji: '🏆',
         },
       },
     ],
@@ -2107,7 +2107,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Ikki oyoqda yuqoriga va g‘ov ustidan sakrash',
     explanation:
       "«Quyonchalar» o‘yinida oyoq uchida ketma-ket yengil sakrab oldinga boramiz. Balandlikka sakrashda esa tizzalarni ko‘krakka tortib, yuqoridagi lentacha yoki nishonga tegamiz!",
-    formulaOrRule: '🐇 Oyoq uchida sakrash · ⬆️ Yuqoriga itarilish · 🪶 Yumshoq tushish',
+    formulaOrRule: '🐇 Oyoq uchida sakrash · Tepaga Yuqoriga itarilish · 🍃 Yumshoq tushish',
     exampleProblem: 'Quyonchalarga o‘xshab qanday sakraladi?',
     exampleSolution: 'Tovonga emas, oyoq uchiga tushib yengil va shovqinsiz sakraladi!',
     peRounds: [
@@ -2168,7 +2168,7 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: '1-sinf Sport bayrami — Quvnoq startlar!',
     explanation:
       "Barakalla! Bir yil davomida safda turishni, yugurishni, sakrashni, to‘p otishni, gimnastika va shashkani o‘rganding! Sport bayramida hamma jamoalar do‘stlik va quvonch bilan bellashadi!",
-    formulaOrRule: '🏅 Sport — sog‘liq garovi · 🤝 Do‘stlik · 🎉 Quvnoq startlar!',
+    formulaOrRule: '🏆 Sport — sog‘liq garovi · 🙌 Do‘stlik · 🎉 Quvnoq startlar!',
     exampleProblem: 'Sport bayramida eng muhim narsa nima?',
     exampleSolution: 'Halol o‘ynash, do‘stlarni qo‘llab-quvvatlash va sog‘lom bo‘lish!',
     peRounds: [
@@ -2212,8 +2212,8 @@ export const PE_GRADE_1_LESSONS: LessonPlan[] = [
           mode: 'power_meter',
           sweetMin: 42,
           sweetMax: 78,
-          goalLabel: '1-o‘rin shohsupasi 🥇',
-          athleteEmoji: '🥇',
+          goalLabel: '1-o‘rin shohsupasi 🏆',
+          athleteEmoji: '🏆',
         },
       },
     ],

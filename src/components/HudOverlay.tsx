@@ -1,17 +1,30 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Award,
   Bell,
   BookOpen,
   CalendarDays,
   Coins,
   DoorOpen,
+  Flame,
+  GraduationCap,
+  Hand,
+  Heart,
   Lock,
+  Music,
+  Recycle,
   Settings,
   ShoppingBag,
+  Smile,
+  Sparkles,
+  Star,
+  Target,
+  Trash2,
   Trophy,
   Volume2,
   VolumeX,
@@ -31,17 +44,18 @@ import {
 } from '../types';
 import { SUBJECT_META } from '../data/curriculum';
 import { ALL_AWARDS } from '../data/awards';
+import { getLevelProgress } from '../data/gamification';
 
 const EMOTE_MENU_ITEMS: {
   id: AvatarEmote;
-  icon: string;
+  icon: React.ReactNode;
   label: string;
   durationSec: number;
 }[] = [
-  { id: 'salom', icon: '✋', label: 'Salom berish', durationSec: 2.75 },
-  { id: 'qarsak', icon: '👏', label: 'Qarsak chalish', durationSec: 2.8 },
-  { id: 'quvonch', icon: '🎉', label: 'Quvonish', durationSec: 2.85 },
-  { id: 'milliy_raqs', icon: '💃', label: 'Milliy raqs', durationSec: 3.0 },
+  { id: 'salom', icon: <Hand className="w-4 h-4 text-amber-600" />, label: 'Salom berish', durationSec: 2.75 },
+  { id: 'qarsak', icon: <Heart className="w-4 h-4 text-rose-500" />, label: 'Qarsak chalish', durationSec: 2.8 },
+  { id: 'quvonch', icon: <Sparkles className="w-4 h-4 text-sky-500" />, label: 'Quvonish', durationSec: 2.85 },
+  { id: 'milliy_raqs', icon: <Music className="w-4 h-4 text-indigo-600" />, label: 'Milliy raqs', durationSec: 3.0 },
 ];
 
 interface HudOverlayProps {
@@ -56,10 +70,13 @@ interface HudOverlayProps {
   teacherGreetingPrompt: TeacherGreetingPrompt | null;
   trashPrompt: TrashPickupPrompt | null;
   ethicsFeedback: EthicsFeedbackToast | null;
+  claimableQuestsCount: number;
   virtualControlsRef: React.MutableRefObject<VirtualControlsState>;
   onToggleMute: () => void;
   onOpenSchedule: () => void;
   onOpenAwards: () => void;
+  onOpenQuests: () => void;
+  onOpenLeaderboard: () => void;
   onOpenShop: () => void;
   onOpenInspector: () => void;
   onOpenSettings: () => void;
@@ -81,10 +98,13 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   teacherGreetingPrompt,
   trashPrompt,
   ethicsFeedback,
+  claimableQuestsCount,
   virtualControlsRef,
   onToggleMute,
   onOpenSchedule,
   onOpenAwards,
+  onOpenQuests,
+  onOpenLeaderboard,
   onOpenShop,
   onOpenInspector,
   onOpenSettings,
@@ -138,6 +158,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   const activeMeta = SUBJECT_META[activeSubject];
   const isLessonOnThisFloor = activeMeta.floor === currentFloor;
   const showProfilePopover = (profileOpen || profileHovered) && !isPaused;
+  const levelInfo = getLevelProgress(profile.xp);
+  const streakDays = Math.max(1, profile.streakDays || 1);
 
   const bannerMessage = isLessonOnThisFloor
     ? `Hozir ${activeMeta.name} darsi — ${activeMeta.roomName}ga kiring`
@@ -176,20 +198,20 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
     <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-4">
       {/* TOP BAR: Clean Minimalist 3-Zone HUD (Profile | Single-line Lesson Strip | Coins & Actions) */}
       <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
-        {/* Top-Left: Minimalist Profile Chip ([Initial] + Name) with Hover/Click Stats Popover */}
+        {/* Top-Left: Profile Chip + Level/XP Badge + Streak */}
         <div
           ref={profileMenuRef}
           {...hudGuardProps}
           onMouseEnter={() => setProfileHovered(true)}
           onMouseLeave={() => setProfileHovered(false)}
-          className="pointer-events-auto relative shrink-0"
+          className="pointer-events-auto relative shrink-0 flex items-center gap-1.5"
         >
           <button
             type="button"
             onClick={() => setProfileOpen((prev) => !prev)}
             aria-expanded={showProfilePopover}
             aria-haspopup="dialog"
-            className="h-10 pl-1.5 pr-3.5 rounded-full bg-white/92 backdrop-blur-md hover:bg-white border border-slate-200/90 shadow-sm transition-colors flex items-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="h-10 pl-1.5 pr-3 rounded-2xl bg-white/92 backdrop-blur-md hover:bg-white border border-slate-200/90 shadow-sm transition-colors flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             title="O'quvchi ma'lumotlari"
           >
             <span
@@ -198,16 +220,40 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             >
               {profile.name.charAt(0).toUpperCase()}
             </span>
-            <span className="text-sm font-bold text-slate-900 truncate max-w-[130px] sm:max-w-[170px] whitespace-nowrap">
-              {profile.name}
-            </span>
+            <div className="flex flex-col items-start leading-none min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs sm:text-sm font-bold text-slate-900 truncate max-w-[100px] sm:max-w-[140px] whitespace-nowrap">
+                  {profile.name}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-1.5 py-0.5 rounded-md whitespace-nowrap">
+                  <Sparkles className="w-3 h-3 text-indigo-600 shrink-0" />
+                  {levelInfo.level}-daraja
+                </span>
+              </div>
+              <div className="w-full min-w-[90px] h-1 rounded-full bg-slate-200/80 overflow-hidden mt-1">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-500 transition-all duration-300"
+                  style={{ width: `${levelInfo.progressPct}%` }}
+                />
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenQuests}
+            className="h-10 px-2.5 rounded-2xl bg-orange-50/95 hover:bg-orange-100 border border-orange-300/90 shadow-sm flex items-center gap-1 text-orange-700 font-mono-num font-extrabold text-xs cursor-pointer transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+            title={`Ketma-ket faollik: ${streakDays} kun`}
+          >
+            <Flame className="w-4 h-4 text-orange-500 shrink-0" />
+            <span>{streakDays}</span>
           </button>
 
           {showProfilePopover && (
             <div
               role="dialog"
               aria-label="O'quvchi statistikasi"
-              className="absolute top-full left-0 mt-2 w-56 bg-white/96 backdrop-blur-md border border-slate-200 rounded-2xl shadow-lg p-3.5 text-xs text-slate-700 z-30"
+              className="absolute top-full left-0 mt-2 w-64 bg-white/96 backdrop-blur-md border border-slate-200 rounded-2xl shadow-lg p-3.5 text-xs text-slate-700 z-30"
             >
               <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
                 <div
@@ -224,7 +270,27 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 </div>
               </div>
 
-              <div className="pt-2.5 space-y-1.5 font-mono-num">
+              <div className="pt-2.5 pb-2 border-b border-slate-100">
+                <div className="flex items-center justify-between text-[11px] font-bold text-indigo-800 mb-1">
+                  <span className="inline-flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                    {levelInfo.level}-daraja · {levelInfo.title}
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-indigo-500"
+                    style={{ width: `${levelInfo.progressPct}%` }}
+                  />
+                </div>
+                <div className="text-[11px] font-mono-num text-slate-500 mt-1 text-right">
+                  {levelInfo.nextLevelXp !== null
+                    ? `${levelInfo.currentXp} / ${levelInfo.nextLevelXp} XP`
+                    : `${levelInfo.currentXp} XP (Maksimal)`}
+                </div>
+              </div>
+
+              <div className="pt-2 space-y-1.5 font-mono-num">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Joriy qavat</span>
                   <span className="font-bold text-slate-900">{currentFloor}-qavat</span>
@@ -232,6 +298,13 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Bajarilgan darslar</span>
                   <span className="font-bold text-slate-900">{profile.completedLessons}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500">Ketma-ket kunlar</span>
+                  <span className="inline-flex items-center gap-1 font-bold text-orange-600">
+                    <Flame className="w-3.5 h-3.5 text-orange-500" />
+                    {streakDays} kun
+                  </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Medallar</span>
@@ -283,12 +356,39 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 
           <button
             type="button"
+            onClick={onOpenQuests}
+            className="relative h-10 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            title="Kunlik vazifalar va Streak"
+            aria-label="Kunlik vazifalar"
+          >
+            <Target className="w-4 h-4 shrink-0" />
+            <span className="hidden xl:inline">Vazifalar</span>
+            {claimableQuestsCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-mono-num font-extrabold text-[10px] flex items-center justify-center border-2 border-white animate-pulse">
+                {claimableQuestsCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenLeaderboard}
+            className="h-10 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            title="Maktab reytingi (Eng faol o'quvchilar)"
+            aria-label="Maktab reytingi"
+          >
+            <Trophy className="w-4 h-4 shrink-0" />
+            <span className="hidden xl:inline">Reyting</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onOpenAwards}
             className="h-10 w-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-amber-300 shadow-sm transition-colors flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             title={`Yutuqlar (${profile.unlockedAwards.length}/${ALL_AWARDS.length})`}
             aria-label="Yutuqlar"
           >
-            <Trophy className="w-4 h-4" />
+            <Award className="w-4 h-4" />
           </button>
 
           <button
@@ -304,7 +404,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           <button
             type="button"
             onClick={onOpenShop}
-            className="w-10 h-10 rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+            className="w-10 h-10 rounded-xl bg-orange-500 hover:bg-orange-600 text-white shadow-sm transition-colors flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
             title="Maktab do'koni"
             aria-label="Maktab do'koni"
           >
@@ -365,7 +465,11 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                   : 'bg-rose-500 text-white'
               }`}
             >
-              {ethicsFeedback.kind === 'reward' ? '⭐' : '😔'}
+              {ethicsFeedback.kind === 'reward' ? (
+                <Star className="w-5 h-5 fill-current" />
+              ) : (
+                <AlertTriangle className="w-5 h-5" />
+              )}
             </div>
             <div className="leading-tight">
               <div className="font-display font-extrabold text-sm sm:text-base whitespace-nowrap">
@@ -439,7 +543,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-xs font-bold text-amber-700 flex items-center gap-1.5">
-                  <span>👨‍🏫 {teacherGreetingPrompt.teacherName}</span>
+                  <GraduationCap className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>{teacherGreetingPrompt.teacherName}</span>
                   <span className="text-slate-300">·</span>
                   <span
                     className={`font-mono-num font-extrabold ${
@@ -459,7 +564,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 onClick={onGreetTeacher}
                 className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
-                <span aria-hidden="true">✋</span>
+                <Hand className="w-4 h-4 shrink-0" />
                 <span>Salom berish (E)</span>
               </button>
             </div>
@@ -489,7 +594,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               aria-live="polite"
               className="pointer-events-auto mx-auto bg-emerald-900/95 border border-emerald-400 text-emerald-50 rounded-full px-4 py-2 shadow-lg flex items-center gap-2 text-xs sm:text-sm font-display font-bold whitespace-nowrap"
             >
-              <span aria-hidden="true">🗑️</span>
+              <Trash2 className="w-4 h-4 text-emerald-300 shrink-0" />
               <span>Axlat qutisiga olib boring</span>
               <span className="text-emerald-300/80 font-normal">·</span>
               <span className="text-emerald-200 font-semibold">{trashPrompt.trashLabel}</span>
@@ -502,8 +607,9 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               className="pointer-events-auto mx-auto bg-white border-2 border-emerald-500 rounded-2xl px-4 py-3 shadow-xl flex items-center justify-between gap-3 min-w-[260px] sm:min-w-[340px] max-w-md"
             >
               <div className="min-w-0">
-                <div className="text-xs font-bold text-emerald-700">
-                  🗑️ {trashPrompt.trashLabel}
+                <div className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>{trashPrompt.trashLabel}</span>
                 </div>
                 <div className="font-display font-extrabold text-sm sm:text-base text-slate-900">
                   Qutiga tashlash [E]
@@ -515,7 +621,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 onClick={onPickupTrash}
                 className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
-                <span aria-hidden="true">🗑️</span>
+                <Trash2 className="w-4 h-4 shrink-0" />
                 <span>Qutiga tashlash (E)</span>
               </button>
             </div>
@@ -529,7 +635,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-amber-700 flex items-center gap-1.5">
-                    <span>♻️ {trashPrompt.trashLabel}</span>
+                    <Recycle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>{trashPrompt.trashLabel}</span>
                     <span className="text-slate-300">·</span>
                     <span
                       className={`font-mono-num font-extrabold ${
@@ -549,7 +656,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                   onClick={onPickupTrash}
                   className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
-                  <span aria-hidden="true">✋</span>
+                  <Hand className="w-4 h-4 shrink-0" />
                   <span>Olish (E)</span>
                 </button>
               </div>
@@ -672,7 +779,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 }`}
                 title="Odobli harakatlar (Emotes)"
               >
-                <span aria-hidden="true">😊</span>
+                <Smile className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>Harakatlar</span>
               </button>
             </div>

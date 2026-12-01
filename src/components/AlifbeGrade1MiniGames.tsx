@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Award, Check, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowRight, Award, Check, Cloud, Sparkles, Star, Volume2 } from 'lucide-react';
 import type { AlifbeInteractiveRound } from '../data/curriculum';
 import { soundEngine, speakUzbek, speakUzbekLetter } from '../utils/sound';
 
@@ -121,8 +121,12 @@ export const BalloonPopStage: React.FC<AlifbeGrade1StageProps> = ({
     <div className="space-y-4">
       <div className="relative rounded-3xl border-2 border-sky-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 min-h-[245px] overflow-hidden p-4 select-none">
         {/* Clouds */}
-        <div className="pointer-events-none absolute top-3 left-5 text-3xl opacity-80">☁️</div>
-        <div className="pointer-events-none absolute top-6 right-8 text-3xl opacity-80">☁️</div>
+        <div className="pointer-events-none absolute top-3 left-5 opacity-85">
+          <Cloud className="w-9 h-9 text-white fill-white drop-shadow-xs" />
+        </div>
+        <div className="pointer-events-none absolute top-6 right-8 opacity-85">
+          <Cloud className="w-8 h-8 text-white fill-white drop-shadow-xs" />
+        </div>
 
         {/* Target Letter Callout */}
         <div className="relative z-10 flex justify-center">
@@ -261,7 +265,7 @@ export const BasketSortStage: React.FC<AlifbeGrade1StageProps> = ({
       if (next.length >= data.items.length) {
         onSolve(round.praiseText);
       } else {
-        onStepSuccess?.(`Barakalla! ${activeItem.word} ➔ [${basketLetter}] savatiga tushdi!`);
+        onStepSuccess?.(`Barakalla! ${activeItem.word} [${basketLetter}] savatiga tushdi!`);
       }
     } else {
       setWrongBasket(basketLetter);
@@ -305,8 +309,10 @@ export const BasketSortStage: React.FC<AlifbeGrade1StageProps> = ({
             </span>
           </motion.div>
         ) : (
-          <div className="flex flex-col items-center gap-1 text-emerald-700">
-            <span className="text-5xl">🧺✨</span>
+          <div className="flex flex-col items-center gap-1.5 text-emerald-700">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center">
+              <Sparkles className="w-8 h-8 text-emerald-600" />
+            </div>
             <span className="font-display font-extrabold text-base">
               Barcha savatchalar to‘ldi!
             </span>
@@ -390,7 +396,7 @@ export const SyllableWheelStage: React.FC<AlifbeGrade1StageProps> = ({
     targetRight: 'O',
     syllableResult: 'NO',
     finalWord: 'NON',
-    finalEmoji: '🥖',
+    finalEmoji: '🍞',
     finalCaption: "Non dasturxonga qo'yildi!",
   };
 
@@ -516,9 +522,13 @@ export const SyllableWheelStage: React.FC<AlifbeGrade1StageProps> = ({
               className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 border-b-4 border-indigo-800 text-white font-display font-extrabold text-base flex items-center gap-2 cursor-pointer active:scale-95"
             >
               <Sparkles className="w-5 h-5" />
-              <span>
-                Birlashtirish ➔ {selectedLeft}
-                {selectedRight}
+              <span className="inline-flex items-center gap-1.5">
+                <span>Birlashtirish</span>
+                <ArrowRight className="w-4 h-4" />
+                <span>
+                  {selectedLeft}
+                  {selectedRight}
+                </span>
               </span>
             </button>
           </div>
@@ -526,8 +536,11 @@ export const SyllableWheelStage: React.FC<AlifbeGrade1StageProps> = ({
 
         {phase === 'suffix' && (
           <div className="flex flex-col items-center gap-4">
-            <div className="text-xs font-extrabold text-emerald-800">
-              ✨ Ajoyib! Endi [{data.finalWord}] so&apos;zini tugating ({data.finalEmoji}):
+            <div className="text-xs font-extrabold text-emerald-800 inline-flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>
+                Ajoyib! Endi [{data.finalWord}] so&apos;zini tugating ({data.finalEmoji}):
+              </span>
             </div>
 
             <div className="flex items-center justify-center gap-3 text-4xl font-display font-black">
@@ -958,7 +971,7 @@ export const FlowerGardenStage: React.FC<AlifbeGrade1StageProps> = ({
 
       {/* Blooming Flower Garden Stage */}
       <div className="relative rounded-3xl border-2 border-emerald-200 bg-gradient-to-b from-sky-100 via-emerald-50 to-lime-100 p-4 min-h-[250px] flex items-center justify-center overflow-hidden">
-        {/* Fluttering Butterflies on Bloom */}
+        {/* Fluttering Petals & Stars on Bloom */}
         {allPicked && (
           <>
             <motion.span
@@ -967,7 +980,7 @@ export const FlowerGardenStage: React.FC<AlifbeGrade1StageProps> = ({
               transition={{ duration: 1.4, repeat: Infinity, repeatType: 'reverse' }}
               className="absolute top-6 left-10 text-3xl pointer-events-none"
             >
-              🦋
+              🌸
             </motion.span>
             <motion.span
               initial={{ x: 70, y: 0, opacity: 0 }}
@@ -975,7 +988,7 @@ export const FlowerGardenStage: React.FC<AlifbeGrade1StageProps> = ({
               transition={{ duration: 1.6, repeat: Infinity, repeatType: 'reverse' }}
               className="absolute top-8 right-10 text-3xl pointer-events-none"
             >
-              🦋
+              🌺
             </motion.span>
           </>
         )}
@@ -1042,7 +1055,7 @@ export const FlowerGardenStage: React.FC<AlifbeGrade1StageProps> = ({
                     isPicked ? 'text-emerald-100' : 'text-slate-500'
                   }`}
                 >
-                  {isPicked ? '✓' : idx + 1}
+                  {isPicked ? <Check className="w-3.5 h-3.5" /> : idx + 1}
                 </span>
               </motion.button>
             );
@@ -1067,7 +1080,7 @@ export const TwinLettersStage: React.FC<AlifbeGrade1StageProps> = ({
     mergedLetter: 'SH',
     phoneticSound: 'Shshsh! Shahar!',
     word: 'SHAHAR',
-    emoji: '🏙️',
+    emoji: '🏠',
   };
   const [merging, setMerging] = useState(false);
 
@@ -1085,14 +1098,21 @@ export const TwinLettersStage: React.FC<AlifbeGrade1StageProps> = ({
     <div className="space-y-4">
       <div className="relative rounded-3xl border-2 border-indigo-200 bg-gradient-to-b from-indigo-950 via-indigo-900 to-blue-900 p-6 min-h-[225px] flex flex-col items-center justify-center overflow-hidden text-white">
         {/* Starry sparkles */}
-        <div className="pointer-events-none absolute top-4 left-6 text-xl opacity-70">✨</div>
-        <div className="pointer-events-none absolute top-5 right-8 text-xl opacity-70">⭐</div>
-        <div className="pointer-events-none absolute bottom-5 left-10 text-xl opacity-60">✨</div>
+        <div className="pointer-events-none absolute top-4 left-6 opacity-70">
+          <Sparkles className="w-5 h-5 text-amber-300" />
+        </div>
+        <div className="pointer-events-none absolute top-5 right-8 opacity-75">
+          <Star className="w-5 h-5 text-amber-300 fill-amber-300" />
+        </div>
+        <div className="pointer-events-none absolute bottom-5 left-10 opacity-60">
+          <Sparkles className="w-4 h-4 text-sky-300" />
+        </div>
 
         {!solved ? (
           <div className="flex flex-col items-center gap-5 w-full">
-            <div className="text-xs font-bold text-indigo-200">
-              ✨ Ikki ko&apos;k harfni birlashtirib egizak tovush hosil qiling!
+            <div className="text-xs font-bold text-indigo-200 inline-flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>Ikki ko&apos;k harfni birlashtirib egizak tovush hosil qiling!</span>
             </div>
 
             <div className="flex items-center justify-center gap-6 sm:gap-10">
@@ -1126,8 +1146,12 @@ export const TwinLettersStage: React.FC<AlifbeGrade1StageProps> = ({
               className="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 border-b-4 border-amber-600 text-slate-950 font-display font-black text-base inline-flex items-center gap-2 shadow-lg cursor-pointer active:scale-95"
             >
               <Sparkles className="w-5 h-5" />
-              <span>
-                Birlashtirish: [{data.leftLetter}] + [{data.rightLetter}] ➔ [{data.mergedLetter}]
+              <span className="inline-flex items-center gap-1.5">
+                <span>
+                  Birlashtirish: [{data.leftLetter}] + [{data.rightLetter}]
+                </span>
+                <ArrowRight className="w-4 h-4" />
+                <span>[{data.mergedLetter}]</span>
               </span>
             </button>
           </div>

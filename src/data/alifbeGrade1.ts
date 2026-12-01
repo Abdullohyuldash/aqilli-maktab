@@ -122,12 +122,12 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
       "Bugun qolgan 3 ta qizil unlini o'rganamiz: U (Uzum), E (Elak), O' (O'rik). Rasmlarni bosh harfiga qarab savatchalarga joylaymiz!",
     speakUzbek:
       'Bugun uchta qizil unlini oʻrganamiz: uu, uzum; ee, elak; oʻ, oʻrik. Rasmlarni bosh harfiga qarab savatga soling.',
-    formulaOrRule: "🔴 U (🍇 Uzum) · 🔴 E (🥣 Elak) · 🔴 O' (🍑 O'rik)",
+    formulaOrRule: "🔴 U (🍇 Uzum) · 🔴 E (🍲 Elak) · 🔴 O' (🍑 O'rik)",
     exampleProblem: '🍇 Uzum qaysi savatchaga tushadi?',
-    exampleSolution: 'Uzum "U" harfidan boshlanadi ➔ [U] savatiga!',
+    exampleSolution: 'Uzum "U" harfidan boshlanadi -> [U] savatiga!',
     alifbeCards: [
       { letter: 'U', emoji: '🍇', word: 'Uzum', speakUzbek: 'Uu, uzum' },
-      { letter: 'E', emoji: '🥣', word: 'Elak', speakUzbek: 'Ee, elak' },
+      { letter: 'E', emoji: '🍲', word: 'Elak', speakUzbek: 'Ee, elak' },
       { letter: "O'", emoji: '🍑', word: "O'rik", speakUzbek: 'Oʻ, oʻrik' },
     ],
     alifbeRounds: [
@@ -137,7 +137,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         speakUzbek: 'Uzum, elak va oʻrikni bosh harfiga qarab toʻgʻri savatga soling!',
         praiseText: "Barakalla! Uzum — U, Elak — E, O'rik — O'!",
         praiseSpeakUzbek: 'Barakalla! Uzum, elak va oʻrik toʻgʻri joylandi!',
-        teacherHint: "Uzum ➔ U, Elak ➔ E, O'rik ➔ O' savatchasiga soling!",
+        teacherHint: "Uzum -> U, Elak -> E, O'rik -> O' savatchasiga soling!",
         basketData: {
           baskets: [
             { letter: 'U', colorHex: '#E11D48', speakUzbek: 'u' },
@@ -146,7 +146,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
           ],
           items: [
             { id: 'uzum', emoji: '🍇', word: 'UZUM', targetLetter: 'U', speakUzbek: 'uzum' },
-            { id: 'elak', emoji: '🥣', word: 'ELAK', targetLetter: 'E', speakUzbek: 'elak' },
+            { id: 'elak', emoji: '🍲', word: 'ELAK', targetLetter: 'E', speakUzbek: 'elak' },
             { id: 'orik', emoji: '🍑', word: "O'RIK", targetLetter: "O'", speakUzbek: 'oʻrik' },
           ],
         },
@@ -157,7 +157,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         speakUzbek: 'Uy, eshik va oʻrdakni oʻz savatiga joylang!',
         praiseText: "Zo'r! Uy — U, Eshik — E, O'rdak — O'!",
         praiseSpeakUzbek: 'Zoʻr! Uy, eshik va oʻrdak toʻgʻri joylandi!',
-        teacherHint: "Uy ➔ U, Eshik ➔ E, O'rdak ➔ O' savatchasiga tushadi!",
+        teacherHint: "Uy -> U, Eshik -> E, O'rdak -> O' savatchasiga tushadi!",
         basketData: {
           baskets: [
             { letter: 'U', colorHex: '#E11D48', speakUzbek: 'u' },
@@ -166,7 +166,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
           ],
           items: [
             { id: 'eshik', emoji: '🚪', word: 'ESHIK', targetLetter: 'E', speakUzbek: 'eshik' },
-            { id: 'ordak', emoji: '🦆', word: "O'RDAK", targetLetter: "O'", speakUzbek: 'oʻrdak' },
+            { id: 'ordak', emoji: '🐤', word: "O'RDAK", targetLetter: "O'", speakUzbek: 'oʻrdak' },
             { id: 'uy', emoji: '🏠', word: 'UY', targetLetter: 'U', speakUzbek: 'uy' },
           ],
         },
@@ -177,7 +177,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         speakUzbek: 'Uchoq, echki va oʻrmonni bosh harfi savatiga soling!',
         praiseText: "Ajoyib! Barcha unli harflarni zo'r ajratdingiz!",
         praiseSpeakUzbek: 'Ajoyib! Barcha unli harflarni zoʻr ajratdingiz!',
-        teacherHint: "Uchoq ➔ U, Echki ➔ E, O'rmon ➔ O'!",
+        teacherHint: "Uchoq -> U, Echki -> E, O'rmon -> O'!",
         basketData: {
           baskets: [
             { letter: 'U', colorHex: '#E11D48', speakUzbek: 'u' },
@@ -185,7 +185,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
             { letter: "O'", colorHex: '#BE123C', speakUzbek: 'oʻ' },
           ],
           items: [
-            { id: 'uchoq', emoji: '✈️', word: 'UCHOQ', targetLetter: 'U', speakUzbek: 'uchoq' },
+            { id: 'uchoq', emoji: '🚀', word: 'UCHOQ', targetLetter: 'U', speakUzbek: 'uchoq' },
             { id: 'ormon', emoji: '🌲', word: "O'RMON", targetLetter: "O'", speakUzbek: 'oʻrmon' },
             { id: 'echki', emoji: '🐐', word: 'ECHKI', targetLetter: 'E', speakUzbek: 'echki' },
           ],
@@ -228,11 +228,11 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
       "N, M, L — ko'k rangli undosh harflar! Undosh va unli birlashsa bo'g'in hosil bo'ladi: N + O = NO, NO + N = NON!",
     speakUzbek:
       'En, em, el — bular koʻk rangli undosh harflar! Undosh va unli birlashsa boʻgʻin hosil boʻladi: no, non!',
-    formulaOrRule: '🔵 N + 🔴 O = NO  ➔  NO + N = NON 🥖',
+    formulaOrRule: '🔵 N + 🔴 O = NO -> NO + N = NON 🍞',
     exampleProblem: '🎡 [N] + [O] birlashsa qaysi bo‘g‘in chiqadi?',
-    exampleSolution: '[NO] bo‘g‘ini chiqadi, yana [N] qo‘shsak NON 🥖 bo‘ladi!',
+    exampleSolution: '[NO] bo‘g‘ini chiqadi, yana [N] qo‘shsak NON 🍞 bo‘ladi!',
     alifbeCards: [
-      { letter: 'N', emoji: '🥖', word: 'Non', speakUzbek: 'En, non' },
+      { letter: 'N', emoji: '🍞', word: 'Non', speakUzbek: 'En, non' },
       { letter: 'M', emoji: '🐱', word: 'Mushuk', speakUzbek: 'Em, mushuk' },
       { letter: 'L', emoji: '🌷', word: 'Lola', speakUzbek: 'El, lola' },
     ],
@@ -253,7 +253,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
           extraLetterChoices: ['N', 'M', 'L'],
           targetExtra: 'N',
           finalWord: 'NON',
-          finalEmoji: '🥖',
+          finalEmoji: '🍞',
           finalCaption: "Issiq non dasturxonga qo'yildi!",
           speakUzbek: 'non',
         },
@@ -285,7 +285,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         speakUzbek: 'En va a ni birlashtirib na, keyin o qoʻshib ona soʻzini yasang!',
         praiseText: 'Barakalla! O + NA = ONA! Eng aziz so‘z!',
         praiseSpeakUzbek: 'Barakalla! Ona soʻzi yasaldi!',
-        teacherHint: "Chapdan [N], o'ngdan [A] ni birlashtiring ➔ [NA], oldiga [O] qo'shing!",
+        teacherHint: "Chapdan [N], o'ngdan [A] ni birlashtiring -> [NA], oldiga [O] qo'shing!",
         wheelData: {
           leftChoices: ['N', 'L', 'M'],
           rightChoices: ['A', 'O', 'I'],
@@ -338,13 +338,13 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
       "T (Tosh), B (Bola), S (Soat) — ko'k undosh harflar! Bo'g'inlarni poyezd vagonlariga to'g'ri joylasak, poyezd hushtak chalib yo'lga chiqadi!",
     speakUzbek:
       'Te, be, se — yangi koʻk undoshlar! Boʻgʻinlarni poyezd vagonlariga toʻgʻri joylang: bo, la, bola!',
-    formulaOrRule: '🚂 [BO] + [LA] = BOLA 👦  |  [BO] + [BO] = BOBO 👴',
+    formulaOrRule: '🚂 [BO] + [LA] = BOLA 👦 | [BO] + [BO] = BOBO 👴',
     exampleProblem: '👦 BOLA so‘zi uchun qaysi 2 ta bo‘g‘in kerak?',
     exampleSolution: '[BO] + [LA] = BOLA! Tu-tuuu! 🚂',
     alifbeCards: [
       { letter: 'T', emoji: '🐢', word: 'Toshbaqa', speakUzbek: 'Te, toshbaqa' },
       { letter: 'B', emoji: '👦', word: 'Bola', speakUzbek: 'Be, bola' },
-      { letter: 'S', emoji: '🧼', word: 'Sovun', speakUzbek: 'Se, sovun' },
+      { letter: 'S', emoji: '💧', word: 'Sovun', speakUzbek: 'Se, sovun' },
     ],
     alifbeRounds: [
       {
@@ -385,7 +385,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         praiseSpeakUzbek: 'Ajoyib! Sovun!',
         teacherHint: "Birinchi vagonga [SO], ikkinchi vagonga [VUN] qo'ying!",
         trainData: {
-          emoji: '🧼',
+          emoji: '💧',
           word: 'SOVUN',
           targetSyllables: ['SO', 'VUN'],
           deskSyllables: ['SO', 'BO', 'VUN', 'LA'],
@@ -424,12 +424,12 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
       "K (Kitob), Q (Quyosh), R (Raketa), D (Daraxt) — ko'k rangli undosh harflar! So'zlardan tushib qolgan bosh harfni topib joyiga qo'yamiz!",
     speakUzbek:
       'Ka, qa, er, de — kuchli koʻk undoshlar! Kitob, quyosh, raketa va daraxt soʻzlaridagi tushib qolgan harfni topamiz.',
-    formulaOrRule: '🔵 K (📖 Kitob) · 🔵 Q (☀️ Quyosh) · 🔵 R (🚀 Raketa) · 🔵 D (🌳 Daraxt)',
+    formulaOrRule: '🔵 K (📖 Kitob) · 🔵 Q (🌞 Quyosh) · 🔵 R (🚀 Raketa) · 🔵 D (🌳 Daraxt)',
     exampleProblem: '📖 [_ I T O B] — Qaysi harf tushib qolgan?',
-    exampleSolution: '[K] harfi ➔ KITOB 📖!',
+    exampleSolution: '[K] harfi -> KITOB 📖!',
     alifbeCards: [
       { letter: 'K', emoji: '📖', word: 'Kitob', speakUzbek: 'Ka, kitob' },
-      { letter: 'Q', emoji: '☀️', word: 'Quyosh', speakUzbek: 'Qa, quyosh' },
+      { letter: 'Q', emoji: '🌞', word: 'Quyosh', speakUzbek: 'Qa, quyosh' },
       { letter: 'R', emoji: '🚀', word: 'Raketa', speakUzbek: 'Er, raketa' },
       { letter: 'D', emoji: '🌳', word: 'Daraxt', speakUzbek: 'De, daraxt' },
     ],
@@ -458,7 +458,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         praiseSpeakUzbek: 'Ajoyib! Quyosh!',
         teacherHint: 'Quyosh so‘zi "Q" harfidan boshlanadi!',
         missingData: {
-          emoji: '☀️',
+          emoji: '🌞',
           word: 'QUYOSH',
           letters: ['_', 'U', 'Y', 'O', 'SH'],
           missingLetter: 'Q',
@@ -515,14 +515,14 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
       "P (Paxta), Y (Yulduz), G (Gul), V (Vatan) — ko'k undoshlar! Gul barglaridagi harflarni tartib bilan bossangiz, gul qiyg'os ochiladi!",
     speakUzbek:
       'Pe, ye, ge, ve — koʻk undosh harflar! Gul barglaridagi harflarni tartib bilan bosing, shunda gul ochiladi.',
-    formulaOrRule: '🌸 G ➔ U ➔ L = GUL  |  ⭐ YULDUZ  |  ☁️ PAXTA',
+    formulaOrRule: '🌸 G -> U -> L = GUL | ⭐ YULDUZ | 🌿 PAXTA',
     exampleProblem: '🌸 [G], [U], [L] barglarini tartib bilan bosing!',
-    exampleSolution: 'G ➔ U ➔ L = GUL 🌸! Kapalaklar uchib keldi!',
+    exampleSolution: 'G -> U -> L = GUL 🌸! Kapalaklar uchib keldi!',
     alifbeCards: [
-      { letter: 'P', emoji: '☁️', word: 'Paxta', speakUzbek: 'Pe, paxta' },
+      { letter: 'P', emoji: '🌿', word: 'Paxta', speakUzbek: 'Pe, paxta' },
       { letter: 'Y', emoji: '⭐', word: 'Yulduz', speakUzbek: 'Ye, yulduz' },
       { letter: 'G', emoji: '🌸', word: 'Gul', speakUzbek: 'Ge, gul' },
-      { letter: 'V', emoji: '🇺🇿', word: 'Vatan', speakUzbek: 'Ve, vatan' },
+      { letter: 'V', emoji: 'UZ', word: 'Vatan', speakUzbek: 'Ve, vatan' },
     ],
     alifbeRounds: [
       {
@@ -546,7 +546,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         speakUzbek: 'Yulduz soʻzini gul barglaridan tartib bilan tering!',
         praiseText: 'Ajoyib! YULDUZ porlab ketdi!',
         praiseSpeakUzbek: 'Ajoyib! Yulduz porlab ketdi!',
-        teacherHint: 'Ketma-ket bosing: Y ➔ U ➔ L ➔ D ➔ U ➔ Z!',
+        teacherHint: 'Ketma-ket bosing: Y -> U -> L -> D -> U -> Z!',
         flowerData: {
           emoji: '⭐',
           word: 'YULDUZ',
@@ -561,9 +561,9 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         speakUzbek: 'Paxta soʻzini barglardan tartib bilan tering!',
         praiseText: 'Zo‘r! Oq PAXTA ochildi!',
         praiseSpeakUzbek: 'Zoʻr! Oq paxta ochildi!',
-        teacherHint: 'Ketma-ket bosing: P ➔ A ➔ X ➔ T ➔ A!',
+        teacherHint: 'Ketma-ket bosing: P -> A -> X -> T -> A!',
         flowerData: {
-          emoji: '☁️',
+          emoji: '🌿',
           word: 'PAXTA',
           letters: ['P', 'A', 'X', 'T', 'A'],
           petalColor: '#38BDF8',
@@ -576,9 +576,9 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         speakUzbek: 'Vatan soʻzini barglardan tartib bilan tering!',
         praiseText: 'Barakalla! VATAN gullab-yashnasin!',
         praiseSpeakUzbek: 'Barakalla! Vatan gullab-yashnasin!',
-        teacherHint: 'Ketma-ket bosing: V ➔ A ➔ T ➔ A ➔ N!',
+        teacherHint: 'Ketma-ket bosing: V -> A -> T -> A -> N!',
         flowerData: {
-          emoji: '🇺🇿',
+          emoji: 'UZ',
           word: 'VATAN',
           letters: ['V', 'A', 'T', 'A', 'N'],
           petalColor: '#34D399',
@@ -602,12 +602,12 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
       "S va H birlashsa — SH (Shahar), C va H birlashsa — CH (Choy), N va G birlashsa — NG (Qo'ng'iroq) bo'ladi!",
     speakUzbek:
       'Egizak harflar birlashib bitta tovush beradi: sha, shahar; cha, choy; eng, qoʻngʻiroq!',
-    formulaOrRule: '✨ [S] + [H] = SH (🏙️ Shahar) · [C] + [H] = CH (🫖 Choy) · [N] + [G] = NG',
-    exampleProblem: '✨ [S] va [H] harflarini birlashtiring!',
-    exampleSolution: '[SH] ➔ SHAHAR 🏙️!',
+    formulaOrRule: '🌟 [S] + [H] = SH (🏢 Shahar) · [C] + [H] = CH (🍵 Choy) · [N] + [G] = NG',
+    exampleProblem: '🌟 [S] va [H] harflarini birlashtiring!',
+    exampleSolution: '[SH] -> SHAHAR 🏢!',
     alifbeCards: [
-      { letter: 'SH', emoji: '🏙️', word: 'Shahar', speakUzbek: 'Sha, shahar' },
-      { letter: 'CH', emoji: '🫖', word: 'Choy', speakUzbek: 'Cha, choy' },
+      { letter: 'SH', emoji: '🏢', word: 'Shahar', speakUzbek: 'Sha, shahar' },
+      { letter: 'CH', emoji: '🍵', word: 'Choy', speakUzbek: 'Cha, choy' },
       { letter: 'NG', emoji: '🔔', word: "Qo'ng'iroq", speakUzbek: 'Eng, qoʻngʻiroq' },
     ],
     alifbeRounds: [
@@ -625,7 +625,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
           phoneticSound: 'Sha! Shahar!',
           speakUzbek: 'Sha, shahar',
           word: 'SHAHAR',
-          emoji: '🏙️',
+          emoji: '🏢',
         },
       },
       {
@@ -642,7 +642,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
           phoneticSound: 'Cha! Choy!',
           speakUzbek: 'Cha, choy',
           word: 'CHOY',
-          emoji: '🫖',
+          emoji: '🍵',
         },
       },
       {
@@ -676,7 +676,7 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
           phoneticSound: 'Sha! Sher!',
           speakUzbek: 'Sha, sher',
           word: 'SHER',
-          emoji: '🦁',
+          emoji: '🐯',
         },
       },
     ],
@@ -696,14 +696,14 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
       "Tabriklaymiz! Sen barcha harflarni o'rganding. Endi Oltin Alifbe kitobidagi go'zal gaplarni karaoke nuri ostida o'zing o'qiysan!",
     speakUzbek:
       'Tabriklaymiz! Sen barcha harflarni oʻrganding. Endi oltin alifbe kitobidagi goʻzal gaplarni oʻzing oʻqiysan!',
-    formulaOrRule: '📖 ONA VATAN · 🏫 MAKTABIM — MAQTABIM · 🏅 Alifbe Bilimdoni',
+    formulaOrRule: '📖 ONA VATAN · 🏫 MAKTABIM — MAQTABIM · 🏆 Alifbe Bilimdoni',
     exampleProblem: '📖 Oltin kitobdagi gapni o‘qing: "ONA VATAN"',
-    exampleSolution: 'ONA VATAN 🇺🇿 — Oltin Alifbe Bilimdoni!',
+    exampleSolution: 'ONA VATAN — Oltin Alifbe Bilimdoni!',
     alifbeCards: [
-      { letter: 'ONA', emoji: '🇺🇿', word: 'ONA VATAN', speakUzbek: 'Ona vatan' },
+      { letter: 'ONA', emoji: 'UZ', word: 'ONA VATAN', speakUzbek: 'Ona vatan' },
       { letter: 'MAK', emoji: '🏫', word: 'MAKTABIM', speakUzbek: 'Maktabim' },
       { letter: 'KI', emoji: '📖', word: 'KITOB', speakUzbek: 'Kitob' },
-      { letter: '🏅', emoji: '🏅', word: 'BILIMDON', speakUzbek: 'Alifbe bilimdoni' },
+      { letter: '🏆', emoji: '🏆', word: 'BILIMDON', speakUzbek: 'Alifbe bilimdoni' },
     ],
     alifbeRounds: [
       {
@@ -712,14 +712,14 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         speakUzbek: 'Oltin kitobni oʻqing: ona vatan! Keyin unga mos rasmni tanlang!',
         praiseText: 'Barakalla! ONA VATAN — juda chiroyli o‘qidingiz!',
         praiseSpeakUzbek: 'Barakalla! Ona vatan! Juda chiroyli oʻqidingiz!',
-        teacherHint: 'Avval "O‘qish" tugmasini bosing, keyin ONA VATAN 🇺🇿 rasmini tanlang!',
+        teacherHint: 'Avval "O‘qish" tugmasini bosing, keyin ONA VATAN rasmini tanlang!',
         readerData: {
           sentence: 'ONA VATAN',
           speakUzbek: 'Ona vatan!',
-          emoji: '🇺🇿',
+          emoji: 'UZ',
           subtitle: "Jonajon O'zbekistonimiz!",
           pictureChoices: [
-            { id: 'vatan', emoji: '🇺🇿', label: 'Ona Vatan', isCorrect: true },
+            { id: 'vatan', emoji: 'UZ', label: 'Ona Vatan', isCorrect: true },
             { id: 'olma', emoji: '🍎', label: 'Olma', isCorrect: false },
             { id: 'baliq', emoji: '🐟', label: 'Baliq', isCorrect: false },
           ],
@@ -738,9 +738,9 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
           emoji: '🏫',
           subtitle: 'Bilimlar maskani!',
           pictureChoices: [
-            { id: 'choy', emoji: '🫖', label: 'Choy', isCorrect: false },
+            { id: 'choy', emoji: '🍵', label: 'Choy', isCorrect: false },
             { id: 'maktab', emoji: '🏫', label: 'Maktabim', isCorrect: true },
-            { id: 'sher', emoji: '🦁', label: 'Sher', isCorrect: false },
+            { id: 'sher', emoji: '🐯', label: 'Sher', isCorrect: false },
           ],
         },
       },
@@ -769,15 +769,15 @@ export const ALIFBE_GRADE_1_LESSONS: LessonPlan[] = [
         speakUzbek: 'Yakuniy bayram gapi: men oʻqiy olaman! Oltin medalni qoʻlga kiriting!',
         praiseText: "Tabriklaymiz! Siz OLTIN ALIFBE BILIMDONI bo'ldingiz!",
         praiseSpeakUzbek: 'Tabriklaymiz! Siz oltin alifbe bilimdoni boʻldingiz!',
-        teacherHint: "O'qish tugmasini bosib, Oltin Alifbe Bilimdoni 🏅 belgisini tanlang!",
+        teacherHint: "O'qish tugmasini bosib, Oltin Alifbe Bilimdoni 🏆 belgisini tanlang!",
         readerData: {
           sentence: "MEN O'QIY OLAMAN!",
           speakUzbek: 'Men oʻqiy olaman!',
-          emoji: '🏅',
+          emoji: '🏆',
           subtitle: 'Alifbe bayrami muborak!',
           isFinalMedalRound: true,
           pictureChoices: [
-            { id: 'medal', emoji: '🏅', label: 'Alifbe Bilimdoni', isCorrect: true },
+            { id: 'medal', emoji: '🏆', label: 'Alifbe Bilimdoni', isCorrect: true },
             { id: 'uzum', emoji: '🍇', label: 'Uzum', isCorrect: false },
             { id: 'it', emoji: '🐕', label: 'It', isCorrect: false },
           ],

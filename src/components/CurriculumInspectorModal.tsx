@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowLeftRight,
+  ArrowRight,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -367,9 +369,13 @@ export const CurriculumInspectorModal: React.FC<CurriculumInspectorModalProps> =
                     <div className="bg-black/25 rounded-xl px-3.5 py-2.5 font-mono-num text-sm font-bold text-amber-300">
                       {activeLesson.formulaOrRule}
                     </div>
-                    <div className="text-xs sm:text-sm text-emerald-100 pt-1">
-                      <strong className="text-white">Misol:</strong> {activeLesson.exampleProblem}{' '}
-                      <span className="text-amber-200">→ {activeLesson.exampleSolution}</span>
+                    <div className="text-xs sm:text-sm text-emerald-100 pt-1 flex flex-wrap items-center gap-1.5">
+                      <strong className="text-white">Misol:</strong>
+                      <span>{activeLesson.exampleProblem}</span>
+                      <span className="text-amber-200 inline-flex items-center gap-1">
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                        <span>{activeLesson.exampleSolution}</span>
+                      </span>
                     </div>
                   </div>
 
@@ -472,7 +478,7 @@ export const CurriculumInspectorModal: React.FC<CurriculumInspectorModalProps> =
                                     <span className="font-display font-black text-base text-rose-700">
                                       {p.letter}
                                     </span>
-                                    <span className="text-slate-400">↔</span>
+                                    <ArrowLeftRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                     <span className="font-semibold text-slate-800">
                                       {p.emoji} {p.word}
                                     </span>
@@ -577,7 +583,7 @@ export const CurriculumInspectorModal: React.FC<CurriculumInspectorModalProps> =
                                     className="px-3 py-2 rounded-xl bg-white border border-emerald-200 text-sm flex items-center justify-between gap-2"
                                   >
                                     <span className="font-medium text-slate-800">{p.uz}</span>
-                                    <span className="text-slate-400">↔</span>
+                                    <ArrowLeftRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                     <span className="font-bold text-emerald-800">{p.en}</span>
                                   </div>
                                 ))}

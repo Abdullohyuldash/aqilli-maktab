@@ -141,7 +141,7 @@ const BOY_DIALOGUES: string[][] = [
 const GIRL_DIALOGUES: string[][] = [
   [
     "Zilola, yangi medalni qo'lga kiritdingmi?",
-    "Ha, barcha savollarga to'g'ri javob berdim! ⭐",
+    "Ha, barcha savollarga to'g'ri javob berdim!",
     'Voy, tabriklayman! Men ham intilaman!',
   ],
   [
@@ -209,13 +209,19 @@ function createNameTagTexture(
     ctx.arc(46, 38, 9, 0, Math.PI * 2);
     ctx.fillStyle = accentHex;
     ctx.fill();
+  } else {
+    // Crisp golden star emblem on teacher badge
+    ctx.fillStyle = '#F59E0B';
+    ctx.beginPath();
+    ctx.arc(48, 38, 10, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   ctx.fillStyle = isTeacher ? '#FEF3C7' : '#FFFFFF';
-  ctx.font = '800 28px Outfit, "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = '800 28px Outfit, "Plus Jakarta Sans", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(name, isTeacher ? 140 : 150, 39);
+  ctx.fillText(name, 150, 39);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -263,7 +269,7 @@ function createSpeechBubbleTexture(
   ctx.fill();
 
   ctx.fillStyle = '#0F172A';
-  ctx.font = '700 24px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = '700 24px "Plus Jakarta Sans", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
@@ -299,7 +305,7 @@ function createSpeechBubbleTexture(
 }
 
 function createReactionBadgeTexture(
-  symbol: string,
+  mood: 'happy' | 'sad',
   bgColor: string,
   borderColor: string
 ): THREE.CanvasTexture {
@@ -318,10 +324,23 @@ function createReactionBadgeTexture(
   ctx.strokeStyle = borderColor;
   ctx.stroke();
 
-  ctx.font = '700 62px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(symbol, 80, 84);
+  // Crisp vector smiley / sad face (zero emoji font dependency)
+  ctx.fillStyle = borderColor;
+  ctx.beginPath();
+  ctx.arc(62, 68, 7, 0, Math.PI * 2);
+  ctx.arc(98, 68, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  if (mood === 'happy') {
+    ctx.arc(80, 82, 24, 0.15 * Math.PI, 0.85 * Math.PI);
+  } else {
+    ctx.arc(80, 108, 22, 1.2 * Math.PI, 1.8 * Math.PI);
+  }
+  ctx.stroke();
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -834,7 +853,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
     teacherRig.root.position.set(teacherState.x, 0, teacherState.z);
     teacherRig.root.rotation.y = teacherState.yaw;
 
-    const teacherTag = createNameSprite('👨‍🏫 Ustoz', '#F59E0B', extraTextures, extraMaterials, true);
+    const teacherTag = createNameSprite('Ustoz', '#F59E0B', extraTextures, extraMaterials, true);
     teacherRig.root.add(teacherTag);
 
     const teacherBubbleTextures = TEACHER_LINES.map((text) => {
@@ -857,8 +876,8 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
       '#F43F5E',
       '#BE123C'
     );
-    const teacherHappyBadgeTex = createReactionBadgeTexture('😊⭐', '#FEF3C7', '#10B981');
-    const teacherSadBadgeTex = createReactionBadgeTexture('😔', '#FFE4E6', '#E11D48');
+    const teacherHappyBadgeTex = createReactionBadgeTexture('happy', '#FEF3C7', '#10B981');
+    const teacherSadBadgeTex = createReactionBadgeTexture('sad', '#FFE4E6', '#E11D48');
     extraTextures.push(
       teacherPromptBubbleTex,
       teacherHappyBubbleTex,

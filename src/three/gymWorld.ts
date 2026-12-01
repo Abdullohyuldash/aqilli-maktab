@@ -107,7 +107,7 @@ function createLabelSprite(
   ctx.stroke();
 
   ctx.fillStyle = textColor;
-  ctx.font = '800 42px Outfit, system-ui, sans-serif';
+  ctx.font = '800 42px Outfit, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 256, 66, 456);
@@ -140,7 +140,7 @@ function createPadNumberSprite(
   ctx.strokeStyle = '#FFFFFF';
   ctx.stroke();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '900 112px Outfit, system-ui, sans-serif';
+  ctx.font = '900 112px Outfit, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(numText, 128, 134);
@@ -353,7 +353,7 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
 
   // Wall Banner: SPORT ZALI (inward-facing plane on North Wall)
   const gymBannerTex = trackTex(
-    createSignboardTexture('🏃 SPORT ZALI', 'JISMONIY TARBIYA VA CHINIQISH', '#0284C7', maxAnisotropy)
+    createSignboardTexture('SPORT ZALI', 'JISMONIY TARBIYA VA CHINIQISH', '#0284C7', maxAnisotropy, 'sport')
   );
   const gymBanner = new THREE.Mesh(
     trackGeo(new THREE.PlaneGeometry(7.2, 1.75)),
@@ -382,7 +382,7 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
   });
 
   const exitSignTex = trackTex(
-    createSignboardTexture('🚪 MAKTABGA CHIQISH', '2-QAVAT KORIDORIGA QAYTISH', '#0369A1', maxAnisotropy)
+    createSignboardTexture('MAKTABGA CHIQISH', '2-QAVAT KORIDORIGA QAYTISH', '#0369A1', maxAnisotropy, 'exit')
   );
   const exitSignMesh = new THREE.Mesh(
     trackGeo(new THREE.PlaneGeometry(3.6, 0.85)),
@@ -726,7 +726,7 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
   coachRig.root.rotation.y = 0;
   group.add(coachRig.root);
 
-  const coachTag = createLabelSprite('👨‍🏫 Ustoz Rustam', '#0284C7', '#FFFFFF', textures, materials, 3.2, 0.72);
+  const coachTag = createLabelSprite('Ustoz Rustam', '#0284C7', '#FFFFFF', textures, materials, 3.2, 0.72);
   coachTag.position.set(0, 3.15, 0);
   coachRig.root.add(coachTag);
 
@@ -1004,7 +1004,7 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       beaconVisible = true;
       if (step === 0) {
         beaconPos.set(0, 0, 1.5);
-        commandText = '📣 Safga turing! Yashil doira ichiga boring';
+        commandText = 'Safga turing! Yashil doira ichiga boring';
         subHintText = 'Sinfdoshlaringiz bilan bir chiziqda turing';
       } else if (step === 1) {
         if (n >= 2) {
@@ -1015,16 +1015,16 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
         }
         commandText =
           n === 3
-            ? "📣 O'ngga burilib, yashil belgiga yuring!"
+            ? "O'ngga burilib, yashil belgiga yuring!"
             : n >= 2
-            ? '📣 Doira safi! Bo‘sh yashil o‘ringa turing!'
-            : '📣 Qadam bos! Oldinga yuring!';
+            ? 'Doira safi! Bo‘sh yashil o‘ringa turing!'
+            : 'Qadam bos! Oldinga yuring!';
         subHintText = 'Yashil maydonchagacha tartib bilan yuring';
       } else {
         beaconPos.set(0, 0, 1.5);
         holdStationaryTimer = 2.2;
         timerSec = 2.2;
-        commandText = '📣 Rostlan! To‘xtang va 2 soniya qimirlamang!';
+        commandText = 'Rostlan! To‘xtang va 2 soniya qimirlamang!';
         subHintText = "Belgi ustida tik turing — qimirlamang";
       }
     } else if (mode === 'number_reaction') {
@@ -1042,14 +1042,14 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       });
       beaconVisible = true;
       beaconPos.set(numberPads[targetPadIdx].x, 0, numberPads[targetPadIdx].z);
-      commandText = `📣 ${targetPadIdx + 1}-raqamli doiraga yuguring!`;
+      commandText = `${targetPadIdx + 1}-raqamli doiraga yuguring!`;
       subHintText = `Sinfdoshlaringizdan oldin ${targetPadIdx + 1}-raqamga yetib oling`;
     } else if (mode === 'tag_chase') {
       if (n === 14) {
         totalSteps = 3;
         chaseTargetIdx = step % gymNpcs.length;
         gymNpcs[chaseTargetIdx].highlightRing.visible = true;
-        commandText = `📣 Quvlashmachoq! ${gymNpcs[chaseTargetIdx].name}ga yeting!`;
+        commandText = `Quvlashmachoq! ${gymNpcs[chaseTargetIdx].name}ga yeting!`;
         subHintText = 'Sariq halqali do‘stingizni quvib tuting';
       } else {
         totalSteps = 1;
@@ -1058,14 +1058,14 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
         dodgeBalls.forEach((d) => {
           d.mesh.visible = true;
         });
-        commandText = "📣 To'pga tegma! Qizil to'plardan qoching!";
+        commandText = "To'pga tegma! Qizil to'plardan qoching!";
         subHintText = '12 soniya davomida to‘plarga tegmasdan chaqqon harakatlaning';
       }
     } else if (mode === 'urm_warmup') {
       totalSteps = 3;
       beaconVisible = true;
       beaconPos.set(-10.0, 0, -3.5);
-      commandText = `📣 Badantarbiya (${step + 1}/3): Ko‘k matga chiqib E bosing!`;
+      commandText = `Badantarbiya (${step + 1}/3): Ko‘k matga chiqib E bosing!`;
       subHintText = plan.ruleTitle;
     } else if (mode === 'relay_course') {
       totalSteps = 2;
@@ -1077,8 +1077,8 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       beaconPos.set(9.5, 0, 3.8);
       commandText =
         n === 21
-          ? "📣 To'siqlardan Space bilan sakrab o'tib tayoqchani oling!"
-          : '📣 Estafeta: Tayoqchani olish uchun o‘ng marraga yuguring!';
+          ? "To'siqlardan Space bilan sakrab o'tib tayoqchani oling!"
+          : 'Estafeta: Tayoqchani olish uchun o‘ng marraga yuguring!';
       subHintText = 'Konuslar yonidan o‘tib sariq tayoqchaga yetib boring';
     } else if (mode === 'kun_va_tun') {
       totalSteps = 1;
@@ -1087,8 +1087,8 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       freezeGraceTimer = 0;
       beaconVisible = true;
       beaconPos.set(0, 0, -3.8);
-      commandText = '☀️ KUN! Yashil marraga tez yuguring!';
-      subHintText = '🌙 TUN bo‘lganda Ustoz ortiga qaraydi — darhol to‘xtang!';
+      commandText = 'KUN! Yashil marraga tez yuguring!';
+      subHintText = 'TUN bo‘lganda Ustoz ortiga qaraydi — darhol to‘xtang!';
     } else if (mode === 'apparatus_acro') {
       totalSteps = 3;
       if (n === 22 || n === 24) activeStation = 'mat';
@@ -1098,13 +1098,13 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       beaconVisible = true;
       if (activeStation === 'mat') {
         beaconPos.set(-10.0, 0, -3.5);
-        commandText = '📣 Ko‘k matga boring va E bosib umbaloq / muvozanat bajaring!';
+        commandText = 'Ko‘k matga boring va E bosib umbaloq / muvozanat bajaring!';
       } else if (activeStation === 'turnik') {
         beaconPos.set(-12.2, 0, 4.5);
-        commandText = '📣 Turnik yoniga boring va E bosib osilish mashqini bajaring!';
+        commandText = 'Turnik yoniga boring va E bosib osilish mashqini bajaring!';
       } else {
         beaconPos.set(-6.5, 0, -10.5);
-        commandText = '📣 Gimnastik narvonga boring va E bosib tirmashishni bajaring!';
+        commandText = 'Gimnastik narvonga boring va E bosib tirmashishni bajaring!';
       }
       subHintText = 'Mashq oynasida Space tugmasini yashil zonada bosing';
       timingSweetMin = 34;
@@ -1116,11 +1116,11 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
         beaconPos.set(-10.0, 0, -3.5);
         timingSweetMin = 45;
         timingSweetMax = 80;
-        commandText = '📣 Uzunlikka sakrash! Ko‘k matga chiqib Space bosib turing!';
+        commandText = 'Uzunlikka sakrash! Ko‘k matga chiqib Space bosib turing!';
         subHintText = 'Yashil zonaga yetganda Space ni qo‘yib yuboring';
       } else if (n === 32) {
         dirJumpTarget = (step + 1) % 4;
-        const dirLabels = ['Oldinga ⬆️', 'Ortga ⬇️', 'Chapga ⬅️', "O'ngga ➡️"];
+        const dirLabels = ['Oldinga', 'Ortga', 'Chapga', "O'ngga"];
         numberPads.forEach((p, idx) => {
           p.mesh.visible = true;
           const isT = idx === dirJumpTarget;
@@ -1130,12 +1130,12 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
         });
         beaconVisible = true;
         beaconPos.set(numberPads[dirJumpTarget].x, 0, numberPads[dirJumpTarget].z);
-        commandText = `📣 ${dirLabels[dirJumpTarget]} doiraga sakrab tushing!`;
+        commandText = `${dirLabels[dirJumpTarget]} doiraga sakrab tushing!`;
         subHintText = 'Yashil doira ustiga Space bilan sakrang';
       } else {
         beaconVisible = true;
         beaconPos.set(6.0, 0, -2.0);
-        commandText = `📣 Balandga sakrash (${step + 1}/3): Osilgan qo‘ng‘iroqni chaling!`;
+        commandText = `Balandga sakrash (${step + 1}/3): Osilgan qo‘ng‘iroqni chaling!`;
         subHintText = 'Ko‘k mat markaziga turib Space bilan baland sakrang';
       }
     } else if (mode === 'ball_throw') {
@@ -1144,8 +1144,8 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       beaconPos.set(3.2, 0, 2.0);
       commandText =
         n === 31
-          ? `📣 Savatga tashlash (${step + 1}/3): Chiziqqa turib Space bosing!`
-          : `📣 Nishonga uloqtirish (${step + 1}/3): Chiziqqa turib Space bosing!`;
+          ? `Savatga tashlash (${step + 1}/3): Chiziqqa turib Space bosing!`
+          : `Nishonga uloqtirish (${step + 1}/3): Chiziqqa turib Space bosing!`;
       subHintText = 'Nishon ko‘rsatkichi markazga kelganda Space bosing';
     } else if (mode === 'shashka_3d') {
       totalSteps = 3;
@@ -1155,8 +1155,8 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       beaconPos.set(SHASHKA_X - 2.3, 0, SHASHKA_Z);
       commandText =
         n === 18
-          ? `📣 Shashka (${step + 1}/3): Stolda raqib donasini urib oling!`
-          : `📣 Shashka (${step + 1}/3): Stolda oq donani oldinga yuring!`;
+          ? `Shashka (${step + 1}/3): Stolda raqib donasini urib oling!`
+          : `Shashka (${step + 1}/3): Stolda oq donani oldinga yuring!`;
       subHintText = 'Shashka stoli yoniga borib E bosing va 3D doskada donani bosing';
     }
 
@@ -1186,7 +1186,7 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       playerBeaconRing.visible = false;
       playerBeaconDisc.visible = false;
       beaconBeam.visible = false;
-      commandText = '🏆 Barakalla! Dars muvaffaqiyatli yakunlandi!';
+      commandText = 'Barakalla! Dars muvaffaqiyatli yakunlandi!';
       subHintText = 'Keyingi darsni tanlashingiz yoki zaldan chiqishingiz mumkin';
       coachActionKind = 'quvonch';
       coachActionTimer = 3.0;
@@ -1659,7 +1659,7 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
               playerBeaconRing.position.set(beaconPos.x, 0.06, beaconPos.z);
               playerBeaconDisc.position.set(beaconPos.x, 0.03, beaconPos.z);
               beaconBeam.position.set(beaconPos.x, 2.1, beaconPos.z);
-              commandText = '📣 Tayoqcha olindi! Chap marraga tez qayting!';
+              commandText = 'Tayoqcha olindi! Chap marraga tez qayting!';
               soundEngine.playCoin();
             }
           } else if (relayStage === 'back') {
@@ -1676,11 +1676,11 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
             freezeGraceTimer = 0.45; // brief reaction grace
             if (dayNightPhase === 'tun') {
               soundEngine.playTrainWhistle();
-              commandText = '🌙 TUN! Qimirlamang!';
+              commandText = 'TUN! Qimirlamang!';
               subHintText = 'Ustoz qarab turibdi — joyingizda qotib turing!';
             } else {
               soundEngine.playEquip();
-              commandText = '☀️ KUN! Yashil marraga tez yuguring!';
+              commandText = 'KUN! Yashil marraga tez yuguring!';
               subHintText = 'TUN bo‘lishidan oldin iloji boricha oldinga yuring';
             }
           }

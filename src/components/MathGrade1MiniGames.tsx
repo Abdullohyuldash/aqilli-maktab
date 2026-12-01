@@ -1,6 +1,20 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeftRight, Check, Lock, Minus, Plus, RotateCcw, ShoppingBag, Unlock } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  Check,
+  Coins,
+  Key,
+  Lock,
+  Minus,
+  Plus,
+  RotateCcw,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  Unlock,
+} from 'lucide-react';
 import type { MathRound, TangramShapeId } from '../data/curriculum';
 import { soundEngine } from '../utils/sound';
 
@@ -45,9 +59,7 @@ export const StepConfettiBurst: React.FC<{ burstKey: number }> = ({ burstKey }) 
           className="absolute"
         >
           {p.shape === 'star' ? (
-            <span style={{ color: p.color }} className="text-lg font-black leading-none">
-              ★
-            </span>
+            <Star style={{ color: p.color }} className="w-4 h-4 fill-current" />
           ) : p.shape === 'rect' ? (
             <span
               className="block w-2.5 h-3.5 rounded-xs"
@@ -646,8 +658,15 @@ export const TwoPocketsStage: React.FC<Grade1StageProps> = ({
         <div className="rounded-2xl bg-white/90 border-2 border-amber-300 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="font-mono-num text-base sm:text-lg font-black text-slate-900">
             {currentLeft} + {currentRight} ={' '}
-            <span className={isSolved ? 'text-emerald-600' : 'text-amber-600'}>
-              {isSolved ? `${total} ✓` : '?'}
+            <span className={isSolved ? 'text-emerald-600 inline-flex items-center gap-1' : 'text-amber-600'}>
+              {isSolved ? (
+                <>
+                  <span>{total}</span>
+                  <Check className="w-4 h-4" />
+                </>
+              ) : (
+                '?'
+              )}
             </span>
           </div>
 
@@ -655,9 +674,10 @@ export const TwoPocketsStage: React.FC<Grade1StageProps> = ({
             <button
               type="button"
               onClick={handlePour}
-              className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xs sm:text-sm cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xs sm:text-sm cursor-pointer transition-colors inline-flex items-center gap-1.5"
             >
-              🧺 Savatga to&apos;kib sanaymiz!
+              <ShoppingBag className="w-4 h-4 shrink-0" />
+              <span>Savatga to&apos;kib sanaymiz!</span>
             </button>
           ) : (
             <div className="flex flex-wrap items-center gap-1">
@@ -986,8 +1006,15 @@ export const MagicLockStage: React.FC<Grade1StageProps> = ({
       <div className="rounded-2xl bg-gradient-to-b from-amber-50 via-yellow-50/50 to-indigo-50 border-2 border-amber-200 p-5 select-none space-y-4">
         {/* Step indicator */}
         <div className="flex items-center justify-center gap-2 text-xs font-extrabold">
-          <span className={unlocked ? 'text-emerald-700' : 'text-amber-800'}>
-            {unlocked ? '1-qadam: Sandiq ochildi ✓' : '1-qadam: Qulflangan sandiq ichini och!'}
+          <span className={unlocked ? 'text-emerald-700 inline-flex items-center gap-1' : 'text-amber-800'}>
+            {unlocked ? (
+              <>
+                <span>1-qadam: Sandiq ochildi</span>
+                <Check className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              '1-qadam: Qulflangan sandiq ichini och!'
+            )}
           </span>
           <span className="text-slate-300">·</span>
           <span className={isSolved ? 'text-emerald-700' : unlocked ? 'text-blue-700' : 'text-slate-400'}>
@@ -1029,12 +1056,17 @@ export const MagicLockStage: React.FC<Grade1StageProps> = ({
         {/* Helpful step caption */}
         <div className="text-center text-xs sm:text-sm font-bold text-slate-700">
           {!unlocked ? (
-            <span>
-              🔑 Kalitni top: <span className="font-mono-num text-amber-800">{data.innerA} {opSymbol(data.innerOp)} {data.innerB} = ?</span>
+            <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
+              <Key className="w-4 h-4 text-amber-700 shrink-0" />
+              <span>Kalitni top:</span>
+              <span className="font-mono-num text-amber-800">
+                {data.innerA} {opSymbol(data.innerOp)} {data.innerB} = ?
+              </span>
             </span>
           ) : (
-            <span>
-              ✨ Endi tashqarisini yech:{' '}
+            <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
+              <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
+              <span>Endi tashqarisini yech:</span>
               <span className="font-mono-num text-blue-800">
                 {data.bracketFirst
                   ? `${data.innerResult} ${opSymbol(data.outerOp)} ${data.outerNum} = ?`
@@ -1353,16 +1385,18 @@ export const BankTensStage: React.FC<Grade1StageProps> = ({
           <div className="relative rounded-2xl bg-white border-2 border-amber-300 px-4 py-3 flex flex-col items-center justify-center min-w-[132px] shadow-xs">
             <span className="text-5xl leading-none mb-1">{data.itemEmoji}</span>
             <span className="text-xs font-extrabold text-slate-800 text-center">{data.itemName}</span>
-            <span className="mt-1 font-mono-num text-base font-black text-amber-700">
-              🪙 {data.targetPrice} tanga
+            <span className="mt-1 font-mono-num text-base font-black text-amber-700 inline-flex items-center gap-1">
+              <Coins className="w-4 h-4 text-amber-500 shrink-0" />
+              <span>{data.targetPrice} tanga</span>
             </span>
             {isSolved && (
               <motion.div
                 initial={{ scale: 0.4, rotate: -14, opacity: 0 }}
                 animate={{ scale: 1, rotate: -8, opacity: 1 }}
-                className="absolute -top-2.5 -right-2.5 rounded-xl bg-emerald-600 text-white px-2.5 py-0.5 text-xs font-black shadow-md"
+                className="absolute -top-2.5 -right-2.5 rounded-xl bg-emerald-600 text-white px-2.5 py-0.5 text-xs font-black shadow-md inline-flex items-center gap-1"
               >
-                OLINDI ✓
+                <span>OLINDI</span>
+                <Check className="w-3.5 h-3.5" />
               </motion.div>
             )}
           </div>
@@ -1405,10 +1439,13 @@ export const BankTensStage: React.FC<Grade1StageProps> = ({
 
             {/* Skip-counting chant strip */}
             {coinCount > 0 && (
-              <div className="font-mono-num text-xs font-bold text-amber-900">
-                {Array.from({ length: coinCount })
-                  .map((_, i) => (i + 1) * 10)
-                  .join(' → ')}
+              <div className="font-mono-num text-xs font-bold text-amber-900 flex flex-wrap items-center gap-1">
+                {Array.from({ length: coinCount }).map((_, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 && <ArrowRight className="w-3 h-3 text-amber-700 shrink-0" />}
+                    <span>{(i + 1) * 10}</span>
+                  </React.Fragment>
+                ))}
               </div>
             )}
           </div>
@@ -1821,9 +1858,18 @@ export const MagicChainStage: React.FC<Grade1StageProps> = ({
         </svg>
 
         {linkedTen && (
-          <div className="text-center font-mono-num text-base sm:text-lg font-black text-emerald-300">
-            ({pairA} + {pairB}) + {remainingVal} = 10 + {remainingVal} ={' '}
-            {isSolved ? `${data.finalResult} ✨` : '?'}
+          <div className="text-center font-mono-num text-base sm:text-lg font-black text-emerald-300 inline-flex items-center justify-center gap-1.5 w-full">
+            <span>
+              ({pairA} + {pairB}) + {remainingVal} = 10 + {remainingVal} =
+            </span>
+            {isSolved ? (
+              <span className="inline-flex items-center gap-1">
+                <span>{data.finalResult}</span>
+                <Sparkles className="w-4 h-4 text-amber-300" />
+              </span>
+            ) : (
+              '?'
+            )}
           </div>
         )}
       </div>

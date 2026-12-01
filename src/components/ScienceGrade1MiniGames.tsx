@@ -1,6 +1,32 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, Delete, Flame, PhoneCall, ShieldAlert, ShieldCheck, Snowflake, Sparkles } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Ban,
+  Car,
+  Check,
+  CheckCircle2,
+  Cloud,
+  Delete,
+  Droplets,
+  FileText,
+  Flame,
+  OctagonAlert,
+  Package,
+  PhoneCall,
+  Recycle,
+  ShieldAlert,
+  ShieldCheck,
+  Snowflake,
+  Sparkles,
+  Sprout,
+  Sun,
+  Thermometer,
+  Utensils,
+  Waves,
+  Wine,
+} from 'lucide-react';
 import type { ScienceRound } from '../data/curriculum';
 import { soundEngine } from '../utils/sound';
 
@@ -249,15 +275,28 @@ export const FlagMapStage: React.FC<ScienceGrade1StageProps> = ({
                 transition={{ duration: 1.5, repeat: Infinity }}
               >
                 <circle cx="0" cy="0" r="18" fill="#FEF08A" stroke="#D97706" strokeWidth="2.5" />
-                <text x="0" y="6" textAnchor="middle" fontSize="18">⭐</text>
+                <polygon
+                  points="0,-10 2.9,-3.2 10,-3.1 4.3,1.2 6.4,8.1 0,4 -6.4,8.1 -4.3,1.2 -10,-3.1 -2.9,-3.2"
+                  fill="#D97706"
+                />
               </motion.g>
               <text x="0" y="34" textAnchor="middle" fontSize="13" fontWeight="900" fill="#0F172A">
                 {solved ? 'TOSHKENT!' : 'Poytaxt ?'}
               </text>
             </g>
-            {/* Friendly compass & flag */}
-            <text x="84" y="96" fontSize="22">🇺🇿</text>
-            <text x="200" y="114" fontSize="18">🕌</text>
+            {/* Friendly mini flag & architectural dome */}
+            <g transform="translate(76, 80)">
+              <rect x="0" y="0" width="28" height="6" fill="#0099B5" />
+              <rect x="0" y="6" width="28" height="1.5" fill="#CE1126" />
+              <rect x="0" y="7.5" width="28" height="5" fill="#FFFFFF" />
+              <rect x="0" y="12.5" width="28" height="1.5" fill="#CE1126" />
+              <rect x="0" y="14" width="28" height="6" fill="#1EB53A" />
+              <rect x="0" y="0" width="28" height="20" fill="none" stroke="#0F172A" strokeWidth="1" />
+            </g>
+            <g transform="translate(200, 102)">
+              <path d="M-10,12 L10,12 L10,2 Q0,-10 -10,2 Z" fill="#0284C7" stroke="#0369A1" strokeWidth="1.5" />
+              <rect x="-12" y="10" width="24" height="6" rx="1" fill="#FDE68A" stroke="#B45309" strokeWidth="1" />
+            </g>
           </svg>
         ) : (
           <svg viewBox="0 0 460 175" className="w-full h-[165px] sm:h-[175px]" aria-label="Maktabga borish xaritasi">
@@ -437,12 +476,12 @@ export const PlantLabStage: React.FC<ScienceGrade1StageProps> = ({
     setUsedWater(nextWater);
 
     if (data.mode === 'save_wilted' && cloudBlocking) {
-      onStepMistake?.('Suv yaxshi, lekin quyosh hali bulut orqasida! ☀️ Quyosh nurini bosing!');
+      onStepMistake?.('Suv yaxshi, lekin quyosh hali bulut orqasida! Quyosh nurini bosing!');
       return;
     }
 
     if (needsSun && !usedSun) {
-      onStepSuccess?.('💧 Zo‘r! Endi urug‘ o‘sishi uchun ☀️ Quyosh nurini ham ber!');
+      onStepSuccess?.('Zo‘r! Endi urug‘ o‘sishi uchun Quyosh nurini ham ber!');
     }
     checkCompletion(nextWater, usedSun, cloudBlocking);
   };
@@ -455,7 +494,7 @@ export const PlantLabStage: React.FC<ScienceGrade1StageProps> = ({
     setCloudBlocking(false);
 
     if (needsWater && !usedWater) {
-      onStepSuccess?.('☀️ Iliq quyosh keldi! Endi 💧 Suv idishini bosib suv ham quy!');
+      onStepSuccess?.('Iliq quyosh keldi! Endi Suv idishini bosib suv ham quy!');
     }
     checkCompletion(usedWater, nextSun, false);
   };
@@ -467,7 +506,7 @@ export const PlantLabStage: React.FC<ScienceGrade1StageProps> = ({
     if (nextCloud) {
       soundEngine.playWrong();
       setUsedSun(false);
-      onStepMistake?.('Qara! Quyosh yetishmasa o‘simlik so‘lib qoladi. Qaytadan ☀️ Quyosh nurini chaqir!');
+      onStepMistake?.('Qara! Quyosh yetishmasa o‘simlik so‘lib qoladi. Qaytadan Quyosh nurini chaqir!');
     } else {
       handleSun();
     }
@@ -491,15 +530,42 @@ export const PlantLabStage: React.FC<ScienceGrade1StageProps> = ({
         }`}
       >
         <div className="flex items-center justify-between px-3.5 pt-2.5 text-xs font-bold text-slate-700">
-          <span>
-            {isWilted
-              ? '☁️ Quyosh yetishmayapti — gul so‘lib qoldi!'
-              : solved
-              ? '🌺 Ajoyib! Tirik o‘simlik yashnab o‘sdi!'
-              : '🌱 Asboblarni bosib o‘simlikni parvarishla'}
+          <span className="inline-flex items-center gap-1.5">
+            {isWilted ? (
+              <>
+                <Cloud className="w-4 h-4 text-slate-500" />
+                <span>Quyosh yetishmayapti — gul so‘lib qoldi!</span>
+              </>
+            ) : solved ? (
+              <span>🌺 Ajoyib! Tirik o‘simlik yashnab o‘sdi!</span>
+            ) : (
+              <>
+                <Sprout className="w-4 h-4 text-emerald-600" />
+                <span>Asboblarni bosib o‘simlikni parvarishla</span>
+              </>
+            )}
           </span>
-          <span className="font-mono-num">
-            {needsWater ? (usedWater ? '💧✓' : '💧○') : ''} {needsSun ? (usedSun ? '☀️✓' : '☀️○') : ''}
+          <span className="font-mono-num inline-flex items-center gap-2">
+            {needsWater && (
+              <span className="inline-flex items-center gap-1 text-sky-700">
+                <Droplets className="w-3.5 h-3.5" />
+                {usedWater ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <span className="w-2.5 h-2.5 rounded-full border-2 border-current inline-block" />
+                )}
+              </span>
+            )}
+            {needsSun && (
+              <span className="inline-flex items-center gap-1 text-amber-600">
+                <Sun className="w-3.5 h-3.5" />
+                {usedSun ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <span className="w-2.5 h-2.5 rounded-full border-2 border-current inline-block" />
+                )}
+              </span>
+            )}
           </span>
         </div>
 
@@ -702,7 +768,7 @@ export const PlantLabStage: React.FC<ScienceGrade1StageProps> = ({
               : 'bg-amber-50 hover:bg-amber-100 border-amber-300 border-b-amber-500 text-amber-950'
           }`}
         >
-          <span className="text-2xl leading-none">☀️</span>
+          <Sun className="w-6 h-6" />
           <span>Quyosh nuri</span>
         </button>
 
@@ -716,7 +782,7 @@ export const PlantLabStage: React.FC<ScienceGrade1StageProps> = ({
               : 'bg-slate-50 hover:bg-slate-100 border-slate-300 border-b-slate-400 text-slate-700'
           }`}
         >
-          <span className="text-2xl leading-none">☁️</span>
+          <Cloud className="w-6 h-6" />
           <span>{isWilted ? 'Quyoshsiz' : 'Bulut sinovi'}</span>
         </button>
       </div>
@@ -728,10 +794,10 @@ export const PlantLabStage: React.FC<ScienceGrade1StageProps> = ({
 // 3-DARS: "HAYVONLAR VA ULARNING UYI" (animal_homes) — Drag & Tap
 // =========================================================================
 const ANIMAL_HABITATS = [
-  { id: 'nest', label: 'Daraxtdagi in', emoji: '🌳🪹', bg: 'from-lime-100 to-emerald-100', border: 'border-emerald-300', x: 0, y: 0 },
-  { id: 'pond', label: 'Hovuzcha', emoji: '💧🪷', bg: 'from-sky-100 to-cyan-100', border: 'border-sky-300', x: 1, y: 0 },
-  { id: 'forest', label: "Qalin o'rmon", emoji: '🌲🐻‍❄️🌲', bg: 'from-emerald-100 to-teal-100', border: 'border-teal-300', x: 0, y: 1 },
-  { id: 'house', label: 'Issiq uy', emoji: '🏠🛋️', bg: 'from-amber-100 to-orange-100', border: 'border-amber-300', x: 1, y: 1 },
+  { id: 'nest', label: 'Daraxtdagi in', emoji: '🌳', bg: 'from-lime-100 to-emerald-100', border: 'border-emerald-300', x: 0, y: 0 },
+  { id: 'pond', label: 'Hovuzcha', emoji: '💧', bg: 'from-sky-100 to-cyan-100', border: 'border-sky-300', x: 1, y: 0 },
+  { id: 'forest', label: "Qalin o'rmon", emoji: '🌲🌲', bg: 'from-emerald-100 to-teal-100', border: 'border-teal-300', x: 0, y: 1 },
+  { id: 'house', label: 'Issiq uy', emoji: '🏠', bg: 'from-amber-100 to-orange-100', border: 'border-amber-300', x: 1, y: 1 },
 ] as const;
 
 export const AnimalHomesStage: React.FC<ScienceGrade1StageProps> = ({
@@ -859,7 +925,7 @@ const SEASONS_META = [
   { id: 'spring', label: 'Bahor', emoji: '🌸', treeColor: '#F472B6', leafAccent: '#4ADE80', bg: 'from-pink-50 to-emerald-50', border: 'border-pink-300', angle: -45 },
   { id: 'summer', label: 'Yoz', emoji: '🍏', treeColor: '#16A34A', leafAccent: '#FACC15', bg: 'from-amber-50 to-lime-50', border: 'border-amber-300', angle: 45 },
   { id: 'autumn', label: 'Kuz', emoji: '🍂', treeColor: '#EA580C', leafAccent: '#F59E0B', bg: 'from-orange-50 to-amber-100', border: 'border-orange-300', angle: 135 },
-  { id: 'winter', label: 'Qish', emoji: '❄️', treeColor: '#93C5FD', leafAccent: '#FFFFFF', bg: 'from-sky-50 to-blue-100', border: 'border-sky-300', angle: -135 },
+  { id: 'winter', label: 'Qish', emoji: 'winter', treeColor: '#93C5FD', leafAccent: '#FFFFFF', bg: 'from-sky-50 to-blue-100', border: 'border-sky-300', angle: -135 },
 ] as const;
 
 export const SeasonsWheelStage: React.FC<ScienceGrade1StageProps> = ({
@@ -944,7 +1010,11 @@ export const SeasonsWheelStage: React.FC<ScienceGrade1StageProps> = ({
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xl leading-none">{s.emoji}</span>
+                  {s.id === 'winter' ? (
+                    <Snowflake className="w-5 h-5 text-sky-600 shrink-0" />
+                  ) : (
+                    <span className="text-xl leading-none">{s.emoji}</span>
+                  )}
                   <span className="text-base sm:text-lg font-display font-extrabold">{s.label}</span>
                 </div>
                 {isSolvedHere && (
@@ -996,10 +1066,10 @@ export const WaterStatesStage: React.FC<ScienceGrade1StageProps> = ({
   const currentState = getWaterStateFromTemp(temp);
   const stateLabel =
     currentState === 'ice'
-      ? '🧊 Qattiq MUZ'
+      ? 'Qattiq MUZ'
       : currentState === 'steam'
-      ? '☁️ BUG‘ va BULUT'
-      : '💧 Suyuq SUV';
+      ? 'BUG‘ va BULUT'
+      : 'Suyuq SUV';
 
   const applyTemp = (nextTemp: number) => {
     if (solved) return;
@@ -1041,9 +1111,19 @@ export const WaterStatesStage: React.FC<ScienceGrade1StageProps> = ({
         }`}
       >
         <div className="flex items-center justify-between text-xs font-bold text-slate-800 mb-1">
-          <span>Holat: {stateLabel}</span>
-          <span className="font-mono-num text-sm font-black px-2 py-0.5 rounded-lg bg-white/90 border border-slate-200">
-            🌡️ {temp > 0 ? `+${temp}°C` : `${temp}°C`}
+          <span className="inline-flex items-center gap-1.5">
+            {currentState === 'ice' ? (
+              <Snowflake className="w-4 h-4 text-sky-600" />
+            ) : currentState === 'steam' ? (
+              <Cloud className="w-4 h-4 text-slate-600" />
+            ) : (
+              <Droplets className="w-4 h-4 text-cyan-600" />
+            )}
+            <span>Holat: {stateLabel}</span>
+          </span>
+          <span className="font-mono-num text-sm font-black px-2 py-0.5 rounded-lg bg-white/90 border border-slate-200 inline-flex items-center gap-1">
+            <Thermometer className="w-3.5 h-3.5 text-rose-500" />
+            <span>{temp > 0 ? `+${temp}°C` : `${temp}°C`}</span>
           </span>
         </div>
 
@@ -1055,7 +1135,7 @@ export const WaterStatesStage: React.FC<ScienceGrade1StageProps> = ({
               <ellipse cx="195" cy="34" rx="34" ry="15" fill="#FFFFFF" />
               <ellipse cx="265" cy="34" rx="34" ry="15" fill="#FFFFFF" />
               <text x="230" y="34" textAnchor="middle" fontSize="13" fontWeight="800" fill="#475569">
-                ☁️ Bulut!
+                Bulut!
               </text>
               {/* Rising steam curls */}
               {[204, 230, 256].map((sx, idx) => (
@@ -1076,17 +1156,18 @@ export const WaterStatesStage: React.FC<ScienceGrade1StageProps> = ({
 
           {/* Falling Snowflakes when ICE */}
           {currentState === 'ice' && (
-            <g fill="#38BDF8" fontSize="16">
+            <g stroke="#38BDF8" strokeWidth="2" strokeLinecap="round">
               {[135, 175, 290, 330].map((fx, i) => (
-                <motion.text
+                <motion.g
                   key={fx}
-                  x={fx}
-                  y={32}
-                  animate={{ y: [24, 145], opacity: [0.9, 0.2] }}
+                  initial={{ x: fx, y: 24, opacity: 0.9 }}
+                  animate={{ x: fx, y: [24, 145], opacity: [0.9, 0.2] }}
                   transition={{ duration: 2.2, delay: i * 0.4, repeat: Infinity }}
                 >
-                  ❄️
-                </motion.text>
+                  <line x1="-6" y1="0" x2="6" y2="0" />
+                  <line x1="-3" y1="-5.2" x2="3" y2="5.2" />
+                  <line x1="-3" y1="5.2" x2="3" y2="-5.2" />
+                </motion.g>
               ))}
             </g>
           )}
@@ -1236,7 +1317,7 @@ export const WaterStatesStage: React.FC<ScienceGrade1StageProps> = ({
                 : 'bg-white hover:bg-sky-50 border-sky-300 text-sky-900'
             }`}
           >
-            <span>❄️</span>
+            <Snowflake className="w-4 h-4" />
             <span>Muzlatgich</span>
           </button>
 
@@ -1250,7 +1331,7 @@ export const WaterStatesStage: React.FC<ScienceGrade1StageProps> = ({
                 : 'bg-white hover:bg-cyan-50 border-cyan-300 text-cyan-900'
             }`}
           >
-            <span>💧</span>
+            <Droplets className="w-4 h-4" />
             <span>Iliq xona</span>
           </button>
 
@@ -1264,7 +1345,7 @@ export const WaterStatesStage: React.FC<ScienceGrade1StageProps> = ({
                 : 'bg-white hover:bg-orange-50 border-orange-300 text-orange-900'
             }`}
           >
-            <span>🔥</span>
+            <Flame className="w-4 h-4" />
             <span>Qaynoq olov</span>
           </button>
         </div>
@@ -1297,7 +1378,11 @@ export const BreadChainStage: React.FC<ScienceGrade1StageProps> = ({
     return (
       <div className="space-y-3.5">
         <div className="rounded-2xl bg-gradient-to-b from-amber-50 to-orange-50 border-2 border-amber-200 p-4 flex flex-col items-center text-center gap-2">
-          <div className="text-5xl leading-none">🥖✨📖</div>
+          <div className="flex items-center justify-center gap-3 text-4xl leading-none">
+            <span>🍞</span>
+            <Sparkles className="w-7 h-7 text-amber-500" />
+            <span>📖</span>
+          </div>
           <div className="text-sm font-bold text-amber-950">
             Non — aziz ne&apos;mat, daftar qog‘ozi esa daraxtlardan keladi!
           </div>
@@ -1409,9 +1494,7 @@ export const BreadChainStage: React.FC<ScienceGrade1StageProps> = ({
                   )}
                 </motion.div>
                 {idx < steps.length - 1 && (
-                  <span className="text-lg sm:text-xl font-black text-amber-500 select-none" aria-hidden="true">
-                    ➔
-                  </span>
+                  <ArrowRight className="w-5 h-5 text-amber-500 shrink-0" aria-hidden="true" />
                 )}
               </React.Fragment>
             );
@@ -1624,7 +1707,7 @@ export const SafetyHomeStage: React.FC<ScienceGrade1StageProps> = ({
                 data.isDangerous ? 'bg-rose-600' : 'bg-emerald-600'
               }`}
             >
-              {data.isDangerous ? '🚫' : '✅'}
+              {data.isDangerous ? <Ban className="w-5 h-5" /> : <Check className="w-5 h-5" />}
             </motion.div>
           )}
         </div>
@@ -1650,7 +1733,7 @@ export const SafetyHomeStage: React.FC<ScienceGrade1StageProps> = ({
           }`}
         >
           <span className="inline-flex items-center gap-1.5">
-            <ShieldAlert className="w-5 h-5" /> 🚫 XAVFLI
+            <ShieldAlert className="w-5 h-5" /> XAVFLI
           </span>
           <span className="text-[11px] font-sans font-semibold opacity-85">Tegish taqiqlangan!</span>
         </motion.button>
@@ -1669,7 +1752,7 @@ export const SafetyHomeStage: React.FC<ScienceGrade1StageProps> = ({
           }`}
         >
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="w-5 h-5" /> ✅ XAVFSIZ
+            <ShieldCheck className="w-5 h-5" /> XAVFSIZ
           </span>
           <span className="text-[11px] font-sans font-semibold opacity-85">O‘ynash mumkin</span>
         </motion.button>
@@ -1682,9 +1765,9 @@ export const SafetyHomeStage: React.FC<ScienceGrade1StageProps> = ({
 // 8-DARS: "AQLLI SVETOFOR VA PIYODALAR YO'LAGI" (traffic_light)
 // =========================================================================
 const TRANSPORT_LANES = [
-  { id: 'air', label: 'Havo transporti', emoji: '☁️🌤️', bg: 'from-sky-100 to-blue-50', border: 'border-sky-300' },
-  { id: 'water', label: 'Suv transporti', emoji: '🌊⚓', bg: 'from-cyan-100 to-teal-50', border: 'border-cyan-300' },
-  { id: 'land', label: 'Quruqlik transporti', emoji: '🛣️🚦', bg: 'from-slate-100 to-amber-50', border: 'border-slate-300' },
+  { id: 'air', label: 'Havo transporti', bg: 'from-sky-100 to-blue-50', border: 'border-sky-300' },
+  { id: 'water', label: 'Suv transporti', bg: 'from-cyan-100 to-teal-50', border: 'border-cyan-300' },
+  { id: 'land', label: 'Quruqlik transporti', bg: 'from-slate-100 to-amber-50', border: 'border-slate-300' },
 ] as const;
 
 export const TrafficLightStage: React.FC<ScienceGrade1StageProps> = ({
@@ -1708,7 +1791,7 @@ export const TrafficLightStage: React.FC<ScienceGrade1StageProps> = ({
       <div className="space-y-3.5">
         <div className="flex items-center justify-center">
           <div className="px-6 py-3 rounded-2xl bg-white border-2 border-sky-300 shadow-xs flex items-center gap-3">
-            <span className="text-5xl leading-none">{data.vehicleEmoji ?? '✈️'}</span>
+            <span className="text-5xl leading-none">{data.vehicleEmoji ?? '🚀'}</span>
             <div>
               <div className="text-base font-display font-extrabold text-slate-900">{data.vehicleLabel ?? 'Samolyot'}</div>
               <div className="text-xs font-semibold text-sky-700">Qaysi yo‘lda harakatlanadi?</div>
@@ -1744,8 +1827,16 @@ export const TrafficLightStage: React.FC<ScienceGrade1StageProps> = ({
                     : `${lane.bg} ${lane.border} text-slate-900`
                 }`}
               >
-                <span className="text-3xl leading-none">
-                  {isSolvedHere ? `${data.vehicleEmoji}` : lane.emoji}
+                <span className="text-3xl leading-none flex items-center justify-center">
+                  {isSolvedHere ? (
+                    <span>{data.vehicleEmoji}</span>
+                  ) : lane.id === 'air' ? (
+                    <Cloud className="w-8 h-8 text-sky-600" />
+                  ) : lane.id === 'water' ? (
+                    <Waves className="w-8 h-8 text-cyan-600" />
+                  ) : (
+                    <Car className="w-8 h-8 text-amber-600" />
+                  )}
                 </span>
                 <span className="text-xs sm:text-sm font-extrabold leading-tight">{lane.label}</span>
               </motion.button>
@@ -1777,15 +1868,26 @@ export const TrafficLightStage: React.FC<ScienceGrade1StageProps> = ({
       {/* Animated Road & Zebra Crosswalk SVG */}
       <div className="relative rounded-2xl bg-gradient-to-b from-sky-100 via-sky-50 to-slate-200 border-2 border-slate-300 px-3 pt-2.5 pb-2 overflow-hidden select-none">
         <div className="flex items-center justify-between text-xs font-bold text-slate-800 mb-1 px-1">
-          <span>🚦 {data.scenarioLabel}</span>
-          <span>
-            {shownLight === 'red'
-              ? '🛑 TO‘XTA!'
-              : shownLight === 'yellow'
-              ? '⚠️ KUTIB TUR!'
-              : shownLight === 'green'
-              ? '🟢 XAVFSIZ O‘T!'
-              : 'Chiroqni bos!'}
+          <span>{data.scenarioLabel}</span>
+          <span className="inline-flex items-center gap-1">
+            {shownLight === 'red' ? (
+              <>
+                <OctagonAlert className="w-4 h-4 text-rose-600" />
+                <span>TO‘XTA!</span>
+              </>
+            ) : shownLight === 'yellow' ? (
+              <>
+                <AlertTriangle className="w-4 h-4 text-amber-600" />
+                <span>KUTIB TUR!</span>
+              </>
+            ) : shownLight === 'green' ? (
+              <>
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span>XAVFSIZ O‘T!</span>
+              </>
+            ) : (
+              <span>Chiroqni bos!</span>
+            )}
           </span>
         </div>
 
@@ -1835,9 +1937,12 @@ export const TrafficLightStage: React.FC<ScienceGrade1StageProps> = ({
             transition={{ duration: 0.9, ease: 'easeInOut' }}
           >
             <circle cx="0" cy="0" r="17" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.2" />
-            <text x="0" y="7" textAnchor="middle" fontSize="20">
-              {studentCrossing ? '🚶' : '🧍'}
-            </text>
+            {/* Student head & torso */}
+            <circle cx="0" cy="-5" r="5" fill="#FDBA74" stroke="#9A3412" strokeWidth="1.5" />
+            <path d="M-7,10 C-7,2 7,2 7,10" fill="#2563EB" stroke="#1E40AF" strokeWidth="1.5" />
+            {studentCrossing && (
+              <line x1="-8" y1="6" x2="8" y2="2" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" />
+            )}
           </motion.g>
 
           {/* Interactive 3-Lamp Traffic Light Post (Right side) */}
@@ -1886,9 +1991,9 @@ export const TrafficLightStage: React.FC<ScienceGrade1StageProps> = ({
       <div className="grid grid-cols-3 gap-2.5">
         {(
           [
-            { id: 'red', emoji: '🔴', title: 'Qizil', sub: 'To‘xta!', activeCls: 'bg-red-600 border-red-700 text-white', idleCls: 'bg-red-50 hover:bg-red-100 border-red-300 text-red-900' },
-            { id: 'yellow', emoji: '🟡', title: 'Sariq', sub: 'Kutib tur!', activeCls: 'bg-amber-500 border-amber-600 text-white', idleCls: 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950' },
-            { id: 'green', emoji: '🟢', title: 'Yashil', sub: 'O‘t!', activeCls: 'bg-emerald-600 border-emerald-700 text-white', idleCls: 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-900' },
+            { id: 'red', dotCls: 'bg-red-500', title: 'Qizil', sub: 'To‘xta!', activeCls: 'bg-red-600 border-red-700 text-white', idleCls: 'bg-red-50 hover:bg-red-100 border-red-300 text-red-900' },
+            { id: 'yellow', dotCls: 'bg-amber-400', title: 'Sariq', sub: 'Kutib tur!', activeCls: 'bg-amber-500 border-amber-600 text-white', idleCls: 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950' },
+            { id: 'green', dotCls: 'bg-emerald-500', title: 'Yashil', sub: 'O‘t!', activeCls: 'bg-emerald-600 border-emerald-700 text-white', idleCls: 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-900' },
           ] as const
         ).map((btn) => {
           const isLit = shownLight === btn.id;
@@ -1898,11 +2003,11 @@ export const TrafficLightStage: React.FC<ScienceGrade1StageProps> = ({
               type="button"
               disabled={solved}
               onClick={() => handleLightClick(btn.id)}
-              className={`min-h-[64px] rounded-2xl border-2 border-b-4 px-2 py-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-all active:scale-95 ${
+              className={`min-h-[64px] rounded-2xl border-2 border-b-4 px-2 py-2 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all active:scale-95 ${
                 isLit ? btn.activeCls : btn.idleCls
               }`}
             >
-              <span className="text-xl leading-none">{btn.emoji}</span>
+              <span className={`w-5 h-5 rounded-full border-2 border-white shadow-sm ${btn.dotCls}`} />
               <span className="text-sm font-display font-extrabold leading-none">{btn.title}</span>
               <span className="text-[11px] font-semibold opacity-85">{btn.sub}</span>
             </button>
@@ -1949,7 +2054,7 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
     setWrongFoodId(null);
   }, [round]);
 
-  // Mode 1: Scrub Germs Off Hands with Soap 🧼
+  // Mode 1: Scrub Germs Off Hands with Soap
   if (data.mode === 'wash_hands') {
     const remaining = HAND_GERMS.length - cleanedIds.length;
     const handleScrub = (germId: string) => {
@@ -1960,7 +2065,7 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
       if (next.length === HAND_GERMS.length) {
         onSolve();
       } else {
-        onStepSuccess?.(`🫧 Yuvildi! Yana ${HAND_GERMS.length - next.length} ta mikrob qoldi!`);
+        onStepSuccess?.(`Yuvildi! Yana ${HAND_GERMS.length - next.length} ta mikrob qoldi!`);
       }
     };
 
@@ -1968,9 +2073,19 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
       <div className="space-y-3">
         <div className="relative rounded-2xl bg-gradient-to-b from-sky-50 via-cyan-50 to-white border-2 border-cyan-200 px-3 pt-2.5 pb-3 overflow-hidden select-none">
           <div className="flex items-center justify-between text-xs font-bold text-cyan-900 mb-1 px-1">
-            <span>🧼 Sovun bilan mikroblarni bosib tozala!</span>
-            <span className="font-mono-num">
-              {solved ? '✨ Toza qo‘llar!' : `Qoldi: ${remaining} ta`}
+            <span className="inline-flex items-center gap-1.5">
+              <Droplets className="w-4 h-4 text-cyan-600" />
+              <span>Sovun bilan mikroblarni bosib tozala!</span>
+            </span>
+            <span className="font-mono-num inline-flex items-center gap-1">
+              {solved ? (
+                <>
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Toza qo‘llar!</span>
+                </>
+              ) : (
+                `Qoldi: ${remaining} ta`
+              )}
             </span>
           </div>
 
@@ -1992,8 +2107,8 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
             {/* Soap Bar Floating Badge */}
             <g transform="translate(362, 54)">
               <rect x="-34" y="-20" width="68" height="40" rx="16" fill="#F472B6" stroke="#BE185D" strokeWidth="2.5" />
-              <text x="0" y="6" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">
-                🧼 SOVUN
+              <text x="0" y="5" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">
+                SOVUN
               </text>
             </g>
 
@@ -2031,12 +2146,22 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
 
             {/* Sparkling Clean Stars once all germs are gone */}
             {solved && (
-              <g fontSize="24">
-                <motion.text x="112" y="64" initial={{ scale: 0 }} animate={{ scale: [0, 1.3, 1] }}>✨</motion.text>
-                <motion.text x="300" y="62" initial={{ scale: 0 }} animate={{ scale: [0, 1.3, 1] }}>✨</motion.text>
-                <motion.text x="208" y="138" textAnchor="middle" fontSize="16" fontWeight="900" fill="#047857">
+              <g>
+                <motion.polygon
+                  points="112,48 116,58 126,62 116,66 112,76 108,66 98,62 108,58"
+                  fill="#F59E0B"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: [0, 1.2, 1] }}
+                />
+                <motion.polygon
+                  points="300,46 304,56 314,60 304,64 300,74 296,64 286,60 296,56"
+                  fill="#F59E0B"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: [0, 1.2, 1] }}
+                />
+                <text x="208" y="138" textAnchor="middle" fontSize="16" fontWeight="900" fill="#047857">
                   YARAQLADI!
-                </motion.text>
+                </text>
               </g>
             )}
           </svg>
@@ -2045,7 +2170,7 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
     );
   }
 
-  // Mode 2: Brush Smiling Tooth Clean 🪥
+  // Mode 2: Brush Smiling Tooth Clean
   if (data.mode === 'brush_teeth') {
     const remaining = TOOTH_SPOTS.length - cleanedIds.length;
     const handleBrush = (spotId: string) => {
@@ -2056,7 +2181,7 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
       if (next.length === TOOTH_SPOTS.length) {
         onSolve();
       } else {
-        onStepSuccess?.(`🪥 Ajoyib! Yana ${TOOTH_SPOTS.length - next.length} ta dog‘ qoldi!`);
+        onStepSuccess?.(`Ajoyib! Yana ${TOOTH_SPOTS.length - next.length} ta dog‘ qoldi!`);
       }
     };
 
@@ -2064,8 +2189,20 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
       <div className="space-y-3">
         <div className="relative rounded-2xl bg-gradient-to-b from-sky-50 to-emerald-50 border-2 border-sky-200 px-3 pt-2.5 pb-3 select-none">
           <div className="flex items-center justify-between text-xs font-bold text-sky-900 mb-1 px-1">
-            <span>🪥 Dog‘chalarni bosib tishni oppoq qil!</span>
-            <span className="font-mono-num">{solved ? '✨ Oppoq tish!' : `Qoldi: ${remaining} ta`}</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-sky-600" />
+              <span>Dog‘chalarni bosib tishni oppoq qil!</span>
+            </span>
+            <span className="font-mono-num inline-flex items-center gap-1">
+              {solved ? (
+                <>
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Oppoq tish!</span>
+                </>
+              ) : (
+                `Qoldi: ${remaining} ta`
+              )}
+            </span>
           </div>
 
           <svg viewBox="0 0 460 190" className="w-full h-[180px] sm:h-[190px]" aria-label="Tish yuvish o'yini">
@@ -2091,23 +2228,36 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
                   <motion.circle
                     cx="0"
                     cy="0"
-                    r="16"
+                    r="15"
                     fill="#F59E0B"
-                    opacity="0.88"
+                    opacity="0.9"
                     stroke="#B45309"
                     strokeWidth="2"
                     animate={{ scale: [1, 1.12, 1] }}
                     transition={{ duration: 1.3, repeat: Infinity }}
                   />
-                  <text x="0" y="5" textAnchor="middle" fontSize="13">🦠</text>
+                  {/* Mini germ face */}
+                  <circle cx="-4" cy="-2" r="2" fill="#78350F" />
+                  <circle cx="4" cy="-2" r="2" fill="#78350F" />
+                  <path d="M-4,5 Q0,2 4,5" fill="none" stroke="#78350F" strokeWidth="1.8" strokeLinecap="round" />
                 </g>
               );
             })}
 
             {solved && (
               <>
-                <motion.text x="136" y="66" fontSize="26" initial={{ scale: 0 }} animate={{ scale: [0, 1.3, 1] }}>✨</motion.text>
-                <motion.text x="304" y="66" fontSize="26" initial={{ scale: 0 }} animate={{ scale: [0, 1.3, 1] }}>✨</motion.text>
+                <motion.polygon
+                  points="136,48 140,60 152,64 140,68 136,80 132,68 120,64 132,60"
+                  fill="#F59E0B"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: [0, 1.25, 1] }}
+                />
+                <motion.polygon
+                  points="324,48 328,60 340,64 328,68 324,80 320,68 308,64 320,60"
+                  fill="#F59E0B"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: [0, 1.25, 1] }}
+                />
               </>
             )}
           </svg>
@@ -2144,8 +2294,9 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
     <div className="space-y-3.5">
       {/* Illustrated Ceramic Lunch Plate */}
       <div className="rounded-2xl bg-gradient-to-b from-amber-50 to-emerald-50 border-2 border-emerald-200 p-4 flex flex-col items-center gap-2">
-        <div className="text-xs font-bold text-emerald-900">
-          🍽️ Vitaminli lagan ({pickedFoodIds.length} / {totalHealthy})
+        <div className="text-xs font-bold text-emerald-900 inline-flex items-center gap-1.5">
+          <Utensils className="w-4 h-4 text-emerald-700" />
+          <span>Vitaminli lagan ({pickedFoodIds.length} / {totalHealthy})</span>
         </div>
         <div className="w-full max-w-[340px] min-h-[82px] rounded-full bg-white border-4 border-emerald-300 shadow-inner px-6 py-3 flex items-center justify-center gap-4">
           {pickedFoodIds.length === 0 ? (
@@ -2205,8 +2356,8 @@ export const CleanHandsStage: React.FC<ScienceGrade1StageProps> = ({
 // =========================================================================
 const RECYCLE_BINS = [
   { id: 'paper', label: 'Qog‘oz', emoji: '📄', bg: 'from-blue-500 to-blue-600', border: 'border-blue-800', lightBg: 'bg-blue-50 border-blue-300 text-blue-950' },
-  { id: 'plastic', label: 'Plastik', emoji: '🧴', bg: 'from-amber-400 to-amber-500', border: 'border-amber-700', lightBg: 'bg-amber-50 border-amber-300 text-amber-950' },
-  { id: 'glass', label: 'Shisha', emoji: '🍾', bg: 'from-emerald-500 to-emerald-600', border: 'border-emerald-800', lightBg: 'bg-emerald-50 border-emerald-300 text-emerald-950' },
+  { id: 'plastic', label: 'Plastik', emoji: 'plastic', bg: 'from-amber-400 to-amber-500', border: 'border-amber-700', lightBg: 'bg-amber-50 border-amber-300 text-amber-950' },
+  { id: 'glass', label: 'Shisha', emoji: 'glass', bg: 'from-emerald-500 to-emerald-600', border: 'border-emerald-800', lightBg: 'bg-emerald-50 border-emerald-300 text-emerald-950' },
 ] as const;
 
 export const EcoPatrolStage: React.FC<ScienceGrade1StageProps> = ({
@@ -2237,21 +2388,21 @@ export const EcoPatrolStage: React.FC<ScienceGrade1StageProps> = ({
         setSaplingStep(next);
         if (next === 1) {
           soundEngine.playFruitPluck(2);
-          onStepSuccess?.('🌱 Ko‘chat yerga ekildi! Endi unga 💧 Suv quy!');
+          onStepSuccess?.('Ko‘chat yerga ekildi! Endi unga Suv quy!');
         } else if (next === 2) {
           soundEngine.playWaterSplash();
-          onStepSuccess?.('💧 Suv ichdi! Endi ☀️ Quyosh nurini berib daraxtni o‘stir!');
+          onStepSuccess?.('Suv ichdi! Endi Quyosh nurini berib daraxtni o‘stir!');
         } else if (next >= 3) {
           onSolve();
         }
       } else {
         soundEngine.playWrong();
         const hintMap = [
-          'Avval 1-qadam: 🌱 Ko‘chatni ekish tugmasini bos!',
-          'Endi 2-qadam: 💧 Ko‘chatga suv quy!',
-          'Oxirgi 3-qadam: ☀️ Quyosh nurini ber!',
+          'Avval 1-qadam: Ko‘chatni ekish tugmasini bos!',
+          'Endi 2-qadam: Ko‘chatga suv quy!',
+          'Oxirgi 3-qadam: Quyosh nurini ber!',
         ];
-        onStepMistake?.(hintMap[stepNow] ?? 'Ketma-ket 1 → 2 → 3 tugmalarni bos!');
+        onStepMistake?.(hintMap[stepNow] ?? 'Ketma-ket 1, 2, 3 tugmalarni bos!');
       }
     };
 
@@ -2310,9 +2461,9 @@ export const EcoPatrolStage: React.FC<ScienceGrade1StageProps> = ({
         {/* 3 Guided Park Hero Buttons */}
         <div className="grid grid-cols-3 gap-2.5">
           {[
-            { idx: 0, emoji: '🌱', label: '1. Ko‘chat ek' },
-            { idx: 1, emoji: '💧', label: '2. Suv quy' },
-            { idx: 2, emoji: '☀️', label: '3. O‘stir!' },
+            { idx: 0, label: '1. Ko‘chat ek' },
+            { idx: 1, label: '2. Suv quy' },
+            { idx: 2, label: '3. O‘stir!' },
           ].map((btn) => {
             const done = stepNow > btn.idx;
             const active = stepNow === btn.idx && !solved;
@@ -2322,7 +2473,7 @@ export const EcoPatrolStage: React.FC<ScienceGrade1StageProps> = ({
                 type="button"
                 disabled={done || solved}
                 onClick={() => handleSaplingAction(btn.idx)}
-                className={`min-h-[60px] rounded-2xl border-2 border-b-4 px-2 py-2 flex flex-col items-center justify-center gap-0.5 font-extrabold text-xs sm:text-sm cursor-pointer transition-all active:scale-95 ${
+                className={`min-h-[60px] rounded-2xl border-2 border-b-4 px-2 py-2 flex flex-col items-center justify-center gap-1 font-extrabold text-xs sm:text-sm cursor-pointer transition-all active:scale-95 ${
                   done
                     ? 'bg-emerald-600 border-emerald-700 text-white'
                     : active
@@ -2330,7 +2481,17 @@ export const EcoPatrolStage: React.FC<ScienceGrade1StageProps> = ({
                     : 'bg-white border-slate-200 text-slate-500'
                 }`}
               >
-                <span className="text-2xl leading-none">{done ? '✅' : btn.emoji}</span>
+                <span className="leading-none">
+                  {done ? (
+                    <Check className="w-6 h-6" />
+                  ) : btn.idx === 0 ? (
+                    <Sprout className="w-6 h-6 text-emerald-600" />
+                  ) : btn.idx === 1 ? (
+                    <Droplets className="w-6 h-6 text-sky-600" />
+                  ) : (
+                    <Sun className="w-6 h-6 text-amber-500" />
+                  )}
+                </span>
                 <span>{btn.label}</span>
               </button>
             );
@@ -2426,9 +2587,19 @@ export const EcoPatrolStage: React.FC<ScienceGrade1StageProps> = ({
             >
               {/* Bin Lid + Body Icon */}
               <div className="w-12 h-2 rounded-full bg-current opacity-30 mb-0.5" />
-              <span className="text-3xl sm:text-4xl leading-none">{bin.emoji}</span>
+              <span className="text-3xl sm:text-4xl leading-none flex items-center justify-center">
+                {bin.id === 'paper' ? (
+                  <FileText className="w-8 h-8" />
+                ) : bin.id === 'plastic' ? (
+                  <Package className="w-8 h-8" />
+                ) : (
+                  <Wine className="w-8 h-8" />
+                )}
+              </span>
               <span className="text-sm sm:text-base font-display font-extrabold">{bin.label}</span>
-              <span className="text-[10px] font-bold opacity-80">♻️ Saralash</span>
+              <span className="text-[10px] font-bold opacity-80 inline-flex items-center gap-1">
+                <Recycle className="w-3 h-3" /> Saralash
+              </span>
             </motion.button>
           );
         })}

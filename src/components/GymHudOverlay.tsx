@@ -1,14 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Activity,
+  AlertTriangle,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   BookOpen,
+  Clock,
   Coins,
   DoorOpen,
+  GraduationCap,
+  Moon,
+  Star,
+  Sun,
+  Trophy,
   Volume2,
   VolumeX,
+  X,
   Zap,
 } from 'lucide-react';
 import {
@@ -106,9 +115,9 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
           className="w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/88 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl shadow-xl pointer-events-auto border border-sky-500/35"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="text-2xl shrink-0" aria-hidden="true">
-              🏃
-            </span>
+            <div className="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center shrink-0">
+              <Activity className="w-5 h-5" />
+            </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-sky-300 font-bold">
                 <span>3D Sport Zali · 1-Sinf</span>
@@ -120,11 +129,12 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                   <>
                     <span className="text-slate-500">•</span>
                     <span
-                      className={`font-mono-num ${
+                      className={`font-mono-num inline-flex items-center gap-1 ${
                         snapshot.timerSec <= 3 ? 'text-rose-400 font-extrabold' : 'text-amber-300'
                       }`}
                     >
-                      ⏱ {Math.ceil(snapshot.timerSec)}s
+                      <Clock className="w-3.5 h-3.5 shrink-0" />
+                      {Math.ceil(snapshot.timerSec)}s
                     </span>
                   </>
                 )}
@@ -183,8 +193,8 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
           className="pointer-events-auto max-w-2xl w-full bg-white/94 backdrop-blur-md border-2 border-sky-400/70 rounded-2xl px-4 py-2.5 shadow-lg flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
-              👨‍🏫
+            <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <GraduationCap className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
@@ -198,13 +208,23 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             {/* Lesson 19: KUN / TUN live badge */}
             {snapshot?.dayNightPhase && (
               <div
-                className={`px-3 py-1.5 rounded-xl font-display font-extrabold text-xs border-2 shadow-xs ${
+                className={`px-3 py-1.5 rounded-xl font-display font-extrabold text-xs border-2 shadow-xs inline-flex items-center gap-1.5 ${
                   snapshot.dayNightPhase === 'kun'
                     ? 'bg-amber-100 border-amber-400 text-amber-900'
                     : 'bg-indigo-950 border-indigo-500 text-indigo-100 animate-pulse'
                 }`}
               >
-                {snapshot.dayNightPhase === 'kun' ? '☀️ KUN — YUGUR!' : '🌙 TUN — QOTIB TUR!'}
+                {snapshot.dayNightPhase === 'kun' ? (
+                  <>
+                    <Sun className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>KUN — YUGUR!</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="w-4 h-4 text-indigo-300 shrink-0" />
+                    <span>TUN — QOTIB TUR!</span>
+                  </>
+                )}
               </div>
             )}
 
@@ -214,7 +234,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
               className="h-9 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold border border-sky-300 transition flex items-center gap-1.5 cursor-pointer"
               title="Ustoz ko'rsatmasini tinglash"
             >
-              <span>🔊</span>
+              <Volume2 className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">Tinglash</span>
             </button>
           </div>
@@ -234,9 +254,10 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <button
               type="button"
               onClick={() => setShowSelector(false)}
-              className="text-slate-300 hover:text-white text-xs font-bold px-2.5 py-1 bg-slate-800 rounded-lg cursor-pointer"
+              className="text-slate-300 hover:text-white text-xs font-bold px-2.5 py-1 bg-slate-800 rounded-lg cursor-pointer inline-flex items-center gap-1"
             >
-              ✕ Yopish
+              <X className="w-3.5 h-3.5" />
+              <span>Yopish</span>
             </button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -279,13 +300,17 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             }`}
           >
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center text-base font-extrabold shrink-0 ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center font-extrabold shrink-0 ${
                 ethicsFeedback.kind === 'reward'
                   ? 'bg-emerald-500 text-white'
                   : 'bg-rose-500 text-white'
               }`}
             >
-              {ethicsFeedback.kind === 'reward' ? '⭐' : '⚠️'}
+              {ethicsFeedback.kind === 'reward' ? (
+                <Star className="w-5 h-5 fill-current" />
+              ) : (
+                <AlertTriangle className="w-5 h-5" />
+              )}
             </div>
             <div className="leading-tight max-w-md">
               <div className="font-display font-extrabold text-sm">
@@ -425,8 +450,9 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
               {...hudGuardProps}
               className="pointer-events-auto w-full bg-emerald-950/95 border-2 border-emerald-400 rounded-2xl px-5 py-3.5 text-center text-white shadow-2xl space-y-2"
             >
-              <div className="font-display font-black text-base sm:text-lg text-emerald-300">
-                🏆 Barakalla! +25 🪙 olindi!
+              <div className="font-display font-black text-base sm:text-lg text-emerald-300 flex items-center justify-center gap-2">
+                <Trophy className="w-5 h-5 text-amber-300 shrink-0" />
+                <span>Barakalla! +25 tanga olindi!</span>
               </div>
               <div className="flex items-center justify-center gap-2.5">
                 <button
@@ -436,9 +462,10 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                     const nextIdx = (activePeLessonIndex + 1) % PE_GRADE_1_LESSONS.length;
                     onSelectLesson(nextIdx);
                   }}
-                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  Keyingi dars ➡️
+                  <span>Keyingi dars</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
                 <button
                   type="button"

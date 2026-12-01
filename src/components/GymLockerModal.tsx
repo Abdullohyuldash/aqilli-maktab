@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, DoorOpen, Shirt, Sparkles } from 'lucide-react';
+import { Activity, AlertTriangle, Backpack, CheckCircle2, DoorOpen, Footprints, Shirt, Sparkles } from 'lucide-react';
 import { PlayerProfile } from '../types';
 import { SHOP_ITEMS } from '../utils/storage';
 import { AutoFitModal } from './AutoFitModal';
@@ -48,8 +48,8 @@ export const GymLockerModal: React.FC<GymLockerModalProps> = ({
         {/* Header */}
         <div className="bg-gradient-to-r from-sky-600 to-blue-700 px-6 py-4 text-white flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl shrink-0">
-              👟
+            <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-white shrink-0">
+              <Footprints className="w-6 h-6" />
             </div>
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-sky-100">
@@ -90,8 +90,9 @@ export const GymLockerModal: React.FC<GymLockerModalProps> = ({
                 </span>
                 <Shirt className="w-4 h-4 text-slate-400" />
               </div>
-              <div className="font-display font-bold text-base text-slate-900">
-                🎒 Maktab kiyimi
+              <div className="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                <Backpack className="w-4 h-4 text-slate-700 shrink-0" />
+                <span>Maktab kiyimi</span>
               </div>
               <ul className="text-xs text-slate-600 space-y-1.5">
                 <li className="flex items-center gap-2">
@@ -129,8 +130,9 @@ export const GymLockerModal: React.FC<GymLockerModalProps> = ({
                 </span>
                 <Sparkles className="w-4 h-4 text-emerald-600" />
               </div>
-              <div className="font-display font-bold text-base text-emerald-950">
-                🏃 Sport formasi va krossovka
+              <div className="font-display font-bold text-base text-emerald-950 flex items-center gap-2">
+                <Activity className="w-4 h-4 text-emerald-700 shrink-0" />
+                <span>Sport formasi va krossovka</span>
               </div>
               <ul className="text-xs text-emerald-900 space-y-1.5">
                 <li className="flex items-center gap-2">
@@ -157,7 +159,7 @@ export const GymLockerModal: React.FC<GymLockerModalProps> = ({
             >
               <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <div className="text-xs sm:text-sm font-semibold">
-                <span className="font-extrabold text-rose-700">-5 🪙 </span>
+                <span className="font-extrabold text-rose-700">-5 tanga · </span>
                 Sport zaliga maktab formasi va sumka bilan kirish mumkin emas! Iltimos, sport
                 formasini kiying.
               </div>
@@ -171,9 +173,12 @@ export const GymLockerModal: React.FC<GymLockerModalProps> = ({
               onClick={handleUniformClick}
               className="px-4 py-3.5 rounded-2xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 active:scale-[0.99] text-rose-900 font-display font-bold text-sm transition flex flex-col items-center justify-center gap-1 cursor-pointer text-center"
             >
-              <span>🎒 Maktab formasi va sumka bilan kirish</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Backpack className="w-4 h-4 shrink-0" />
+                <span>Maktab formasi va sumka bilan kirish</span>
+              </span>
               <span className="text-[11px] font-semibold text-rose-600">
-                Qoidaga zid (-5 🪙 jarima)
+                Qoidaga zid (-5 tanga jarima)
               </span>
             </button>
 
@@ -182,9 +187,12 @@ export const GymLockerModal: React.FC<GymLockerModalProps> = ({
               onClick={onEquipSportswear}
               className="px-4 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white font-display font-bold text-sm shadow-lg shadow-emerald-600/25 transition flex flex-col items-center justify-center gap-1 cursor-pointer text-center border border-emerald-400"
             >
-              <span>👟 Sport formasini va krossovkani kiyish</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Footprints className="w-4 h-4 shrink-0" />
+                <span>Sport formasini va krossovkani kiyish</span>
+              </span>
               <span className="text-[11px] font-semibold text-emerald-100">
-                To&apos;g&apos;ri tanlov (+10 ⭐ mukofot!)
+                To&apos;g&apos;ri tanlov (+10 tanga mukofot!)
               </span>
             </button>
           </div>

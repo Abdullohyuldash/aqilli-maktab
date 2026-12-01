@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, LogOut, Settings, X } from 'lucide-react';
+import { Check, LogOut, Settings, User, X } from 'lucide-react';
 import { PlayerGender, PlayerProfile } from '../types';
 import { getTierLabel, SHIRT_COLORS } from '../utils/storage';
 import { AutoFitModal } from './AutoFitModal';
@@ -81,9 +81,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                 }`}
               >
-                <span aria-hidden="true" className="text-lg">
-                  👦
-                </span>
+                <User className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>O&apos;g&apos;il bola</span>
               </button>
 
@@ -96,9 +94,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                 }`}
               >
-                <span aria-hidden="true" className="text-lg">
-                  👧
-                </span>
+                <User className="w-4 h-4 text-pink-500 shrink-0" />
                 <span>Qiz bola</span>
               </button>
             </div>

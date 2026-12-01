@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Building2, CheckCircle2, X } from 'lucide-react';
+import { ArrowRight, ArrowUpDown, Bell, Building2, CheckCircle2, X } from 'lucide-react';
 import { FloorNumber, SubjectId } from '../types';
 import { FLOOR_META, SUBJECT_META } from '../data/curriculum';
 import { AutoFitModal } from './AutoFitModal';
@@ -28,8 +28,8 @@ export const LiftModal: React.FC<LiftModalProps> = ({
         {/* Elevator Metallic-Sky Header */}
         <div className="bg-gradient-to-r from-slate-800 via-slate-700 to-sky-800 px-6 py-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl shrink-0">
-              <span aria-hidden="true">🛗</span>
+            <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-white shrink-0">
+              <ArrowUpDown className="w-6 h-6" />
             </div>
             <div className="min-w-0">
               <h2 className="font-display font-extrabold text-xl sm:text-2xl text-white leading-tight">
@@ -101,7 +101,8 @@ export const LiftModal: React.FC<LiftModalProps> = ({
                   {/* Active Lesson Indicator Badge */}
                   {hasActiveLesson && (
                     <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-bold shadow-sm">
-                      <span>🔔 Hozirgi dars shu yerda ({activeMeta.name})</span>
+                      <Bell className="w-3.5 h-3.5 shrink-0" />
+                      <span>Hozirgi dars shu yerda ({activeMeta.name})</span>
                     </div>
                   )}
                 </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, Check, Coins, GraduationCap, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Coins, GraduationCap, Trophy, User } from 'lucide-react';
 import { EquippedAccessories, PlayerGender, PlayerProfile } from '../types';
 import { filterEquippedForGender, getTierLabel, SHIRT_COLORS } from '../utils/storage';
 import { AvatarPreview3D } from './AvatarPreview3D';
@@ -131,9 +131,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                         : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                     }`}
                   >
-                    <span aria-hidden="true" className="text-lg">
-                      👦
-                    </span>
+                    <User className="w-4 h-4 text-blue-600 shrink-0" />
                     <span className="whitespace-nowrap">O&apos;g&apos;il bola</span>
                   </button>
 
@@ -146,9 +144,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                         : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                     }`}
                   >
-                    <span aria-hidden="true" className="text-lg">
-                      👧
-                    </span>
+                    <User className="w-4 h-4 text-pink-500 shrink-0" />
                     <span className="whitespace-nowrap">Qiz bola</span>
                   </button>
                 </div>

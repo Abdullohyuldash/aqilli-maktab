@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FloorNumber, SubjectId, TrashKind, WorldZone } from '../types';
+import { FloorNumber, LeaderboardRow, SubjectId, TrashKind, WorldZone } from '../types';
 import { ELEVATOR_TRIGGER, FLOOR_META, getZonesForFloor, SUBJECT_META } from '../data/curriculum';
 import {
   createAwningTexture,
@@ -7,9 +7,11 @@ import {
   createCheckerboardFloorTexture,
   createElevatorLedTexture,
   createHallMedallionTexture,
+  createLeaderboardBoardTexture,
   createScheduleBoardTexture,
   createSignboardTexture,
   createWallPosterTexture,
+  drawLeaderboardBoardCanvas,
 } from './textures';
 
 export interface ColliderBox {
@@ -44,6 +46,7 @@ export interface SchoolWorldHandle {
   getActiveTrash: () => ActiveFloorTrash | null;
   spawnRandomTrash: (playerPos?: { x: number; z: number }) => ActiveFloorTrash;
   clearActiveTrash: () => void;
+  updateLeaderboardBoard?: (entries: LeaderboardRow[]) => void;
   updateWorld: (
     dt: number,
     elapsed: number,
@@ -86,13 +89,13 @@ const CLASSROOM_VISUALS: Record<string, ClassroomVisualMeta> = {
   },
   cs: {
     subtitle: '1–11-SINF • ALGORITM VA KODLASH',
-    formula: '0101 → CODE',
+    formula: '0101 -> CODE',
     boardLabel: 'INFORMATIKA',
     boardOffsetX: -3.3,
   },
   science: {
     subtitle: '1–11-SINF • FIZIKA, KIMYO, TABIAT',
-    formula: 'H₂O + O₂ ☀',
+    formula: 'H2O + O2 + NUR',
     boardLabel: 'TABIIY FANLAR',
     boardOffsetX: 3.3,
   },
@@ -116,7 +119,7 @@ const CLASSROOM_VISUALS: Record<string, ClassroomVisualMeta> = {
   },
   fizika: {
     subtitle: 'TEZ KUNDA OCHILADI',
-    formula: 'F = m · a ⚡',
+    formula: 'F = m · a',
     boardLabel: 'TEZ KUNDA',
     boardOffsetX: 3.3,
   },
@@ -372,13 +375,14 @@ export function buildSchoolWorld(
     elevatorGroup.add(btn);
   });
 
-  // Large bright overhead elevator signboard: "🛗 LIFT • X-QAVAT"
+  // Large bright overhead elevator signboard: "LIFT • X-QAVAT"
   const liftSignTex = trackTex(
     createSignboardTexture(
-      `🛗 LIFT • ${floor}-QAVAT`,
+      `LIFT • ${floor}-QAVAT`,
       'QAVATLAR ARO HARAKAT',
       floorMeta.accentColor,
-      maxAnisotropy
+      maxAnisotropy,
+      'lift'
     )
   );
   const liftSign = new THREE.Mesh(
@@ -428,6 +432,9 @@ export function buildSchoolWorld(
   // =========================================================================
   let scheduleRing: THREE.Mesh | null = null;
   let scheduleDisc: THREE.Mesh | null = null;
+  let leaderboardRing: THREE.Mesh | null = null;
+  let leaderboardDisc: THREE.Mesh | null = null;
+  let leaderboardBoardTex: THREE.CanvasTexture | null = null;
   let shopRing: THREE.Mesh | null = null;
   let shopDisplayProp: THREE.Mesh | null = null;
   let npcWaveArm: THREE.Group | null = null;
@@ -501,7 +508,7 @@ export function buildSchoolWorld(
     scheduleGroup.add(lampBar);
 
     const scheduleSignTex = trackTex(
-      createSignboardTexture('📅 DARS JADVALI', 'FANLAR VA QAVATLAR TARTIBI', '#0D9488', maxAnisotropy)
+      createSignboardTexture('DARS JADVALI', 'FANLAR VA QAVATLAR TARTIBI', '#0D9488', maxAnisotropy, 'schedule')
     );
     const scheduleSign = new THREE.Mesh(
       trackGeo(new THREE.BoxGeometry(3.85, 0.96, 0.24)),
@@ -547,6 +554,111 @@ export function buildSchoolWorld(
       maxX: scheduleZone.x + 1.85,
       minZ: -13.0,
       maxZ: -12.15,
+    });
+  }
+
+  const leaderboardZone = floorZones.find((z) => z.id === 'leaderboard');
+  if (leaderboardZone) {
+    const honorGroup = new THREE.Group();
+    honorGroup.position.set(leaderboardZone.x, 0, -HALL_D / 2 + 0.14);
+    group.add(honorGroup);
+
+    const honorGoldMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.24, metalness: 0.82 })
+    );
+    const honorWoodMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.5, metalness: 0.08 })
+    );
+    const honorDarkMetalMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.36, metalness: 0.62 })
+    );
+
+    [-1.25, 1.25].forEach((lx) => {
+      const leg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.16, 1.3, 0.24)), honorDarkMetalMat);
+      leg.position.set(lx, 0.65, 0.12);
+      leg.castShadow = castShadow;
+      honorGroup.add(leg);
+
+      const foot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.3, 0.08, 0.4)), honorGoldMat);
+      foot.position.set(lx, 0.04, 0.14);
+      honorGroup.add(foot);
+    });
+
+    const honorShelf = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.15, 0.14, 0.36)), honorWoodMat);
+    honorShelf.position.set(0, 1.28, 0.18);
+    honorShelf.castShadow = castShadow;
+    honorGroup.add(honorShelf);
+
+    const honorFrame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.2, 2.28, 0.18)), honorWoodMat);
+    honorFrame.position.set(0, 2.44, 0.08);
+    honorFrame.castShadow = castShadow;
+    honorGroup.add(honorFrame);
+
+    const honorGoldTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.04, 2.12, 0.14)), honorGoldMat);
+    honorGoldTrim.position.set(0, 2.44, 0.14);
+    honorGroup.add(honorGoldTrim);
+
+    leaderboardBoardTex = trackTex(createLeaderboardBoardTexture([], maxAnisotropy));
+    const honorBoardMesh = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(2.9, 1.98, 0.06)),
+      trackMat(
+        new THREE.MeshStandardMaterial({ map: leaderboardBoardTex, roughness: 0.36, metalness: 0.04 })
+      )
+    );
+    honorBoardMesh.position.set(0, 2.44, 0.2);
+    honorGroup.add(honorBoardMesh);
+
+    const honorLampBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.9, 0.1, 0.16)), honorGoldMat);
+    honorLampBar.position.set(0, 3.66, 0.3);
+    honorGroup.add(honorLampBar);
+
+    const honorSignTex = trackTex(
+      createSignboardTexture('ENG FAOL O‘QUVCHILAR', 'MAKTAB REYTINGI VA XP', '#D97706', maxAnisotropy, 'trophy')
+    );
+    const honorSign = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(3.45, 0.88, 0.22)),
+      trackMat(new THREE.MeshStandardMaterial({ map: honorSignTex, roughness: 0.3, metalness: 0.1 }))
+    );
+    honorSign.position.set(0, 4.26, 0.2);
+    honorSign.castShadow = castShadow;
+    honorGroup.add(honorSign);
+
+    leaderboardRing = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.48, 0.11, 12, 42)),
+      trackMat(
+        new THREE.MeshStandardMaterial({
+          color: 0xf59e0b,
+          emissive: 0xd97706,
+          emissiveIntensity: 0.65,
+          roughness: 0.22,
+          metalness: 0.45,
+        })
+      )
+    );
+    leaderboardRing.rotation.x = Math.PI / 2;
+    leaderboardRing.position.set(leaderboardZone.triggerX, 0.09, leaderboardZone.triggerZ);
+    group.add(leaderboardRing);
+
+    leaderboardDisc = new THREE.Mesh(
+      trackGeo(new THREE.CircleGeometry(1.42, 36)),
+      trackMat(
+        new THREE.MeshBasicMaterial({
+          color: 0xfbbf24,
+          transparent: true,
+          opacity: 0.18,
+          depthWrite: false,
+        })
+      )
+    );
+    leaderboardDisc.rotation.x = -Math.PI / 2;
+    leaderboardDisc.position.set(leaderboardZone.triggerX, 0.03, leaderboardZone.triggerZ);
+    group.add(leaderboardDisc);
+
+    colliders.push({
+      minX: leaderboardZone.x - 1.65,
+      maxX: leaderboardZone.x + 1.65,
+      minZ: -13.0,
+      maxZ: -12.1,
     });
   }
 
@@ -746,7 +858,11 @@ export function buildSchoolWorld(
   );
 
   const classroomZones = floorZones.filter(
-    (z) => z.id !== 'elevator' && z.id !== 'shop' && z.id !== 'schedule'
+    (z) =>
+      z.id !== 'elevator' &&
+      z.id !== 'shop' &&
+      z.id !== 'schedule' &&
+      z.id !== 'leaderboard'
   );
 
   classroomZones.forEach((zone) => {
@@ -1216,7 +1332,7 @@ export function buildSchoolWorld(
 
   addTrashBin(`floor${floor}_bin_sw`, -9.6, 11.0, Math.PI);
   addTrashBin(`floor${floor}_bin_se`, 9.6, 11.0, Math.PI);
-  addTrashBin(`floor${floor}_bin_n`, -3.6, -12.1, 0);
+  addTrashBin(`floor${floor}_bin_n`, floor === 1 ? 3.5 : -3.6, -12.1, 0);
 
   // =========================================================================
   // SINGLE POOLED 3D INTERACTIVE FLOOR LITTER (1 active item at a time!)
@@ -1501,6 +1617,13 @@ export function buildSchoolWorld(
       (scheduleDisc.material as THREE.MeshBasicMaterial).opacity =
         0.16 + Math.sin(elapsed * 3.1) * 0.05;
     }
+    if (leaderboardRing && leaderboardDisc) {
+      leaderboardRing.rotation.z = elapsed * 0.72;
+      const honorPulse = 1 + Math.sin(elapsed * 3.4 + 0.8) * 0.06;
+      leaderboardRing.scale.set(honorPulse, honorPulse, 1);
+      (leaderboardDisc.material as THREE.MeshBasicMaterial).opacity =
+        0.18 + Math.sin(elapsed * 3.4 + 0.8) * 0.06;
+    }
 
     // Smooth sliding elevator doors when player approaches the lift
     const liftPlayerDist = Math.hypot(
@@ -1652,6 +1775,12 @@ export function buildSchoolWorld(
     }
   };
 
+  const updateLeaderboardBoard = (entries: LeaderboardRow[]) => {
+    if (!leaderboardBoardTex || !(leaderboardBoardTex.image instanceof HTMLCanvasElement)) return;
+    drawLeaderboardBoardCanvas(leaderboardBoardTex.image, entries);
+    leaderboardBoardTex.needsUpdate = true;
+  };
+
   const dispose = () => {
     geometries.forEach((g) => g.dispose());
     materials.forEach((m) => m.dispose());
@@ -1672,6 +1801,7 @@ export function buildSchoolWorld(
     getActiveTrash,
     spawnRandomTrash,
     clearActiveTrash,
+    updateLeaderboardBoard,
     updateWorld,
     dispose,
   };

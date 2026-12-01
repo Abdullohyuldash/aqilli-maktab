@@ -1401,7 +1401,7 @@ export function createRobloxAvatar(
 
   rightArmPivot.add(heldTrashGroup);
 
-  // Floating 3D overhead indicator badge when carrying trash: "🗑️ Axlat qutisiga olib boring"
+  // Floating 3D overhead indicator badge when carrying trash: vector bin icon + "Axlat qutisiga olib boring"
   let carryBadgeSprite: THREE.Sprite | null = null;
   if (!isTeacher) {
     const badgeCanvas = document.createElement('canvas');
@@ -1419,11 +1419,20 @@ export function createRobloxAvatar(
       bctx.strokeStyle = '#34D399';
       bctx.stroke();
 
-      bctx.font = 'bold 28px "Plus Jakarta Sans", system-ui, sans-serif';
+      // Vector trash-bin icon on left
+      bctx.fillStyle = '#34D399';
+      bctx.fillRect(46, 42, 24, 30);
+      bctx.fillRect(42, 36, 32, 6);
+      bctx.fillRect(52, 30, 12, 6);
+      bctx.fillStyle = 'rgba(6, 78, 59, 0.92)';
+      bctx.fillRect(52, 48, 4, 18);
+      bctx.fillRect(60, 48, 4, 18);
+
+      bctx.font = 'bold 28px "Plus Jakarta Sans", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
       bctx.fillStyle = '#ECFDF5';
       bctx.textAlign = 'center';
       bctx.textBaseline = 'middle';
-      bctx.fillText('🗑️ Axlat qutisiga olib boring', 256, 57);
+      bctx.fillText('Axlat qutisiga olib boring', 280, 57);
     }
     const badgeTex = new THREE.CanvasTexture(badgeCanvas);
     badgeTex.colorSpace = THREE.SRGBColorSpace;

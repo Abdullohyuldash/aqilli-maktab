@@ -1,5 +1,17 @@
 import React from 'react';
-import { CalendarDays, X } from 'lucide-react';
+import {
+  Activity,
+  Bell,
+  BookOpen,
+  Calculator,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  Globe,
+  Laptop,
+  Leaf,
+  X,
+} from 'lucide-react';
 import { PlayerProfile, SubjectId } from '../types';
 import { getSubjectOrderForGrade } from '../utils/storage';
 import { getLessonForPlayer, SUBJECT_META } from '../data/curriculum';
@@ -10,13 +22,13 @@ interface ScheduleModalProps {
   onClose: () => void;
 }
 
-const SUBJECT_EMOJI: Record<SubjectId, string> = {
-  alifbe: '🔤',
-  math: '🔢',
-  english: '🌍',
-  cs: '💻',
-  science: '🌿',
-  pe: '🏃',
+const SUBJECT_ICON: Record<SubjectId, React.ReactNode> = {
+  alifbe: <BookOpen className="w-5 h-5" />,
+  math: <Calculator className="w-5 h-5" />,
+  english: <Globe className="w-5 h-5" />,
+  cs: <Laptop className="w-5 h-5" />,
+  science: <Leaf className="w-5 h-5" />,
+  pe: <Activity className="w-5 h-5" />,
 };
 
 const ROOM_COLOR_LABEL: Record<SubjectId, string> = {
@@ -43,7 +55,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({ profile, onClose }
             </div>
             <div className="min-w-0">
               <h2 className="font-display font-extrabold text-xl sm:text-2xl text-white leading-tight truncate">
-                📅 Mening dars jadvalim ({profile.grade}-sinf)
+                Mening dars jadvalim ({profile.grade}-sinf)
               </h2>
               <p className="text-emerald-50 text-xs sm:text-sm font-medium mt-0.5">
                 {profile.name} · Bugungi ketma-ketlikda {subjectOrder.length} ta dars bor
@@ -103,13 +115,14 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({ profile, onClose }
 
                 {/* Room Color Accent Bar + Subject Icon */}
                 <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0 border"
+                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border"
                   style={{
                     backgroundColor: meta.bgTint,
                     borderColor: meta.borderTint,
+                    color: meta.color,
                   }}
                 >
-                  <span aria-hidden="true">{SUBJECT_EMOJI[subjectId]}</span>
+                  {SUBJECT_ICON[subjectId]}
                 </div>
 
                 {/* Subject Info, Floor, Room Color & Current Topic */}
@@ -138,16 +151,19 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({ profile, onClose }
                 {/* Status Badge */}
                 <div className="shrink-0">
                   {isCurrent ? (
-                    <span className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-amber-500 text-white font-bold text-xs sm:text-sm shadow-sm whitespace-nowrap">
-                      🔔 Hozirgi dars
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 text-white font-bold text-xs sm:text-sm shadow-sm whitespace-nowrap">
+                      <Bell className="w-3.5 h-3.5 shrink-0" />
+                      <span>Hozirgi dars</span>
                     </span>
                   ) : isCompleted ? (
-                    <span className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs sm:text-sm whitespace-nowrap">
-                      ✅ Bajarildi
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs sm:text-sm whitespace-nowrap">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>Bajarildi</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-500 border border-slate-200 font-semibold text-xs sm:text-sm whitespace-nowrap">
-                      ⏳ Navbatda
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-500 border border-slate-200 font-semibold text-xs sm:text-sm whitespace-nowrap">
+                      <Clock className="w-3.5 h-3.5 shrink-0" />
+                      <span>Navbatda</span>
                     </span>
                   )}
                 </div>

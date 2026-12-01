@@ -25,7 +25,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Tartibli xonada hamma narsaning o‘z joyi bor!',
     explanation:
       'Quyosh osmonning tepasida porlaydi, koptok esa stol tagida dumalab yotadi! Chap va o‘ng, tepa va pastni bilsang, xonang hamisha chiroyli va tartibli bo‘ladi.',
-    formulaOrRule: '⬆️ Tepada  |  ⬇️ Pastda  |  ⬅️ Chapda  |  ➡️ O‘ngda',
+    formulaOrRule: 'Tepada | Pastda | Chapda | O‘ngda',
     exampleProblem: '⚽ Koptokni qayerda saqlaymiz: osmondami yoki stol tagidami?',
     exampleSolution: 'Stol tagida! Osmon esa quyosh va bulutlarning joyi.',
     mathRounds: [
@@ -59,13 +59,13 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
       },
       {
         kind: 'room_sort',
-        prompt: '☀️ Ertalabki quyoshni osmonga olib chiq!',
+        prompt: '🌞 Ertalabki quyoshni osmonga olib chiq!',
         options: ['Osmon', 'Javon tepasi', 'Stol tagi'],
         correctAnswer: 'Osmon',
         hint: 'Moviy derazadan ko‘rinib turgan osmonga olib chiq!',
         timeLimitSec: 40,
         roomData: {
-          itemEmoji: '☀️',
+          itemEmoji: '🌞',
           itemLabel: 'Quyosh',
           targetZoneId: 'sky',
           zones: ROOM_ZONES_DEFAULT,
@@ -73,13 +73,13 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
       },
       {
         kind: 'room_sort',
-        prompt: '🧸 Ayiqchani o‘ng tomonga o‘tqazib qo‘y!',
+        prompt: '🐻 Ayiqchani o‘ng tomonga o‘tqazib qo‘y!',
         options: ['Chap tomon', 'Stol usti', "O'ng tomon"],
         correctAnswer: "O'ng tomon",
         hint: "O'ng qo'ling qaysi tomonda? Ayiqchani o'sha tomonga qo'y!",
         timeLimitSec: 40,
         roomData: {
-          itemEmoji: '🧸',
+          itemEmoji: '🐻',
           itemLabel: 'Ayiqcha',
           targetZoneId: 'right_side',
           zones: ROOM_ZONES_LEFTRIGHT,
@@ -100,7 +100,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: "Ochko'z Timsohcha doim ko'pini tanlaydi!",
     explanation:
       'Quvnoq timsohcha og‘zini har doim baliqchalar ko‘proq bo‘lgan tomonga katta ochadi! Agar ikki tomonda mevalar bir xil bo‘lsa, u jilmayib teng (=) deydi.',
-    formulaOrRule: '🐟 4 < 7 (o‘ngda ko‘p)  |  🍓 8 > 3 (chapda ko‘p)  |  🍎 5 = 5 (teng)',
+    formulaOrRule: '🐟 4 < 7 (o‘ngda ko‘p) | 🍓 8 > 3 (chapda ko‘p) | 🍎 5 = 5 (teng)',
     exampleProblem: '🐟 Chapda 4 ta, o‘ngda 7 ta baliqcha bor. Timsohcha qayerga og‘iz ochadi?',
     exampleSolution: 'O‘ng tomonga (4 < 7)! Chunki 7 ta baliqcha 4 tadan ko‘p!',
     mathRounds: [
@@ -155,7 +155,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Uy tomi, deraza va g‘ildirak shakllari!',
     explanation:
       'Uchburchak — 3 ta uchi bor uy tomi, kvadrat — to‘rtta tomoni teng chiroyli deraza! Doira esa g‘ildirak va quyoshdek yumaloq bo‘ladi.',
-    formulaOrRule: '🔺 Uchburchak (3 uch)  |  🟦 Kvadrat (4 teng tomon)  |  🟡 Doira (yumaloq)',
+    formulaOrRule: '🔺 Uchburchak (3 uch) | 🔷 Kvadrat (4 teng tomon) | 🔵 Doira (yumaloq)',
     exampleProblem: '🚗 Quvnoq mashinamiz yurishi uchun qaysi shakldagi g‘ildirak kerak?',
     exampleSolution: 'Doira! Chunki burchaksiz yumaloq doira oson dumalaydi.',
     mathRounds: [
@@ -170,7 +170,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
       },
       {
         kind: 'tangram',
-        prompt: '🪟 Uychaga yorug‘lik kirishi uchun deraza o‘rniga qaysi shaklni qo‘yamiz?',
+        prompt: '🏠 Uychaga yorug‘lik kirishi uchun deraza o‘rniga qaysi shaklni qo‘yamiz?',
         options: ['Uchburchak', 'Kvadrat', 'Doira', "To'rtburchak"],
         correctAnswer: 'Kvadrat',
         hint: 'Hamma to‘rt tomoni bir xil teng shakl — Kvadrat!',
@@ -210,13 +210,13 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: "Do'stlar jamlanadi (+), qushlar uchib ketadi (−)",
     explanation:
       "Qo'shish — daraxtdagi mevalarni bitta savatga yig'ib ko'paytirish (+)! Ayirish esa qushcha mevalarning bir qismini olib ketgach, qolganini sanash (−).",
-    formulaOrRule: "🍎 3 + 2 = 5 (ko'paydi)   |   🐦 6 − 2 = 4 (kamaydi)",
+    formulaOrRule: "🍎 3 + 2 = 5 (ko'paydi) | 🐦 6 − 2 = 4 (kamaydi)",
     exampleProblem: '🍎 Daraxtda 3 ta qizil va 2 ta sariq olma bor. Savatga tersak nechta bo‘ladi?',
     exampleSolution: '1, 2, 3, 4, 5 — jami 5 ta mazali olma!',
     mathRounds: [
       {
         kind: 'fruit_basket',
-        prompt: '3 + 2 = ?  Daraxtdagi 3 ta qizil va 2 ta sariq olmani savatga bosib uz!',
+        prompt: '3 + 2 = ? Daraxtdagi 3 ta qizil va 2 ta sariq olmani savatga bosib uz!',
         options: ['5', '4', '6', '3'],
         correctAnswer: '5',
         hint: 'Har bir olmani bittadan bosib savatga sol: 1, 2, 3, 4, 5!',
@@ -225,7 +225,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
       },
       {
         kind: 'fruit_basket',
-        prompt: '6 − 2 = ?  Daraxtda 6 ta olma bor edi, 2 tasini qushcha olib ketdi. Nechtasi qoldi?',
+        prompt: '6 − 2 = ? Daraxtda 6 ta olma bor edi, 2 tasini qushcha olib ketdi. Nechtasi qoldi?',
         options: ['4', '3', '5', '2'],
         correctAnswer: '4',
         hint: 'Shoxda qolgan olmalarni bosib bittadan sanab chiq!',
@@ -234,7 +234,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
       },
       {
         kind: 'fruit_basket',
-        prompt: '4 + 3 = ?  Daraxtdagi 4 ta qizil va 3 ta sariq olmani savatga ter!',
+        prompt: '4 + 3 = ? Daraxtdagi 4 ta qizil va 3 ta sariq olmani savatga ter!',
         options: ['7', '6', '8', '5'],
         correctAnswer: '7',
         hint: 'Hamma olmalarni bittadan bosib savatga tushir!',
@@ -243,7 +243,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
       },
       {
         kind: 'fruit_basket',
-        prompt: '8 − 3 = ?  Daraxtda 8 ta olma bor edi, shamol 3 tasini uchirib ketdi. Nechtasi qoldi?',
+        prompt: '8 − 3 = ? Daraxtda 8 ta olma bor edi, shamol 3 tasini uchirib ketdi. Nechtasi qoldi?',
         options: ['5', '4', '6', '3'],
         correctAnswer: '5',
         hint: 'Shamol o‘tgach, daraxtda nechta olma qolganini bosib sana!',
@@ -265,8 +265,8 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Ikki palla tenglashganda tarozi tekislanadi!',
     explanation:
       'Chap pallada og‘ir oltin tangalar turibdi, o‘ng pallada esa tangalar va sirli "?" sandiqcha! Sandiqchaga yana nechta tanga solsang, ikki palla bab-baravar tekislanadi?',
-    formulaOrRule: '⚖️ 7 = 4 + ?  →  3 ta tanga!   |   ? + 3 = 8  →  5 ta tanga!',
-    exampleProblem: '⚖️ Chapda 7 ta tanga, o‘ngda 4 ta tanga va "?" sandiqcha bor. Nechta tanga yetishmayapti?',
+    formulaOrRule: '🎯 7 = 4 + ? -> 3 ta tanga! | ? + 3 = 8 -> 5 ta tanga!',
+    exampleProblem: '🎯 Chapda 7 ta tanga, o‘ngda 4 ta tanga va "?" sandiqcha bor. Nechta tanga yetishmayapti?',
     exampleSolution: '4 dan 7 gacha sanaymiz: 5, 6, 7 — demak 3 ta tanga kerak!',
     mathRounds: [
       {
@@ -320,7 +320,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: "Cho'ntaklar almashsa ham yong'oqlar soni o'zgarmaydi!",
     explanation:
       'Chap cho‘ntakdagi yong‘oqlarni o‘ng cho‘ntakka, o‘ngdagilarni chapga almashtirsang ham, savatga to‘kkaningda ularning soni bir xil qoladi!',
-    formulaOrRule: '🌰 2 + 4 = 4 + 2 = 6   |   🍎 3 + 5 = 5 + 3 = 8',
+    formulaOrRule: '🌰 2 + 4 = 4 + 2 = 6 | 🍎 3 + 5 = 5 + 3 = 8',
     exampleProblem: '🌰 Chap cho‘ntakda 2 ta, o‘ngda 4 ta yong‘oq bor. O‘rnini almashtirsak nechta bo‘ladi?',
     exampleSolution: '4 + 2 = 6! Baribir 6 ta mazali yong‘oq qoladi!',
     mathRounds: [
@@ -430,7 +430,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: 'Avval qulflangan sandiq ichini ochamiz!',
     explanation:
       'Qavs (...) — bu oltin qulf bilan yopilgan sehrli sandiqcha! Avval sandiq ichidagi misolni yechib qulfni ochmasang, tashqaridagi amalni bajarib bo‘lmaydi.',
-    formulaOrRule: '🔒 10 − (3 + 2)  →  avval 3 + 2 = 5  →  🔓 10 − 5 = 5',
+    formulaOrRule: '🔒 10 − (3 + 2) -> avval 3 + 2 = 5 -> 🔓 10 − 5 = 5',
     exampleProblem: '🔒 10 − (3 + 2) = ? Birinchi qaysi amalni bajaramiz?',
     exampleSolution: 'Avval qulflangan sandiq ichini: 3 + 2 = 5, keyin 10 − 5 = 5!',
     mathRounds: [
@@ -525,7 +525,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: "Daryodan o'tish uchun avval 10 ta taxta ter!",
     explanation:
       'Katta sonlarni qo‘shganda avval ko‘prikni 10 ta taxta qilib mustahkamlab ol, keyin qolgan taxtalarni ulab qo‘y! Shunda qahramonimiz daryodan bir zumda yugurib o‘tadi.',
-    formulaOrRule: '🌉 8 + 5  →  avval 8 + 2 = 10  →  keyin 10 + 3 = 13!',
+    formulaOrRule: '🌉 8 + 5 -> avval 8 + 2 = 10 -> keyin 10 + 3 = 13!',
     exampleProblem: '🌉 Ko‘prikda 8 ta taxta bor, yana 5 ta qo‘shish kerak (8 + 5). Qanday quramiz?',
     exampleSolution: 'Avval 2 ta qo‘yib 10 qilamiz, qolgan 3 ta taxtani ulasak — 13!',
     mathRounds: [
@@ -612,7 +612,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: "10 talik tangalar bilan oson sanaymiz!",
     explanation:
       'Maktab bankida sehrli 10 talik tangalar bor: 10, 20, 30, 40, 50... Har bitta tanga qo‘yganingda o‘ntadan sakrab sanaysan va xohlagan kitobingni sotib olasan!',
-    formulaOrRule: '🪙 10 → 20 → 30 → 40 → 50 → ... → 100',
+    formulaOrRule: '💰 10 -> 20 -> 30 -> 40 -> 50 -> ... -> 100',
     exampleProblem: '📖 50 tangalik ertak kitobini olish uchun nechta 10 talik tanga qo‘yamiz?',
     exampleSolution: '5 ta! 10, 20, 30, 40, 50 — kitob sizniki!',
     mathRounds: [
@@ -667,43 +667,43 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: "Moviy o'nlikni o'nlikka, yashil birlikni birlikka qo'sh!",
     explanation:
       'Katta sonlarni qo‘shish va ayirishda minora quramiz: chapdagi moviy ustunga faqat o‘nliklarni, o‘ngdagi yashil ustunga esa faqat birliklarni qo‘shamiz yoki olamiz!',
-    formulaOrRule: '🏙️ 24 + 12  →  Moviy (2+1=3) va Yashil (4+2=6)  →  36!',
-    exampleProblem: '🏙️ 24 qavatli minoraga yana 12 qavat qo‘shsak, nechta bo‘ladi?',
+    formulaOrRule: '🏢 24 + 12 -> Moviy (2+1=3) va Yashil (4+2=6) -> 36!',
+    exampleProblem: '🏢 24 qavatli minoraga yana 12 qavat qo‘shsak, nechta bo‘ladi?',
     exampleSolution: 'Moviy ustun 2 + 1 = 3, yashil ustun 4 + 2 = 6 — javobi 36!',
     mathRounds: [
       {
         kind: 'tower_blocks',
-        prompt: '🏙️ 24 + 12 = ? Moviy o‘nliklarga 1 ta, yashil birliklarga 2 ta qo‘shib minorani ko‘tar!',
+        prompt: '🏢 24 + 12 = ? Moviy o‘nliklarga 1 ta, yashil birliklarga 2 ta qo‘shib minorani ko‘tar!',
         options: ['36'],
         correctAnswer: '36',
-        hint: '2 + 1 = 3 ta moviy o‘nlik va 4 + 2 = 6 ta yashil birlik → 36!',
+        hint: '2 + 1 = 3 ta moviy o‘nlik va 4 + 2 = 6 ta yashil birlik -> 36!',
         timeLimitSec: 45,
         towerData: { mode: 'add', startNum: 24, deltaNum: 12, targetNum: 36 },
       },
       {
         kind: 'tower_blocks',
-        prompt: '🏙️ 31 + 24 = ? O‘nliklarni o‘nlikka, birliklarni birlikka qo‘sh!',
+        prompt: '🏢 31 + 24 = ? O‘nliklarni o‘nlikka, birliklarni birlikka qo‘sh!',
         options: ['55'],
         correctAnswer: '55',
-        hint: 'Moviy: 3 + 2 = 5, Yashil: 1 + 4 = 5 → 55!',
+        hint: 'Moviy: 3 + 2 = 5, Yashil: 1 + 4 = 5 -> 55!',
         timeLimitSec: 45,
         towerData: { mode: 'add', startNum: 31, deltaNum: 24, targetNum: 55 },
       },
       {
         kind: 'tower_blocks',
-        prompt: '🏙️ 45 − 20 = ? Moviy o‘nliklar ustunidan 2 ta blokni olib tashla!',
+        prompt: '🏢 45 − 20 = ? Moviy o‘nliklar ustunidan 2 ta blokni olib tashla!',
         options: ['25'],
         correctAnswer: '25',
-        hint: '4 ta o‘nlikdan 2 tasini olsang 2 ta qoladi, 5 ta birlik o‘zgarmaydi → 25!',
+        hint: '4 ta o‘nlikdan 2 tasini olsang 2 ta qoladi, 5 ta birlik o‘zgarmaydi -> 25!',
         timeLimitSec: 45,
         towerData: { mode: 'subtract', startNum: 45, deltaNum: 20, targetNum: 25 },
       },
       {
         kind: 'tower_blocks',
-        prompt: '🏙️ 48 − 15 = ? Moviydan 1 ta, yashildan 5 ta blokni olib tashla!',
+        prompt: '🏢 48 − 15 = ? Moviydan 1 ta, yashildan 5 ta blokni olib tashla!',
         options: ['33'],
         correctAnswer: '33',
-        hint: '4 − 1 = 3 ta o‘nlik va 8 − 5 = 3 ta birlik → 33!',
+        hint: '4 − 1 = 3 ta o‘nlik va 8 − 5 = 3 ta birlik -> 33!',
         timeLimitSec: 45,
         towerData: { mode: 'subtract', startNum: 48, deltaNum: 15, targetNum: 33 },
       },
@@ -722,13 +722,13 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
     ruleTitle: "Avval qo'shilsa 10 bo'ladigan do'stlarni bog'la!",
     explanation:
       'Uchta sonni qo‘shayotganda qo‘shilsa 10 bo‘ladigan ikkita do‘st sonni (masalan, 7 va 3 ni) birinchi bog‘lab ol! Shunda sehrli zanjir porlaydi va javob bir zumda chiqadi.',
-    formulaOrRule: '✨ 7 + 5 + 3  →  (7 + 3 = 10)  →  10 + 5 = 15!',
-    exampleProblem: '✨ 7 + 5 + 3 misolida qaysi ikkita son 10 lik do‘st?',
+    formulaOrRule: '🌟 7 + 5 + 3 -> (7 + 3 = 10) -> 10 + 5 = 15!',
+    exampleProblem: '🌟 7 + 5 + 3 misolida qaysi ikkita son 10 lik do‘st?',
     exampleSolution: '7 va 3! Ular birlashib 10 bo‘ladi, 10 + 5 = 15!',
     mathRounds: [
       {
         kind: 'magic_chain',
-        prompt: '✨ 7 + 5 + 3 = ? Avval 10 bo‘ladigan do‘st juftlikni bog‘la, keyin 5 ni qo‘sh!',
+        prompt: '🌟 7 + 5 + 3 = ? Avval 10 bo‘ladigan do‘st juftlikni bog‘la, keyin 5 ni qo‘sh!',
         options: ['14', '15', '16', '13'],
         correctAnswer: '15',
         hint: '7 bilan 3 birlashib 10 bo‘ladi, keyin 10 + 5 = 15!',
@@ -737,7 +737,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
       },
       {
         kind: 'magic_chain',
-        prompt: '✨ 6 + 4 + 8 = ? 10 lik do‘stlarni topib bog‘la va zanjirni nurlantir!',
+        prompt: '🌟 6 + 4 + 8 = ? 10 lik do‘stlarni topib bog‘la va zanjirni nurlantir!',
         options: ['17', '18', '19', '16'],
         correctAnswer: '18',
         hint: '6 bilan 4 birlashib 10 bo‘ladi, 10 + 8 = 18!',
@@ -746,7 +746,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
       },
       {
         kind: 'magic_chain',
-        prompt: '✨ 9 + 6 + 1 = ? Qaysi ikki son qo‘shilsa 10 bo‘ladi?',
+        prompt: '🌟 9 + 6 + 1 = ? Qaysi ikki son qo‘shilsa 10 bo‘ladi?',
         options: ['15', '16', '17', '14'],
         correctAnswer: '16',
         hint: '9 va 1 — eng yaqin 10 lik do‘stlar! 10 + 6 = 16!',
@@ -755,7 +755,7 @@ export const MATH_GRADE_1_LESSONS: LessonPlan[] = [
       },
       {
         kind: 'magic_chain',
-        prompt: '✨ 4 + 8 + 2 = ? Avval 10 lik do‘stlarni bog‘la, so‘ngra 4 ni qo‘sh!',
+        prompt: '🌟 4 + 8 + 2 = ? Avval 10 lik do‘stlarni bog‘la, so‘ngra 4 ni qo‘sh!',
         options: ['13', '14', '15', '12'],
         correctAnswer: '14',
         hint: '8 bilan 2 birlashsa 10 bo‘ladi, keyin 10 + 4 = 14!',

@@ -1,5 +1,19 @@
 import React from 'react';
-import { Check, Coins, Lock, Trophy, X } from 'lucide-react';
+import {
+  Activity,
+  Award,
+  BookOpen,
+  Calculator,
+  Check,
+  Coins,
+  Hand,
+  Lock,
+  Medal,
+  Recycle,
+  Sparkles,
+  Trophy,
+  X,
+} from 'lucide-react';
 import { AwardDefinition, AwardTier, PlayerProfile } from '../types';
 import {
   ALL_AWARDS,
@@ -70,7 +84,7 @@ export const AwardsModal: React.FC<AwardsModalProps> = ({ profile, onClose }) =>
             </div>
             <div className="min-w-0">
               <h2 className="font-display font-extrabold text-xl sm:text-2xl text-white leading-tight truncate">
-                🏆 Yutuqlar va Medallar Vitrinasi
+                Yutuqlar va Medallar Vitrinasi
               </h2>
               <p className="text-amber-50 text-xs sm:text-sm font-medium mt-0.5">
                 {profile.name} ·{' '}
@@ -114,13 +128,24 @@ export const AwardsModal: React.FC<AwardsModalProps> = ({ profile, onClose }) =>
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 border"
+                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
                       style={{
                         backgroundColor: cat.softBg,
                         borderColor: cat.borderColor,
+                        color: cat.accentColor,
                       }}
                     >
-                      <span aria-hidden="true">{cat.emoji}</span>
+                      {cat.id === 'cleanliness' ? (
+                        <Recycle className="w-5 h-5" />
+                      ) : cat.id === 'greeting' ? (
+                        <Hand className="w-5 h-5" />
+                      ) : cat.id === 'math' ? (
+                        <Calculator className="w-5 h-5" />
+                      ) : cat.id === 'language' ? (
+                        <BookOpen className="w-5 h-5" />
+                      ) : (
+                        <Activity className="w-5 h-5" />
+                      )}
                     </div>
                     <div className="min-w-0">
                       <h3 className="font-display font-extrabold text-base text-slate-900 leading-tight truncate">
@@ -163,13 +188,19 @@ export const AwardsModal: React.FC<AwardsModalProps> = ({ profile, onClose }) =>
                       >
                         <div className="relative">
                           <div
-                            className={`w-11 h-11 rounded-full flex items-center justify-center text-xl ${
+                            className={`w-11 h-11 rounded-full flex items-center justify-center ${
                               isUnlocked
                                 ? style.medalBg
                                 : 'bg-slate-200 text-slate-400 grayscale opacity-70'
                             }`}
                           >
-                            <span aria-hidden="true">{tierMeta.emoji}</span>
+                            {award.tier === 'gold' ? (
+                              <Trophy className="w-5 h-5" />
+                            ) : award.tier === 'silver' ? (
+                              <Award className="w-5 h-5" />
+                            ) : (
+                              <Medal className="w-5 h-5" />
+                            )}
                           </div>
                           <div
                             className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center border-2 border-white ${
@@ -195,13 +226,18 @@ export const AwardsModal: React.FC<AwardsModalProps> = ({ profile, onClose }) =>
                             {award.title}
                           </div>
                           <div
-                            className={`text-[10px] font-bold mt-0.5 font-mono-num ${
+                            className={`text-[10px] font-bold mt-0.5 font-mono-num inline-flex items-center justify-center gap-0.5 ${
                               isUnlocked ? style.rewardText : 'text-slate-400'
                             }`}
                           >
-                            {isUnlocked
-                              ? `+${award.rewardCoins} ball ✓`
-                              : `${award.targetCount} · +${award.rewardCoins}`}
+                            {isUnlocked ? (
+                              <>
+                                <span>+{award.rewardCoins} ball</span>
+                                <Check className="w-3 h-3 stroke-[3]" />
+                              </>
+                            ) : (
+                              `${award.targetCount} · +${award.rewardCoins}`
+                            )}
                           </div>
                         </div>
                       </div>
@@ -233,7 +269,10 @@ export const AwardsModal: React.FC<AwardsModalProps> = ({ profile, onClose }) =>
                     </>
                   ) : (
                     <div className="flex items-center justify-between gap-2 text-xs font-bold text-emerald-700 py-0.5">
-                      <span>🌟 Barcha 3 ta medal qo&apos;lga kiritildi!</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        Barcha 3 ta medal qo&apos;lga kiritildi!
+                      </span>
                       <span className="font-mono-num">
                         {currentVal} {cat.unitLabel}
                       </span>
@@ -299,10 +338,16 @@ export const AwardCelebrationPopup: React.FC<AwardCelebrationPopupProps> = ({
           <div className="px-6 py-6 flex flex-col items-center gap-4">
             {/* Spinning Celebratory Medal Emblem */}
             <div
-              className={`w-24 h-24 rounded-full ${style.medalBg} ring-8 ${style.celebrationRing} flex items-center justify-center text-5xl animate-[spin_0.95s_ease-out_1]`}
+              className={`w-24 h-24 rounded-full ${style.medalBg} ring-8 ${style.celebrationRing} flex items-center justify-center animate-[spin_0.95s_ease-out_1]`}
               aria-hidden="true"
             >
-              {tierMeta.emoji}
+              {award.tier === 'gold' ? (
+                <Trophy className="w-12 h-12" />
+              ) : award.tier === 'silver' ? (
+                <Award className="w-12 h-12" />
+              ) : (
+                <Medal className="w-12 h-12" />
+              )}
             </div>
 
             <div>

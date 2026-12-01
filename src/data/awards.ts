@@ -18,7 +18,7 @@ export const AWARD_CATEGORIES: AwardCategoryMeta[] = [
     id: 'cleanliness',
     title: 'Ozodalik va Poklik',
     subtitle: "Maktab yo'laklarini ozoda saqlash",
-    emoji: '♻️',
+    emoji: '🌱',
     statKey: 'trashCollected',
     unitLabel: 'ta chiqindi',
     accentColor: '#059669',
@@ -30,7 +30,7 @@ export const AWARD_CATEGORIES: AwardCategoryMeta[] = [
     id: 'greeting',
     title: 'Odob va Salomlashish',
     subtitle: 'Ustozlarga hurmat va shirin salom',
-    emoji: '✋',
+    emoji: '👋',
     statKey: 'greetingsGiven',
     unitLabel: 'marta salom',
     accentColor: '#D97706',
@@ -66,7 +66,7 @@ export const AWARD_CATEGORIES: AwardCategoryMeta[] = [
     id: 'sport',
     title: 'Sport va Chaqqonlik',
     subtitle: "Jismoniy tarbiya va sport zali a'lo darslari",
-    emoji: '🏅',
+    emoji: '🏆',
     statKey: 'sportCompleted',
     unitLabel: "ta a'lo dars",
     accentColor: '#0284C7',
@@ -80,9 +80,9 @@ export const AWARD_TIER_META: Record<
   AwardTier,
   { label: string; emoji: string; rewardCoins: number }
 > = {
-  bronze: { label: 'Bronza', emoji: '🥉', rewardCoins: 20 },
-  silver: { label: 'Kumush', emoji: '🥈', rewardCoins: 50 },
-  gold: { label: 'Oltin', emoji: '🥇', rewardCoins: 100 },
+  bronze: { label: 'Bronza', emoji: '⭐', rewardCoins: 20 },
+  silver: { label: 'Kumush', emoji: '🌟', rewardCoins: 50 },
+  gold: { label: 'Oltin', emoji: '🏆', rewardCoins: 100 },
 };
 
 export const ALL_AWARDS: AwardDefinition[] = [

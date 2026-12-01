@@ -3,14 +3,17 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   Atom,
   Award,
+  Check,
   CheckCircle2,
   Clock,
   Coins,
   Droplet,
   Flame,
   Globe,
+  GraduationCap,
   Heart,
   Leaf,
+  Lightbulb,
   Play,
   RotateCcw,
   Square,
@@ -474,26 +477,24 @@ const CrocCompareStage: React.FC<{
                 {/* Sparkle Stars when solved */}
                 {isCorrect && (
                   <>
-                    <motion.text
-                      x="18"
-                      y="26"
-                      fontSize="20"
+                    <motion.path
+                      d="M18,10 L20.5,17.5 L28,20 L20.5,22.5 L18,30 L15.5,22.5 L8,20 L15.5,17.5 Z"
+                      fill="#FACC15"
+                      stroke="#D97706"
+                      strokeWidth="1.2"
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: [0, 1.3, 1], opacity: 1, rotate: [0, 18, 0] }}
                       transition={{ duration: 0.45 }}
-                    >
-                      ✨
-                    </motion.text>
-                    <motion.text
-                      x="124"
-                      y="24"
-                      fontSize="20"
+                    />
+                    <motion.polygon
+                      points="128,8 131,15 138,16 133,21 134,28 128,24 122,28 123,21 118,16 125,15"
+                      fill="#FDE047"
+                      stroke="#CA8A04"
+                      strokeWidth="1.2"
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: [0, 1.3, 1], opacity: 1, rotate: [0, -18, 0] }}
                       transition={{ duration: 0.45, delay: 0.08 }}
-                    >
-                      ⭐
-                    </motion.text>
+                    />
                   </>
                 )}
               </svg>
@@ -642,7 +643,14 @@ const ScaleBalanceStage: React.FC<{
                 : 'bg-white text-slate-900 border-amber-300'
             }`}
           >
-            {isSolved ? equationLabel.replace('?', String(unknownValue)) + ' ✓' : equationLabel}
+            {isSolved ? (
+              <span className="inline-flex items-center gap-1">
+                {equationLabel.replace('?', String(unknownValue))}
+                <Check className="w-4 h-4" />
+              </span>
+            ) : (
+              equationLabel
+            )}
           </span>
         </div>
 
@@ -726,8 +734,9 @@ const ScaleBalanceStage: React.FC<{
                   />
                   {/* Count Plate under Left Dish */}
                   <rect x="-26" y="94" width="52" height="24" rx="8" fill="#FFFFFF" stroke="#D97706" strokeWidth="2" />
+                  <circle cx="-11" cy="106" r="6" fill="#FACC15" stroke="#B45309" strokeWidth="1.5" />
                   <text
-                    x="0"
+                    x="7"
                     y="111"
                     textAnchor="middle"
                     className="font-mono-num"
@@ -735,7 +744,7 @@ const ScaleBalanceStage: React.FC<{
                     fontWeight="900"
                     fill="#0F172A"
                   >
-                    🪙 {leftTotal}
+                    {leftTotal}
                   </text>
                 </motion.g>
               </g>
@@ -855,26 +864,24 @@ const ScaleBalanceStage: React.FC<{
           {/* Celebration Sparkles on Balance */}
           {isSolved && (
             <>
-              <motion.text
-                x="194"
-                y="42"
-                fontSize="20"
+              <motion.path
+                d="M194,24 L196.5,31.5 L204,34 L196.5,36.5 L194,44 L191.5,36.5 L184,34 L191.5,31.5 Z"
+                fill="#FACC15"
+                stroke="#D97706"
+                strokeWidth="1.2"
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: [0, 1.3, 1], opacity: 1 }}
                 transition={{ delay: 0.2 }}
-              >
-                ✨
-              </motion.text>
-              <motion.text
-                x="266"
-                y="42"
-                fontSize="20"
+              />
+              <motion.polygon
+                points="276,24 279,31 286,32 281,37 282,44 276,40 270,44 271,37 266,32 273,31"
+                fill="#FDE047"
+                stroke="#CA8A04"
+                strokeWidth="1.2"
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: [0, 1.3, 1], opacity: 1 }}
                 transition={{ delay: 0.28 }}
-              >
-                ⭐
-              </motion.text>
+              />
               <motion.text
                 x="240"
                 y="150"
@@ -1093,8 +1100,11 @@ const FruitBasketStage: React.FC<{
         <div className="flex items-center justify-between gap-2 px-3.5 pt-2.5">
           <div className="text-xs font-bold text-emerald-950/85">
             {mode === 'add' ? (
-              <span>
-                🍎 {a} ta qizil + 🟡 {b} ta sariq — har birini bosib savatga ter!
+              <span className="inline-flex items-center flex-wrap gap-1">
+                <span className="inline-block w-3 h-3 rounded-full bg-rose-500 border border-rose-700" />
+                <span>{a} ta qizil +</span>
+                <span className="inline-block w-3 h-3 rounded-full bg-amber-400 border border-amber-600" />
+                <span>{b} ta sariq — har birini bosib savatga ter!</span>
               </span>
             ) : (
               <span>
@@ -1370,25 +1380,23 @@ const FruitBasketStage: React.FC<{
           {/* Celebration Stars on Win */}
           {isSolved && (
             <>
-              <motion.text
-                x="146"
-                y="216"
-                fontSize="24"
+              <motion.polygon
+                points="158,196 161,203 168,204 163,209 164,216 158,212 152,216 153,209 148,204 155,203"
+                fill="#FDE047"
+                stroke="#CA8A04"
+                strokeWidth="1.2"
                 initial={{ scale: 0 }}
                 animate={{ scale: [0, 1.35, 1] }}
-              >
-                ⭐
-              </motion.text>
-              <motion.text
-                x="352"
-                y="216"
-                fontSize="24"
+              />
+              <motion.path
+                d="M362,196 L364.5,203.5 L372,206 L364.5,208.5 L362,216 L359.5,208.5 L352,206 L359.5,203.5 Z"
+                fill="#FACC15"
+                stroke="#D97706"
+                strokeWidth="1.2"
                 initial={{ scale: 0 }}
                 animate={{ scale: [0, 1.35, 1] }}
                 transition={{ delay: 0.08 }}
-              >
-                ✨
-              </motion.text>
+              />
             </>
           )}
         </svg>
@@ -1399,8 +1407,17 @@ const FruitBasketStage: React.FC<{
         <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-200 px-4 py-3 flex items-center justify-between gap-3">
           <div className="font-mono-num text-lg sm:text-xl font-black text-emerald-950">
             {a} + {b} ={' '}
-            <span className={isSolved ? 'text-emerald-600' : 'text-amber-600'}>
-              {pluckedOrder.length === a + b ? `${a + b} ✓` : pluckedOrder.length > 0 ? pluckedOrder.length : '?'}
+            <span className={isSolved ? 'text-emerald-600 inline-flex items-center gap-1' : 'text-amber-600'}>
+              {pluckedOrder.length === a + b ? (
+                <>
+                  <span>{a + b}</span>
+                  <Check className="w-4 h-4" />
+                </>
+              ) : pluckedOrder.length > 0 ? (
+                pluckedOrder.length
+              ) : (
+                '?'
+              )}
             </span>
           </div>
           <div className="text-xs sm:text-sm font-bold text-emerald-800">
@@ -1929,7 +1946,10 @@ const MathMiniGame: React.FC<{
             </span>
           </>
         ) : teacherNote?.kind === 'hint' ? (
-          <span>💛 Ustoz maslahati: {teacherNote.text}</span>
+          <>
+            <Lightbulb className="w-5 h-5 text-amber-600 shrink-0" />
+            <span>Ustoz maslahati: {teacherNote.text}</span>
+          </>
         ) : teacherNote?.kind === 'praise' ? (
           <>
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -2153,7 +2173,9 @@ const EnglishMiniGame: React.FC<{
             </>
           ) : teacherHint ? (
             <>
-              <span className="text-2xl leading-none shrink-0" aria-hidden="true">👩‍🏫</span>
+              <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700 shrink-0" aria-hidden="true">
+                <GraduationCap className="w-5 h-5" />
+              </div>
               <div className="leading-snug">
                 <div className="text-xs font-extrabold text-amber-800">Teacher Malika maslahati:</div>
                 <div className="text-xs sm:text-sm font-semibold text-amber-950 mt-0.5">
@@ -2206,7 +2228,7 @@ const EnglishMiniGame: React.FC<{
                   type="button"
                   disabled={isMatched}
                   onClick={() => setSelectedUz(p.uz)}
-                  className={`w-full py-3.5 px-4 rounded-xl border-2 font-semibold text-sm sm:text-base text-left transition-all cursor-pointer ${
+                  className={`w-full py-3.5 px-4 rounded-xl border-2 font-semibold text-sm sm:text-base text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
                     isMatched
                       ? 'bg-emerald-50 border-emerald-400 text-emerald-700 opacity-75 cursor-default'
                       : isSelected
@@ -2214,7 +2236,8 @@ const EnglishMiniGame: React.FC<{
                       : 'bg-white border-slate-200 hover:border-emerald-400 text-slate-800'
                   }`}
                 >
-                  {p.uz} {isMatched && '✓'}
+                  <span>{p.uz}</span>
+                  {isMatched && <Check className="w-4 h-4 shrink-0" />}
                 </button>
               );
             })}
@@ -2234,7 +2257,7 @@ const EnglishMiniGame: React.FC<{
                   type="button"
                   disabled={isMatched || !selectedUz}
                   onClick={() => handleSelectEn(enWord)}
-                  className={`w-full py-3.5 px-4 rounded-xl border-2 font-semibold text-sm sm:text-base text-left transition-all ${
+                  className={`w-full py-3.5 px-4 rounded-xl border-2 font-semibold text-sm sm:text-base text-left transition-all flex items-center justify-between gap-2 ${
                     isMatched
                       ? 'bg-emerald-50 border-emerald-400 text-emerald-700 opacity-75 cursor-default'
                       : isWrong
@@ -2244,7 +2267,8 @@ const EnglishMiniGame: React.FC<{
                       : 'bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed'
                   }`}
                 >
-                  {enWord} {isMatched && '✓'}
+                  <span>{enWord}</span>
+                  {isMatched && <Check className="w-4 h-4 shrink-0" />}
                 </button>
               );
             })}
@@ -2476,7 +2500,9 @@ const CsMiniGame: React.FC<{
             </>
           ) : teacherHint ? (
             <>
-              <span className="text-2xl leading-none shrink-0" aria-hidden="true">👩‍🏫</span>
+              <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700 shrink-0" aria-hidden="true">
+                <GraduationCap className="w-5 h-5" />
+              </div>
               <div className="leading-snug">
                 <div className="text-xs font-extrabold text-amber-800">Ustoz maslahati:</div>
                 <div className="text-xs sm:text-sm font-semibold text-amber-950 mt-0.5">
@@ -2829,7 +2855,9 @@ const ScienceMiniGame: React.FC<{
             </>
           ) : teacherHint ? (
             <>
-              <span className="text-2xl leading-none shrink-0" aria-hidden="true">👩‍🏫</span>
+              <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700 shrink-0" aria-hidden="true">
+                <GraduationCap className="w-5 h-5" />
+              </div>
               <div className="leading-snug">
                 <div className="text-xs font-extrabold text-amber-800">Ustoz maslahati:</div>
                 <div className="text-xs sm:text-sm font-semibold text-amber-950 mt-0.5">{teacherHint}</div>
@@ -3053,7 +3081,9 @@ const PeMiniGame: React.FC<{
           </>
         ) : teacherHint ? (
           <>
-            <span className="text-2xl leading-none shrink-0" aria-hidden="true">👨‍🏫</span>
+            <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700 shrink-0" aria-hidden="true">
+              <GraduationCap className="w-5 h-5" />
+            </div>
             <div className="leading-snug">
               <div className="text-xs font-extrabold text-amber-800">Ustoz Rustam maslahati:</div>
               <div className="text-xs sm:text-sm font-semibold text-amber-950 mt-0.5">{teacherHint}</div>
@@ -3448,7 +3478,7 @@ const AlifbeMiniGame: React.FC<{
           className="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-md border-b-4 border-amber-600 flex items-center gap-2 cursor-pointer transition-transform"
         >
           <Volume2 className="w-5 h-5" />
-          <span>🔊 Eshitish</span>
+          <span>Eshitish</span>
         </button>
       </div>
 

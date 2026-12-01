@@ -6,12 +6,22 @@ import {
   ArrowRight,
   ArrowUp,
   Check,
+  CheckCircle2,
+  ChefHat,
   Delete,
+  HelpCircle,
+  Keyboard,
+  Monitor,
+  Mouse,
   Play,
   RotateCcw,
+  RotateCw,
   Search,
+  Server,
   Sparkles,
   Volume2,
+  Wrench,
+  XCircle,
 } from 'lucide-react';
 import type { CsInteractiveRound } from '../data/curriculum';
 import { soundEngine } from '../utils/sound';
@@ -74,8 +84,8 @@ export const SensesSorterStage: React.FC<CsGrade1StageProps> = ({
       onStepMistake?.(
         round.teacherHint ||
           (data.targetSense === 'ear'
-            ? 'Bu tovush axboroti! Tovushlarni 👂 Quloqimiz bilan eshitamiz!'
-            : 'Bu rang va shakl axboroti! Ularni 👁️ Ko‘zimiz bilan ko‘ramiz!')
+            ? 'Bu tovush axboroti! Tovushlarni Quloqimiz bilan eshitamiz!'
+            : 'Bu rang va shakl axboroti! Ularni Ko‘zimiz bilan ko‘ramiz!')
       );
       window.setTimeout(() => setWrongSense(null), 550);
     }
@@ -172,7 +182,7 @@ export const SensesSorterStage: React.FC<CsGrade1StageProps> = ({
         {(
           [
             { id: 'ear', emoji: '👂', title: 'Quloq', sub: 'Tovush (Eshitish)' },
-            { id: 'eye', emoji: '👁️', title: 'Ko‘z', sub: 'Rasm (Ko‘rish)' },
+            { id: 'eye', emoji: '👀', title: 'Ko‘z', sub: 'Rasm (Ko‘rish)' },
           ] as const
         ).map((s) => {
           const isRight = solved && s.id === data.targetSense;
@@ -211,7 +221,7 @@ export const SensesSorterStage: React.FC<CsGrade1StageProps> = ({
 const CONVEYOR_SENSES = [
   { id: 'tongue', emoji: '👅', label: 'Til', sub: 'Ta’m bilish', bg: 'from-rose-50 to-pink-100 border-rose-300' },
   { id: 'nose', emoji: '👃', label: 'Burun', sub: 'Hidlash', bg: 'from-amber-50 to-yellow-100 border-amber-300' },
-  { id: 'hand', emoji: '✋', label: 'Teri / Qo‘l', sub: 'Ushlab sezish', bg: 'from-sky-50 to-cyan-100 border-sky-300' },
+  { id: 'hand', emoji: '👋', label: 'Teri / Qo‘l', sub: 'Ushlab sezish', bg: 'from-sky-50 to-cyan-100 border-sky-300' },
 ] as const;
 
 export const TasteConveyorStage: React.FC<CsGrade1StageProps> = ({
@@ -347,7 +357,7 @@ export const TasteConveyorStage: React.FC<CsGrade1StageProps> = ({
 };
 
 // =========================================================================
-// 3-DARS: "VAQT MASHINASI (EDI ➔ BO'LDI)" (time_machine)
+// 3-DARS: "VAQT MASHINASI (EDI -> BO'LDI)" (time_machine)
 // =========================================================================
 export const TimeMachineStage: React.FC<CsGrade1StageProps> = ({
   round,
@@ -356,8 +366,8 @@ export const TimeMachineStage: React.FC<CsGrade1StageProps> = ({
   onStepMistake,
 }) => {
   const data = round.timeData ?? {
-    beforeEmoji: '🥚',
-    beforeLabel: 'Tuxum',
+    beforeEmoji: '🐣',
+    beforeLabel: 'Jo‘ja',
     machineEmoji: '⏳',
     machineLabel: 'Vaqt mashinasi',
     afterChoices: [],
@@ -390,7 +400,7 @@ export const TimeMachineStage: React.FC<CsGrade1StageProps> = ({
             <span className="text-xs font-bold">{data.beforeLabel}</span>
           </div>
 
-          <span className="text-lg font-black text-amber-400">➔</span>
+          <ArrowRight className="w-5 h-5 text-amber-400 shrink-0" />
 
           {/* CENTER TIME MACHINE */}
           <motion.div
@@ -402,7 +412,7 @@ export const TimeMachineStage: React.FC<CsGrade1StageProps> = ({
             <span className="text-[10px] font-black leading-tight mt-0.5">{data.machineLabel}</span>
           </motion.div>
 
-          <span className="text-lg font-black text-amber-400">➔</span>
+          <ArrowRight className="w-5 h-5 text-amber-400 shrink-0" />
 
           {/* AFTER Pod */}
           <motion.div
@@ -414,8 +424,8 @@ export const TimeMachineStage: React.FC<CsGrade1StageProps> = ({
             }`}
           >
             <span className="text-[11px] font-extrabold text-emerald-300">KEYIN (BO‘LDI)</span>
-            <span className="text-4xl leading-none">
-              {solved && correctChoice ? correctChoice.emoji : '❓'}
+            <span className="text-4xl leading-none flex items-center justify-center min-h-[36px]">
+              {solved && correctChoice ? correctChoice.emoji : <HelpCircle className="w-8 h-8 text-amber-300" />}
             </span>
             <span className="text-xs font-bold">
               {solved && correctChoice ? correctChoice.label : 'Nima bo‘ldi?'}
@@ -466,7 +476,7 @@ export const ChefAlgoStage: React.FC<CsGrade1StageProps> = ({
 }) => {
   const data = round.chefData ?? {
     recipeTitle: 'Choy damlash algoritmi',
-    resultEmoji: '🍵✨',
+    resultEmoji: '🍵',
     resultLabel: 'Mazali choy tayyor!',
     steps: [],
   };
@@ -510,7 +520,10 @@ export const ChefAlgoStage: React.FC<CsGrade1StageProps> = ({
       {/* Kitchen Algorithm Pipeline */}
       <div className="rounded-2xl bg-gradient-to-b from-amber-50 via-orange-50 to-white border-2 border-amber-200 p-4 space-y-3">
         <div className="flex items-center justify-between text-xs font-bold text-amber-900">
-          <span>👨‍🍳 {data.recipeTitle}</span>
+          <span className="inline-flex items-center gap-1.5">
+            <ChefHat className="w-4 h-4 text-amber-700 shrink-0" />
+            <span>{data.recipeTitle}</span>
+          </span>
           <span className="font-mono-num">{solved ? data.resultLabel : `${placedIds.length} / ${data.steps.length}`}</span>
         </div>
 
@@ -543,7 +556,7 @@ export const ChefAlgoStage: React.FC<CsGrade1StageProps> = ({
                   )}
                 </motion.div>
                 {idx < data.steps.length - 1 && (
-                  <span className="text-base sm:text-xl font-black text-amber-500">➔</span>
+                  <ArrowRight className="w-5 h-5 text-amber-500 shrink-0" />
                 )}
               </React.Fragment>
             );
@@ -747,7 +760,7 @@ export const DroneFlightStage: React.FC<CsGrade1StageProps> = ({
     gridSize: 4,
     start: { x: 1, y: 3 },
     target: { x: 2, y: 1 },
-    missionText: '2 qadam ⬆️ TEPAGA va 1 qadam ➡️ O‘NGGA uchir!',
+    missionText: '2 qadam TEPAGA va 1 qadam O‘NGGA uchir!',
   };
 
   const [pos, setPos] = useState(data.start);
@@ -1028,10 +1041,11 @@ export const ShortPathStage: React.FC<CsGrade1StageProps> = ({
             <circle key={`b-${idx}`} cx={36 + p.x * cellW} cy={24 + p.y * cellH} r="6.5" fill="#EA580C" stroke="#FFFFFF" strokeWidth="2" />
           ))}
 
-          {/* Juicy Carrot Goal */}
-          <text x={36 + carrotCell.x * cellW} y={32 + carrotCell.y * cellH} textAnchor="middle" fontSize="28">
-            🥕
-          </text>
+          {/* Juicy Carrot Goal SVG */}
+          <g transform={`translate(${36 + carrotCell.x * cellW}, ${24 + carrotCell.y * cellH})`}>
+            <path d="M-2,-15 C-7,-20 -3,-22 0,-15 C3,-22 7,-20 2,-15 Z" fill="#16A34A" />
+            <polygon points="-7,-13 7,-13 0,14" fill="#F97316" stroke="#C2410C" strokeWidth="1.5" strokeLinejoin="round" />
+          </g>
 
           {/* Animated Hopping Bunny */}
           <motion.g
@@ -1112,10 +1126,16 @@ function turnLeft(d: RobotDir): RobotDir {
   return order[(order.indexOf(d) + 3) % 4];
 }
 
-const CMD_META: Record<MazeCmd, { emoji: string; label: string; color: string }> = {
-  forward: { emoji: '⬆️', label: 'Oldinga', color: 'bg-blue-600 border-blue-800 text-white' },
-  right: { emoji: '↪️', label: 'O‘ngga buril', color: 'bg-amber-500 border-amber-700 text-slate-950' },
-  left: { emoji: '↩️', label: 'Chapga buril', color: 'bg-violet-600 border-violet-800 text-white' },
+const CMD_META: Record<MazeCmd, { label: string; color: string }> = {
+  forward: { label: 'Oldinga', color: 'bg-blue-600 border-blue-800 text-white' },
+  right: { label: 'O‘ngga buril', color: 'bg-amber-500 border-amber-700 text-slate-950' },
+  left: { label: 'Chapga buril', color: 'bg-violet-600 border-violet-800 text-white' },
+};
+
+const MazeCmdIcon: React.FC<{ cmd: MazeCmd; className?: string }> = ({ cmd, className = 'w-4 h-4' }) => {
+  if (cmd === 'forward') return <ArrowUp className={className} />;
+  if (cmd === 'right') return <RotateCw className={className} />;
+  return <RotateCcw className={className} />;
 };
 
 export const RobotMazeStage: React.FC<CsGrade1StageProps> = ({
@@ -1129,7 +1149,7 @@ export const RobotMazeStage: React.FC<CsGrade1StageProps> = ({
     start: { x: 1, y: 3, dir: 'up' as RobotDir },
     flag: { x: 2, y: 1 },
     walls: [{ x: 2, y: 2 }],
-    hintFormula: '⬆️ ➔ ⬆️ ➔ ↪️ O‘ngga ➔ ⬆️',
+    hintFormula: 'Oldinga -> Oldinga -> O‘ngga -> Oldinga',
   };
 
   const [program, setProgram] = useState<MazeCmd[]>([]);
@@ -1238,9 +1258,13 @@ export const RobotMazeStage: React.FC<CsGrade1StageProps> = ({
                       strokeWidth="2"
                     />
                     {wall && (
-                      <text x={4 + gx * cellSize + 21} y={4 + gy * cellSize + 28} textAnchor="middle" fontSize="20">
-                        🧱
-                      </text>
+                      <g transform={`translate(${4 + gx * cellSize + 8}, ${4 + gy * cellSize + 10})`}>
+                        <rect x="0" y="0" width="26" height="22" rx="3" fill="#B45309" stroke="#78350F" strokeWidth="1.5" />
+                        <line x1="0" y1="11" x2="26" y2="11" stroke="#FDE68A" strokeWidth="1.2" opacity="0.65" />
+                        <line x1="13" y1="0" x2="13" y2="11" stroke="#FDE68A" strokeWidth="1.2" opacity="0.65" />
+                        <line x1="7" y1="11" x2="7" y2="22" stroke="#FDE68A" strokeWidth="1.2" opacity="0.65" />
+                        <line x1="20" y1="11" x2="20" y2="22" stroke="#FDE68A" strokeWidth="1.2" opacity="0.65" />
+                      </g>
                     )}
                     {flag && (
                       <text x={4 + gx * cellSize + 21} y={4 + gy * cellSize + 29} textAnchor="middle" fontSize="22">
@@ -1287,7 +1311,7 @@ export const RobotMazeStage: React.FC<CsGrade1StageProps> = ({
                   onClick={() => handleAddCmd(cmd)}
                   className={`min-h-[56px] rounded-xl border-b-4 px-2 py-1.5 flex flex-col items-center justify-center gap-0.5 font-extrabold text-xs cursor-pointer active:scale-95 transition-transform ${meta.color}`}
                 >
-                  <span className="text-lg leading-none">{meta.emoji}</span>
+                  <MazeCmdIcon cmd={cmd} className="w-5 h-5" />
                   <span className="whitespace-nowrap">{meta.label}</span>
                 </button>
               );
@@ -1315,7 +1339,7 @@ export const RobotMazeStage: React.FC<CsGrade1StageProps> = ({
                         : 'bg-white text-slate-800 border-slate-300'
                     }`}
                   >
-                    <span>{CMD_META[cmd].emoji}</span>
+                    <MazeCmdIcon cmd={cmd} className="w-3.5 h-3.5" />
                     <span>{CMD_META[cmd].label}</span>
                   </span>
                 ))
@@ -1372,11 +1396,18 @@ export const RobotMazeStage: React.FC<CsGrade1StageProps> = ({
 // 9-DARS: "KOMPYUTER QISMLARI KONSTRUKTORI" (pc_builder)
 // =========================================================================
 const PC_PARTS = [
-  { id: 'monitor', emoji: '🖥️', label: 'Monitor', role: 'Ko‘rish uchun' },
-  { id: 'cpu', emoji: '🗄️', label: 'Tizim bloki', role: 'Miya / Protsessor' },
-  { id: 'keyboard', emoji: '⌨️', label: 'Klaviatura', role: 'Yozish uchun' },
-  { id: 'mouse', emoji: '🖱️', label: 'Sichqoncha', role: 'Ko‘rsatish uchun' },
+  { id: 'monitor', label: 'Monitor', role: 'Ko‘rish uchun' },
+  { id: 'cpu', label: 'Tizim bloki', role: 'Miya / Protsessor' },
+  { id: 'keyboard', label: 'Klaviatura', role: 'Yozish uchun' },
+  { id: 'mouse', label: 'Sichqoncha', role: 'Ko‘rsatish uchun' },
 ] as const;
+
+const PcPartIcon: React.FC<{ id: string; className?: string }> = ({ id, className = 'w-6 h-6' }) => {
+  if (id === 'monitor') return <Monitor className={className} />;
+  if (id === 'cpu') return <Server className={className} />;
+  if (id === 'keyboard') return <Keyboard className={className} />;
+  return <Mouse className={className} />;
+};
 
 export const PcBuilderStage: React.FC<CsGrade1StageProps> = ({
   round,
@@ -1403,7 +1434,7 @@ export const PcBuilderStage: React.FC<CsGrade1StageProps> = ({
       soundEngine.playScaleBalance();
       onSolve();
     } else {
-      onStepSuccess?.(`${meta?.emoji} ${meta?.label} o‘rnatildi! (${next.length} / 4)`);
+      onStepSuccess?.(`${meta?.label} o‘rnatildi! (${next.length} / 4)`);
     }
   };
 
@@ -1425,9 +1456,28 @@ export const PcBuilderStage: React.FC<CsGrade1StageProps> = ({
       {/* Interactive Computer Desk SVG */}
       <div className="rounded-2xl bg-gradient-to-b from-slate-100 via-sky-50 to-amber-100/70 border-2 border-sky-200 px-3 pt-2.5 pb-3 select-none">
         <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1 px-1">
-          <span>{isAssemble ? '🛠️ Kompyuter stoli' : '🖱️ Kerakli qismni to‘g‘ridan-to‘g‘ri bos!'}</span>
-          <span className="font-mono-num text-emerald-700">
-            {allOn ? '🟢 Kompyuter yoniq!' : `${installed.length} / 4 ulandi`}
+          <span className="inline-flex items-center gap-1.5">
+            {isAssemble ? (
+              <>
+                <Wrench className="w-4 h-4 text-slate-600" />
+                <span>Kompyuter stoli</span>
+              </>
+            ) : (
+              <>
+                <Mouse className="w-4 h-4 text-sky-600" />
+                <span>Kerakli qismni to‘g‘ridan-to‘g‘ri bos!</span>
+              </>
+            )}
+          </span>
+          <span className="font-mono-num text-emerald-700 inline-flex items-center gap-1.5">
+            {allOn ? (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
+                <span>Kompyuter yoniq!</span>
+              </>
+            ) : (
+              `${installed.length} / 4 ulandi`
+            )}
           </span>
         </div>
 
@@ -1462,14 +1512,14 @@ export const PcBuilderStage: React.FC<CsGrade1StageProps> = ({
                 <rect x="10" y="10" width="134" height="76" rx="6" fill={allOn ? '#38BDF8' : '#334155'} />
                 {allOn ? (
                   <>
-                    <text x="77" y="45" textAnchor="middle" fontSize="22">😊✨</text>
+                    <text x="77" y="45" textAnchor="middle" fontSize="22">😊</text>
                     <text x="77" y="68" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#0F172A">
                       Xush kelibsiz!
                     </text>
                   </>
                 ) : (
                   <text x="77" y="54" textAnchor="middle" fontSize="11" fontWeight="700" fill="#94A3B8">
-                    Monitor ulandi ✓
+                    Monitor ulandi
                   </text>
                 )}
               </motion.g>
@@ -1477,7 +1527,7 @@ export const PcBuilderStage: React.FC<CsGrade1StageProps> = ({
               <g>
                 <rect x="0" y="0" width="154" height="98" rx="12" fill="#FFFFFF" opacity="0.6" stroke="#94A3B8" strokeWidth="2.5" strokeDasharray="7 5" />
                 <text x="77" y="54" textAnchor="middle" fontSize="13" fontWeight="800" fill="#64748B">
-                  🖥️ Monitor joyi
+                  Monitor joyi
                 </text>
               </g>
             )}
@@ -1512,7 +1562,7 @@ export const PcBuilderStage: React.FC<CsGrade1StageProps> = ({
               <g>
                 <rect x="0" y="0" width="82" height="130" rx="10" fill="#FFFFFF" opacity="0.6" stroke="#94A3B8" strokeWidth="2.5" strokeDasharray="7 5" />
                 <text x="41" y="64" textAnchor="middle" fontSize="11" fontWeight="800" fill="#64748B">
-                  🗄️ Tizim
+                  Tizim
                 </text>
                 <text x="41" y="79" textAnchor="middle" fontSize="11" fontWeight="800" fill="#64748B">
                   bloki
@@ -1548,7 +1598,7 @@ export const PcBuilderStage: React.FC<CsGrade1StageProps> = ({
               <g>
                 <rect x="0" y="0" width="156" height="28" rx="7" fill="#FFFFFF" opacity="0.6" stroke="#94A3B8" strokeWidth="2" strokeDasharray="6 4" />
                 <text x="78" y="18" textAnchor="middle" fontSize="11" fontWeight="800" fill="#64748B">
-                  ⌨️ Klaviatura
+                  Klaviatura
                 </text>
               </g>
             )}
@@ -1577,7 +1627,9 @@ export const PcBuilderStage: React.FC<CsGrade1StageProps> = ({
             ) : (
               <g>
                 <rect x="0" y="0" width="44" height="28" rx="12" fill="#FFFFFF" opacity="0.6" stroke="#94A3B8" strokeWidth="2" strokeDasharray="5 4" />
-                <text x="22" y="19" textAnchor="middle" fontSize="13">🖱️</text>
+                <text x="22" y="18" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#64748B">
+                  Sichqon
+                </text>
               </g>
             )}
           </g>
@@ -1605,7 +1657,7 @@ export const PcBuilderStage: React.FC<CsGrade1StageProps> = ({
                   : 'bg-white hover:bg-sky-50 border-sky-300 border-b-sky-500 text-slate-900 active:scale-95'
               }`}
             >
-              <span className="text-2xl leading-none">{p.emoji}</span>
+              <PcPartIcon id={p.id} className="w-6 h-6" />
               <span className="text-xs font-extrabold leading-tight">{p.label}</span>
               <span className={`text-[10px] font-semibold ${isFoundRight || isInstalled || isWrong ? 'text-white/90' : 'text-slate-500'}`}>
                 {p.role}
@@ -1628,7 +1680,7 @@ export const LogicDetectiveStage: React.FC<CsGrade1StageProps> = ({
   onStepMistake,
 }) => {
   const data = round.logicData ?? {
-    illustrationEmoji: '🌙☀️',
+    illustrationEmoji: '🌙🌞',
     statement: '«Quyosh kechasi osmonda porlaydi.»',
     isTrue: false,
   };
@@ -1645,8 +1697,8 @@ export const LogicDetectiveStage: React.FC<CsGrade1StageProps> = ({
       onStepMistake?.(
         round.teacherHint ||
           (data.isTrue
-            ? 'Yaxshilab o‘yla — bu haqiqat! Yashil [✅ ROST] chirog‘ini yoq!'
-            : 'Ehtiyot bo‘l, bu xato fikr! Qizil [❌ YOLG‘ON] chirog‘ini yoq!')
+            ? 'Yaxshilab o‘yla — bu haqiqat! Yashil [ROST] chirog‘ini yoq!'
+            : 'Ehtiyot bo‘l, bu xato fikr! Qizil [YOLG‘ON] chirog‘ini yoq!')
       );
       window.setTimeout(() => setWrongBtn(null), 550);
     }
@@ -1679,7 +1731,7 @@ export const LogicDetectiveStage: React.FC<CsGrade1StageProps> = ({
         )}
       </div>
 
-      {/* 2 Giant Glowing Logic Bulbs: ✅ ROST vs ❌ YOLG'ON */}
+      {/* 2 Giant Glowing Logic Bulbs: ROST vs YOLG'ON */}
       <div className="grid grid-cols-2 gap-3.5">
         <motion.button
           type="button"
@@ -1694,7 +1746,7 @@ export const LogicDetectiveStage: React.FC<CsGrade1StageProps> = ({
               : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-400 border-b-emerald-600 text-emerald-950'
           }`}
         >
-          <span className="text-3xl leading-none">✅</span>
+          <CheckCircle2 className="w-8 h-8 text-emerald-600" />
           <span className="text-lg sm:text-xl font-display font-black tracking-wide">ROST</span>
         </motion.button>
 
@@ -1711,7 +1763,7 @@ export const LogicDetectiveStage: React.FC<CsGrade1StageProps> = ({
               : 'bg-rose-50 hover:bg-rose-100 border-rose-400 border-b-rose-600 text-rose-950'
           }`}
         >
-          <span className="text-3xl leading-none">❌</span>
+          <XCircle className="w-8 h-8 text-rose-600" />
           <span className="text-lg sm:text-xl font-display font-black tracking-wide">YOLG‘ON</span>
         </motion.button>
       </div>
@@ -1723,7 +1775,7 @@ export const LogicDetectiveStage: React.FC<CsGrade1StageProps> = ({
 export const CS_GAME_TITLES: Record<string, string> = {
   senses_sorter: 'Sehrli Durbin va Quloqchin',
   taste_conveyor: 'Sehrli Konveyer',
-  time_machine: "Vaqt Mashinasi (Edi ➔ Bo'ldi)",
+  time_machine: "Vaqt Mashinasi (Edi — Bo'ldi)",
   chef_algo: 'Kichik Oshpaz (Algoritm)',
   cycle_carousel: 'Sehrli Karusel (Tsikl)',
   drone_flight: 'Aqlli Dron Parvozi',

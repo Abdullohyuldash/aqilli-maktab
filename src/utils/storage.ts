@@ -9,6 +9,11 @@ import {
   SubjectId,
 } from '../types';
 import { VALID_AWARD_IDS } from '../data/awards';
+import {
+  createDefaultDailyQuests,
+  sanitizeDailyQuests,
+  syncProfileDailyState,
+} from '../data/gamification';
 
 export const SUBJECT_ORDER: SubjectId[] = ['math', 'english', 'cs', 'science'];
 export const ALL_SUBJECTS: SubjectId[] = ['alifbe', 'math', 'english', 'cs', 'science', 'pe'];
@@ -324,6 +329,12 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   grade: 5,
   shirtColor: SHIRT_COLORS[0].hex,
   coins: 0,
+  xp: 0,
+  streakDays: 1,
+  lastVisitDate: '',
+  streakBonusClaimedDate: '',
+  questsDate: '',
+  dailyQuests: createDefaultDailyQuests(),
   ownedItems: [],
   equipped: {},
   completedLessons: 0,
@@ -380,7 +391,30 @@ export function loadProfile(): PlayerProfile | null {
       )
     );
 
-    return {
+    const cleanCompletedLessons =
+      typeof parsed.completedLessons === 'number' && Number.isFinite(parsed.completedLessons)
+        ? Math.max(0, Math.floor(parsed.completedLessons))
+        : 0;
+
+    const cleanXp =
+      typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) && parsed.xp >= 0
+        ? Math.floor(parsed.xp)
+        : cleanCompletedLessons * 35 +
+          cleanStats.greetingsGiven * 10 +
+          cleanStats.trashCollected * 10 +
+          cleanStats.sportCompleted * 25;
+
+    const cleanStreakDays =
+      typeof parsed.streakDays === 'number' &&
+      Number.isFinite(parsed.streakDays) &&
+      parsed.streakDays >= 1
+        ? Math.floor(parsed.streakDays)
+        : 1;
+
+    const cleanDateStr = (val: unknown): string =>
+      typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : '';
+
+    const hydrated: PlayerProfile = {
       name: typeof parsed.name === 'string' ? parsed.name : '',
       gender: cleanGender,
       grade:
@@ -392,10 +426,15 @@ export function loadProfile(): PlayerProfile | null {
           ? parsed.shirtColor
           : SHIRT_COLORS[0].hex,
       coins: typeof parsed.coins === 'number' && parsed.coins >= 0 ? Math.floor(parsed.coins) : 0,
+      xp: cleanXp,
+      streakDays: cleanStreakDays,
+      lastVisitDate: cleanDateStr(parsed.lastVisitDate),
+      streakBonusClaimedDate: cleanDateStr(parsed.streakBonusClaimedDate),
+      questsDate: cleanDateStr(parsed.questsDate),
+      dailyQuests: sanitizeDailyQuests(parsed.dailyQuests),
       ownedItems: cleanOwned,
       equipped: cleanEquipped,
-      completedLessons:
-        typeof parsed.completedLessons === 'number' ? Math.max(0, parsed.completedLessons) : 0,
+      completedLessons: cleanCompletedLessons,
       subjectCompletions: {
         alifbe: parsed.subjectCompletions?.alifbe ?? 0,
         math: parsed.subjectCompletions?.math ?? 0,
@@ -411,6 +450,8 @@ export function loadProfile(): PlayerProfile | null {
       stats: cleanStats,
       unlockedAwards: cleanUnlockedAwards,
     };
+
+    return syncProfileDailyState(hydrated);
   } catch {
     return null;
   }

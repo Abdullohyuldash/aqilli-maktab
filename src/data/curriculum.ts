@@ -232,6 +232,19 @@ export const WORLD_ZONES: WorldZone[] = [
     facingAngle: 0,
   },
   {
+    id: 'leaderboard',
+    floor: 1,
+    title: 'Eng faol o‘quvchilar',
+    shortTitle: 'Reyting',
+    color: '#D97706',
+    x: -4.25,
+    z: -12.88,
+    triggerX: -4.25,
+    triggerZ: -10.2,
+    triggerRadius: 2.1,
+    facingAngle: 0,
+  },
+  {
     id: 'shop',
     floor: 1,
     title: "Maktab Do'koni",
@@ -1330,13 +1343,13 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'Tenglama yechish',
         explanation:
           "Tenglamada noma'lum x ni topish uchun qo'shilgan sonni tenglikning narigi tomoniga qarama-qarshi ishora bilan o'tkazamiz.",
-        formulaOrRule: 'a·x + b = c  ⇒  x = (c − b) / a',
+        formulaOrRule: 'a·x + b = c => x = (c − b) / a',
         exampleProblem: '3x + 7 = 22 bo‘lsa, x = ?',
         exampleSolution: '3x = 22 − 7 = 15, demak x = 15 ÷ 3 = 5',
         mathRounds: [
-          { prompt: '2x + 6 = 18  ⇒  x = ?', options: ['5', '6', '7', '4'], correctAnswer: '6', hint: '2x = 12', timeLimitSec: 16 },
+          { prompt: '2x + 6 = 18 => x = ?', options: ['5', '6', '7', '4'], correctAnswer: '6', hint: '2x = 12', timeLimitSec: 16 },
           { prompt: '200 ning 15% i nechaga teng?', options: ['25', '30', '35', '40'], correctAnswer: '30', hint: '200 × 0.15', timeLimitSec: 16 },
-          { prompt: '4x − 5 = 19  ⇒  x = ?', options: ['6', '5', '7', '8'], correctAnswer: '6', hint: '4x = 24', timeLimitSec: 16 },
+          { prompt: '4x − 5 = 19 => x = ?', options: ['6', '5', '7', '8'], correctAnswer: '6', hint: '4x = 24', timeLimitSec: 16 },
           { prompt: '3² + 4² = ?', options: ['25', '14', '49', '21'], correctAnswer: '25', hint: '9 + 16', timeLimitSec: 16 },
         ],
       },
@@ -1354,7 +1367,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
           { prompt: 'Asosi 8 sm, balandligi 5 sm uchburchak yuzi?', options: ['20 sm²', '40 sm²', '13 sm²', '25 sm²'], correctAnswer: '20 sm²', hint: '(8 × 5) ÷ 2', timeLimitSec: 16 },
           { prompt: '3/4 + 5/4 = ?', options: ['2', '1.5', '8/8', '2.5'], correctAnswer: '2', hint: '8/4 = 2', timeLimitSec: 16 },
           { prompt: '√81 + √16 = ?', options: ['13', '15', '12', '14'], correctAnswer: '13', hint: '9 + 4', timeLimitSec: 16 },
-          { prompt: '5(x − 2) = 25  ⇒  x = ?', options: ['7', '5', '3', '9'], correctAnswer: '7', hint: 'x - 2 = 5', timeLimitSec: 16 },
+          { prompt: '5(x − 2) = 25 => x = ?', options: ['7', '5', '3', '9'], correctAnswer: '7', hint: 'x - 2 = 5', timeLimitSec: 16 },
         ],
       },
     ],
@@ -1366,7 +1379,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'Viyet teoremasi va logarifm',
         explanation:
           "x² + px + q = 0 kvadrat tenglama ildizlari yig'indisi −p ga, ko'paytmasi esa q ga teng. Logarifm esa daraja ko'rsatkichini topadi.",
-        formulaOrRule: 'x₁ + x₂ = −p,  x₁·x₂ = q  |  logₐ(aⁿ) = n',
+        formulaOrRule: 'x₁ + x₂ = −p, x₁·x₂ = q | logₐ(aⁿ) = n',
         exampleProblem: 'log₂(32) = ?',
         exampleSolution: '2⁵ = 32 bo‘lgani uchun log₂(32) = 5',
         mathRounds: [
@@ -1390,7 +1403,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
           { prompt: 'a₁ = 2, d = 5 bo‘lsa, a₄ = ?', options: ['17', '15', '22', '12'], correctAnswer: '17', hint: '2 + 3×5', timeLimitSec: 16 },
           { prompt: 'log₃(27) = ?', options: ['3', '9', '2', '4'], correctAnswer: '3', hint: '3³ = 27', timeLimitSec: 16 },
           { prompt: 'cos(0°) + sin(90°) = ?', options: ['2', '1', '0', '√2'], correctAnswer: '2', hint: '1 + 1', timeLimitSec: 16 },
-          { prompt: '2ˣ = 64  ⇒  x = ?', options: ['6', '5', '7', '8'], correctAnswer: '6', hint: '2⁶ = 64', timeLimitSec: 16 },
+          { prompt: '2ˣ = 64 => x = ?', options: ['6', '5', '7', '8'], correctAnswer: '6', hint: '2⁶ = 64', timeLimitSec: 16 },
         ],
       },
     ],
@@ -1405,7 +1418,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'Asosiy lug‘at va "is / are"',
         explanation:
           "Ingliz tilida bitta narsa haqida gapirganda 'is', ko'p narsalar haqida gapirganda esa 'are' ishlatiladi.",
-        formulaOrRule: 'It is a book (1 ta)  |  They are books (ko‘p)',
+        formulaOrRule: 'It is a book (1 ta) | They are books (ko‘p)',
         exampleProblem: 'This ___ my red pen.',
         exampleSolution: 'This is my red pen. (Bu mening qizil ruchkam.)',
         englishRounds: [
@@ -1457,7 +1470,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'He / She / It qoidasi',
         explanation:
           "Present Simple zamonida 'he, she, it' olmoshlari bilan fe'l oxiriga -s yoki -es qo'shiladi. O'tgan zamonda esa noto'g'ri fe'llar shakli o'zgaradi.",
-        formulaOrRule: 'She reads every day  |  go → went, see → saw',
+        formulaOrRule: 'She reads every day | go -> went, see -> saw',
         exampleProblem: 'Aziz ___ football after school.',
         exampleSolution: 'Aziz plays football after school.',
         englishRounds: [
@@ -1562,9 +1575,9 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'Algoritm nima?',
         explanation:
           "Algoritm — biror vazifani bajarish uchun aniq tartibda berilgan buyruqlar ro'yxati. Kompyuter buyruqlarni ketma-ket bajaradi.",
-        formulaOrRule: 'Boshlash → 1-qadam → 2-qadam → Tugatish',
+        formulaOrRule: 'Boshlash -> 1-qadam -> 2-qadam -> Tugatish',
         exampleProblem: 'Choy damlash algoritmi tartibi?',
-        exampleSolution: 'Suv qaynatish → Choynakka choy solish → Qaynoq suv quyish → Damlash',
+        exampleSolution: 'Suv qaynatish -> Choynakka choy solish -> Qaynoq suv quyish -> Damlash',
         csRounds: [
           {
             kind: 'order',
@@ -1588,7 +1601,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
           {
             kind: 'choice',
             prompt: "Mantiqiy ketma-ketlikni davom ettiring: 2, 4, 6, 8, ...",
-            codeSnippet: '2 → 4 → 6 → 8 → ?',
+            codeSnippet: '2 -> 4 -> 6 -> 8 -> ?',
             options: ['10', '9', '12', '11'],
             correctAnswer: '10',
             explanation: 'Har bir keyingi son oldingisidan 2 taga katta (+2).',
@@ -1612,7 +1625,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
           {
             kind: 'choice',
             prompt: "1010₂ ikkilik soni o'nlik sanoq sistemasida nechaga teng?",
-            codeSnippet: '8  4  2  1\n1  0  1  0',
+            codeSnippet: '8 4 2 1\n1 0 1 0',
             options: ['10', '12', '8', '6'],
             correctAnswer: '10',
             explanation: '8 + 0 + 2 + 0 = 10.',
@@ -1621,12 +1634,12 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
             kind: 'order',
             prompt: "Ikki sonning yig'indisini chiqaruvchi dastur bloklarini tartiblang:",
             correctSteps: ['a va b ni kiritish', 's = a + b ni hisoblash', 'Natija s ni ekranga chiqarish', 'Dasturni yakunlash'],
-            explanation: 'Kiritish → Qayta ishlash → Chiqarish (IPO modeli).',
+            explanation: 'Kiritish -> Qayta ishlash -> Chiqarish (IPO modeli).',
           },
           {
             kind: 'choice',
             prompt: "Quyidagi sikl necha marta 'Salom' so'zini chiqaradi?",
-            codeSnippet: 'for i in range(4):\n    print("Salom")',
+            codeSnippet: 'for i in range(4):\n print("Salom")',
             options: ['4 marta', '3 marta', '5 marta', '1 marta'],
             correctAnswer: '4 marta',
             explanation: 'range(4) qiymatlari: 0, 1, 2, 3 — jami 4 marta takrorlanadi.',
@@ -1648,7 +1661,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'Boolean Mantiq & Murakkablik',
         explanation:
           "AND (VA) amali faqat ikkala qiymat True bo'lganda True qaytaradi. OR (YOKI) esa kamida bittasi True bo'lsa yetarli. Binary Search saralangan massivda O(log n) tezlikda qidiradi.",
-        formulaOrRule: '(True AND False) = False  |  (True OR False) = True',
+        formulaOrRule: '(True AND False) = False | (True OR False) = True',
         exampleProblem: 'NOT(False) AND (True OR False) = ?',
         exampleSolution: 'True AND True = True',
         csRounds: [
@@ -1701,7 +1714,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: "O'simliklar qanday oziqlanadi?",
         explanation:
           "O'simliklar quyosh nuri, suv va havo yordamida o'ziga ozuqa tayyorlaydi va biz nafas oladigan kislorodni chiqaradi.",
-        formulaOrRule: 'Quyosh nuri + Suv + Havo → Kislorod (O₂)',
+        formulaOrRule: 'Quyosh nuri + Suv + Havo -> Kislorod (O₂)',
         exampleProblem: "Yer sayyorasi qaysi yulduz atrofida aylanadi?",
         exampleSolution: 'Quyosh atrofida aylanadi!',
         scienceRounds: [
@@ -1749,7 +1762,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'Moddalar va Energiya',
         explanation:
           "Suv molekulasi 2 ta vodorod va 1 ta kislorod atomidan (H₂O) tashkil topgan. Ovoz vakuumda tarqalmaydi, lekin yorug'lik tarqaladi.",
-        formulaOrRule: 'Suv = H₂O  |  Tezlik: v = s / t',
+        formulaOrRule: 'Suv = H₂O | Tezlik: v = s / t',
         exampleProblem: 'Odam yuragi qanday vazifani bajaradi?',
         exampleSolution: 'Qonni butun organizm bo‘ylab haydab turadi.',
         scienceRounds: [
@@ -1796,7 +1809,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'Kuch, DNK va Elementlar',
         explanation:
           "Nyutonning 2-qonuniga ko'ra kuch massa va tezlanish ko'paytmasiga teng (F = m·a). Tirik organizmlarning irsiy axboroti DNK molekulasida saqlanadi.",
-        formulaOrRule: 'F = m · a  |  Oltin = Au  |  Temir = Fe',
+        formulaOrRule: 'F = m · a | Oltin = Au | Temir = Fe',
         exampleProblem: 'Massasi 4 kg jismga 3 m/s² tezlanish berish uchun qancha kuch kerak?',
         exampleSolution: 'F = 4 × 3 = 12 N (Nyuton)',
         scienceRounds: [
@@ -1846,7 +1859,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'Badantarbiya va harakat madaniyati',
         explanation:
           "Har bir mashg‘ulot badan qizdirish bilan boshlanadi: bosh, yelka, qo‘l va oyoq mashqlaridan so‘ng estafeta va sakrash o‘yinlari bajariladi.",
-        formulaOrRule: '🏃 Isinish → 🤸 Muvozanat → 🏆 Estafeta',
+        formulaOrRule: '🏃 Isinish -> 🏃 Muvozanat -> 🏆 Estafeta',
         exampleProblem: 'Mashqlarni bajarishdan oldin nima qilishimiz kerak?',
         exampleSolution: 'Avval yengil badantarbiya qilib mushaklarni qizdiramiz!',
         peRounds: [
@@ -1861,8 +1874,8 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
               mode: 'sequence',
               poses: [
                 { id: 'e1', emoji: '🙆', label: 'Bosh va yelka mashqi', countCue: '1-2' },
-                { id: 'e2', emoji: '🤸', label: 'Gavda egilishi', countCue: '3-4' },
-                { id: 'e3', emoji: '🦵', label: 'O‘tirib-turish', countCue: '5-6' },
+                { id: 'e2', emoji: '🏃', label: 'Gavda egilishi', countCue: '3-4' },
+                { id: 'e3', emoji: '🏃', label: 'O‘tirib-turish', countCue: '5-6' },
               ],
             },
           },
@@ -1876,7 +1889,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
             relayData: {
               mode: 'baton_pass',
               runnerEmoji: '🏃',
-              itemEmoji: '🥢',
+              itemEmoji: '🚩',
               itemLabel: 'Estafeta tayoqchasi',
               targetSteps: 6,
             },
@@ -1893,7 +1906,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
               sweetMin: 40,
               sweetMax: 78,
               goalLabel: 'Qum maydonchasi',
-              athleteEmoji: '🦘',
+              athleteEmoji: '🏃',
             },
           },
         ],
@@ -1909,7 +1922,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'Tezkorlik, chidamlilik va aniqlik',
         explanation:
           "5–8-sinflarda qisqa masofaga start texnikasi, estafeta uzatish zonasi, muvozanat va basketbol savatiga aniq tashlash ko‘nikmalari takomillashtiriladi.",
-        formulaOrRule: '⚡ Tez start · 🏀 Aniq tashlash · ⚖️ Muvozanat',
+        formulaOrRule: '💥 Tez start · 🏀 Aniq tashlash · 🎯 Muvozanat',
         exampleProblem: 'Basketbol to‘pini savatga otishda qanday trayektoriya samarali?',
         exampleSolution: 'Yuqoriga yo‘naltirilgan yumshoq yoy trayektoriyasi!',
         peRounds: [
@@ -1922,7 +1935,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
             teacherHint: 'Chap va o‘ng tugmalarni navbatma-navbat tez bos!',
             relayData: {
               mode: 'shuttle_run',
-              runnerEmoji: '🏃‍♂️',
+              runnerEmoji: '🏃',
               itemEmoji: '🏁',
               itemLabel: 'Finish chizig‘i',
               targetSteps: 7,
@@ -1967,7 +1980,7 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
         ruleTitle: 'Kuch, reaksiya va strategiya',
         explanation:
           "Yuqori sinflarda tezkor reaksiya, portlovchi sakrash kuchi, sport o‘yinlari taktikasi hamda intellektual shashka fikrlashi uyg‘unlashtiriladi.",
-        formulaOrRule: '⚡ Reaksiya · 💥 Portlovchi kuch · ♟️ Taktika',
+        formulaOrRule: '💥 Reaksiya · 💥 Portlovchi kuch · 🎯 Taktika',
         exampleProblem: 'Sakrash natijasini yaxshilash uchun qaysi omillar muhim?',
         exampleSolution: 'Oyoq itarilish kuchi, qo‘l siltash tezligi va to‘g‘ri burchak!',
         peRounds: [

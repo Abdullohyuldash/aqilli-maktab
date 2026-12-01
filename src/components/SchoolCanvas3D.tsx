@@ -8,6 +8,7 @@ import {
   EquippedAccessories,
   FloorNumber,
   GymGameSnapshot,
+  LeaderboardRow,
   PlayerGender,
   SubjectId,
   TeacherGreetingPrompt,
@@ -46,6 +47,7 @@ interface SchoolCanvas3DProps {
   activePeLessonIndex: number;
   gymActionToken: number;
   gymSpaceToken: number;
+  leaderboardRows: LeaderboardRow[];
   isPaused: boolean;
   nudgeToken: number;
   elevatorTeleportToken: number;
@@ -107,6 +109,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   activePeLessonIndex,
   gymActionToken,
   gymSpaceToken,
+  leaderboardRows,
   isPaused,
   nudgeToken,
   elevatorTeleportToken,
@@ -144,6 +147,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   const activePeLessonIndexRef = useRef<number>(activePeLessonIndex);
   const gymActionTokenRef = useRef<number>(gymActionToken);
   const gymSpaceTokenRef = useRef<number>(gymSpaceToken);
+  const leaderboardRowsRef = useRef<LeaderboardRow[]>(leaderboardRows);
   const trashPickupTokenRef = useRef<number>(trashPickupToken);
   const onEnterZoneRef = useRef(onEnterZone);
   const onNearbyRef = useRef(onNearbyInactiveZone);
@@ -265,6 +269,13 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     gymSpaceTokenRef.current = gymSpaceToken;
   }, [gymSpaceToken]);
 
+  useEffect(() => {
+    leaderboardRowsRef.current = leaderboardRows;
+    if (!inGym) {
+      worldRef.current?.updateLeaderboardBoard?.(leaderboardRows);
+    }
+  }, [leaderboardRows, inGym, currentFloor, sceneHandle]);
+
   // Swap active world (school floor vs gymnasium)
   useEffect(() => {
     if (!sceneHandle) return;
@@ -320,6 +331,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         controlsRef.current.maxPolarAngle = MAX_POLAR_ANGLE;
       }
       const nextWorld = buildSchoolWorld(currentFloor, maxAnisotropy, castShadow);
+      nextWorld.updateLeaderboardBoard?.(leaderboardRowsRef.current);
       scene.add(nextWorld.group);
       worldRef.current = nextWorld;
 
@@ -491,6 +503,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     // Build initial active floor & player avatar
     const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const initialWorld = buildSchoolWorld(currentFloorRef.current, maxAnisotropy, !isSoftwareGl);
+    initialWorld.updateLeaderboardBoard?.(leaderboardRowsRef.current);
     scene.add(initialWorld.group);
     worldRef.current = initialWorld;
 
@@ -923,6 +936,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
                   z.id === 'elevator' ||
                   z.id === 'shop' ||
                   z.id === 'schedule' ||
+                  z.id === 'leaderboard' ||
                   z.id === 'pe' ||
                   z.id === activeSubjectRef.current
                 ) {

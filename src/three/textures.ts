@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LeaderboardRow } from '../types';
 
 export function createCheckerboardFloorTexture(
   maxAnisotropy: number,
@@ -34,11 +35,88 @@ export function createCheckerboardFloorTexture(
   return texture;
 }
 
+const EMOJI_FALLBACK = '"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"';
+
+export type SignboardIconKind = 'lift' | 'schedule' | 'trophy' | 'sport' | 'exit';
+
+function drawSignboardVectorIcon(
+  ctx: CanvasRenderingContext2D,
+  kind: SignboardIconKind,
+  cx: number,
+  cy: number,
+  accentColor: string
+): void {
+  ctx.save();
+  ctx.fillStyle = accentColor;
+  ctx.strokeStyle = accentColor;
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (kind === 'lift') {
+    ctx.strokeRect(cx - 26, cy - 28, 52, 56);
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, cy + 6);
+    ctx.lineTo(cx - 10, cy - 14);
+    ctx.lineTo(cx - 18, cy - 6);
+    ctx.moveTo(cx - 10, cy - 14);
+    ctx.lineTo(cx - 2, cy - 6);
+    ctx.moveTo(cx + 10, cy - 14);
+    ctx.lineTo(cx + 10, cy + 6);
+    ctx.lineTo(cx + 2, cy - 2);
+    ctx.moveTo(cx + 10, cy + 6);
+    ctx.lineTo(cx + 18, cy - 2);
+    ctx.stroke();
+  } else if (kind === 'schedule') {
+    ctx.strokeRect(cx - 26, cy - 22, 52, 48);
+    ctx.fillRect(cx - 26, cy - 22, 52, 14);
+    ctx.beginPath();
+    ctx.moveTo(cx - 14, cy - 30);
+    ctx.lineTo(cx - 14, cy - 16);
+    ctx.moveTo(cx + 14, cy - 30);
+    ctx.lineTo(cx + 14, cy - 16);
+    ctx.stroke();
+    ctx.fillRect(cx - 16, cy + 2, 10, 8);
+    ctx.fillRect(cx + 6, cy + 2, 10, 8);
+  } else if (kind === 'trophy') {
+    ctx.beginPath();
+    ctx.moveTo(cx - 18, cy - 22);
+    ctx.lineTo(cx + 18, cy - 22);
+    ctx.lineTo(cx + 12, cy + 4);
+    ctx.lineTo(cx - 12, cy + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(cx - 5, cy + 4, 10, 14);
+    ctx.fillRect(cx - 16, cy + 18, 32, 8);
+  } else if (kind === 'sport') {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 14, cy + 10);
+    ctx.lineTo(cx - 2, cy - 8);
+    ctx.lineTo(cx + 10, cy + 2);
+    ctx.lineTo(cx + 18, cy - 12);
+    ctx.stroke();
+  } else if (kind === 'exit') {
+    ctx.strokeRect(cx - 24, cy - 26, 30, 52);
+    ctx.beginPath();
+    ctx.moveTo(cx + 2, cy);
+    ctx.lineTo(cx + 26, cy);
+    ctx.lineTo(cx + 16, cy - 10);
+    ctx.moveTo(cx + 26, cy);
+    ctx.lineTo(cx + 16, cy + 10);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function createSignboardTexture(
   title: string,
   subtitle: string,
   accentColor: string,
-  maxAnisotropy: number
+  maxAnisotropy: number,
+  iconKind?: SignboardIconKind
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
@@ -61,17 +139,24 @@ export function createSignboardTexture(
   ctx.fillStyle = accentColor;
   ctx.fillRect(28, 28, 36, 200);
 
+  if (iconKind) {
+    drawSignboardVectorIcon(ctx, iconKind, 126, 128, accentColor);
+  }
+
+  const textCenterX = iconKind ? 564 : 528;
+  const maxTextW = iconKind ? 780 : 880;
+
   // Title text
   ctx.fillStyle = '#0F172A';
-  ctx.font = '800 64px Outfit, system-ui, sans-serif';
+  ctx.font = `800 62px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(title, 528, 104, 880);
+  ctx.fillText(title, textCenterX, 104, maxTextW);
 
   // Subtitle text
   ctx.fillStyle = accentColor;
-  ctx.font = '700 32px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText(subtitle, 528, 178, 880);
+  ctx.font = `700 32px "Plus Jakarta Sans", system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+  ctx.fillText(subtitle, textCenterX, 178, maxTextW);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -110,7 +195,7 @@ export function createElevatorLedTexture(
     ctx.stroke();
 
     ctx.fillStyle = isActive ? '#FFFFFF' : '#64748B';
-    ctx.font = '800 44px Outfit, system-ui, sans-serif';
+    ctx.font = `800 44px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`${f}`, cx, 66);
@@ -144,13 +229,13 @@ export function createChalkboardTexture(
   }
 
   ctx.fillStyle = '#E2F5EA';
-  ctx.font = '700 38px "JetBrains Mono", monospace';
+  ctx.font = `700 38px "JetBrains Mono", monospace, ${EMOJI_FALLBACK}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(formula, 256, 106, 460);
 
   ctx.fillStyle = '#FDE68A';
-  ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+  ctx.font = `600 26px "Plus Jakarta Sans", sans-serif, ${EMOJI_FALLBACK}`;
   ctx.fillText(label, 256, 176, 460);
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -230,13 +315,13 @@ export function createHallMedallionTexture(
 
   // Center text
   ctx.fillStyle = '#0F172A';
-  ctx.font = '800 38px Outfit, sans-serif';
+  ctx.font = `800 38px Outfit, sans-serif, ${EMOJI_FALLBACK}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('BILIMLAR MAKTABI', 256, 224, 320);
 
   ctx.fillStyle = ringHex;
-  ctx.font = '800 34px Outfit, sans-serif';
+  ctx.font = `800 34px Outfit, sans-serif, ${EMOJI_FALLBACK}`;
   ctx.fillText(subLabel, 256, 286, 320);
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -265,7 +350,7 @@ export function createScheduleBoardTexture(maxAnisotropy: number): THREE.CanvasT
   ctx.fillRect(28, 28, 968, 96);
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 44px Outfit, system-ui, sans-serif';
+  ctx.font = `800 44px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('BUGUNGI DARS JADVALI', 512, 78);
@@ -294,18 +379,18 @@ export function createScheduleBoardTexture(maxAnisotropy: number): THREE.CanvasT
     ctx.fillStyle = row.color;
     ctx.fillRect(92, y + 16, 152, 50);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 28px Outfit, system-ui, sans-serif';
+    ctx.font = `800 28px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(row.num, 168, y + 42);
 
     ctx.fillStyle = '#0F172A';
-    ctx.font = '800 34px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.font = `800 34px "Plus Jakarta Sans", system-ui, sans-serif, ${EMOJI_FALLBACK}`;
     ctx.textAlign = 'left';
     ctx.fillText(row.label, 274, y + 42);
 
     ctx.fillStyle = '#0D9488';
-    ctx.font = '700 26px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.font = `700 26px "Plus Jakarta Sans", system-ui, sans-serif, ${EMOJI_FALLBACK}`;
     ctx.textAlign = 'right';
     ctx.fillText(row.floor, 944, y + 42);
   });
@@ -339,13 +424,13 @@ export function createWallPosterTexture(
   ctx.fillRect(28, 28, 456, 72);
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 32px Outfit, system-ui, sans-serif';
+  ctx.font = `800 32px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(title, 256, 65, 420);
 
   ctx.fillStyle = '#1E293B';
-  ctx.font = '700 26px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = `700 26px "Plus Jakarta Sans", system-ui, sans-serif, ${EMOJI_FALLBACK}`;
   ctx.fillText(subtitle, 256, 200, 420);
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -353,4 +438,128 @@ export function createWallPosterTexture(
   texture.anisotropy = maxAnisotropy;
   return texture;
 }
+
+export function drawLeaderboardBoardCanvas(
+  canvas: HTMLCanvasElement,
+  entries: LeaderboardRow[]
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const W = canvas.width;
+  const H = canvas.height;
+
+  // Warm parchment / ivory honor board background
+  ctx.fillStyle = '#FFFBEB';
+  ctx.fillRect(0, 0, W, H);
+
+  // Golden double border
+  ctx.strokeStyle = '#D97706';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(12, 12, W - 24, H - 24);
+
+  ctx.strokeStyle = '#FCD34D';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+
+  // Header band
+  const headerGrad = ctx.createLinearGradient(32, 32, W - 32, 132);
+  headerGrad.addColorStop(0, '#B45309');
+  headerGrad.addColorStop(0.5, '#D97706');
+  headerGrad.addColorStop(1, '#B45309');
+  ctx.fillStyle = headerGrad;
+  ctx.fillRect(32, 32, W - 64, 98);
+
+  // Vector trophy emblem on header left
+  drawSignboardVectorIcon(ctx, 'trophy', 96, 80, '#FEF08A');
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `800 42px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('ENG FAOL O‘QUVCHILAR', W / 2 + 18, 82, W - 160);
+
+  const top5 = entries.slice(0, 5);
+  const medalColors = ['#F59E0B', '#94A3B8', '#D97706'];
+
+  if (top5.length === 0) {
+    ctx.fillStyle = '#64748B';
+    ctx.font = `700 30px "Plus Jakarta Sans", system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+    ctx.fillText('Ma’lumotlar yuklanmoqda...', W / 2, H / 2);
+    return;
+  }
+
+  top5.forEach((row, idx) => {
+    const y = 150 + idx * 98;
+    const isPlayer = row.isPlayer;
+
+    ctx.fillStyle = isPlayer ? '#FEF08A' : idx === 0 ? '#FEF3C7' : '#FFFFFF';
+    ctx.fillRect(46, y, W - 92, 82);
+
+    ctx.strokeStyle = isPlayer ? '#D97706' : '#E2E8F0';
+    ctx.lineWidth = isPlayer ? 5 : 3;
+    ctx.strokeRect(46, y, W - 92, 82);
+
+    // Left accent stripe
+    ctx.fillStyle = isPlayer ? '#D97706' : row.accentColor;
+    ctx.fillRect(46, y, 16, 82);
+
+    // Vector Medal or Rank badge
+    if (idx < 3) {
+      ctx.beginPath();
+      ctx.arc(102, y + 41, 22, 0, Math.PI * 2);
+      ctx.fillStyle = medalColors[idx];
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `800 24px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${idx + 1}`, 102, y + 42);
+    } else {
+      ctx.fillStyle = isPlayer ? '#92400E' : '#0F172A';
+      ctx.font = `800 30px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${idx + 1}.`, 102, y + 42);
+    }
+
+    // Name + level title
+    ctx.fillStyle = isPlayer ? '#78350F' : '#0F172A';
+    ctx.font = `800 32px Outfit, system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(row.name, 148, y + 32, 520);
+
+    ctx.fillStyle = isPlayer ? '#B45309' : '#64748B';
+    ctx.font = `700 22px "Plus Jakarta Sans", system-ui, sans-serif, ${EMOJI_FALLBACK}`;
+    ctx.fillText(`${row.level}-daraja · ${row.levelTitle}`, 148, y + 62, 540);
+
+    // XP Pill on right
+    ctx.fillStyle = isPlayer ? '#D97706' : '#0F172A';
+    ctx.fillRect(W - 246, y + 15, 178, 52);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 28px "JetBrains Mono", monospace, ${EMOJI_FALLBACK}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`${row.xp} XP`, W - 157, y + 42, 164);
+  });
+}
+
+export function createLeaderboardBoardTexture(
+  entries: LeaderboardRow[],
+  maxAnisotropy: number
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 680;
+  drawLeaderboardBoardCanvas(canvas, entries);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = maxAnisotropy;
+  return texture;
+}
+
 
