@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI } from '@google/genai';
@@ -8,8 +9,30 @@ import { GoogleGenAI } from '@google/genai';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
+
+function resolveServerPort(): number {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--port' && args[i + 1]) {
+      const parsed = Number(args[i + 1]);
+      if (Number.isInteger(parsed) && parsed > 0) return parsed;
+    } else if (arg.startsWith('--port=')) {
+      const parsed = Number(arg.slice('--port='.length));
+      if (Number.isInteger(parsed) && parsed > 0) return parsed;
+    }
+  }
+  const envPort = Number(process.env.PORT);
+  const nginxPort = Number(process.env.NGINX_PORT);
+  const defaultAppPort = Number(process.env.DEFAULT_APP_PORT) || 3000;
+  if (!IS_PROD && envPort && nginxPort && envPort === nginxPort) {
+    return defaultAppPort;
+  }
+  return envPort || defaultAppPort;
+}
+
+const PORT = resolveServerPort();
 
 // =========================================================================
 // SERVER-SIDE GEMINI 3.8 FLASH LITE TTS ENGINE (UZBEK & ENGLISH)
@@ -49,7 +72,7 @@ interface TtsCacheEntry {
 const ttsCache = new Map<string, TtsCacheEntry>();
 let ttsCacheTotalBytes = 0;
 const inFlightTts = new Map<string, Promise<Buffer>>();
-const COOLDOWN_FILE = '/tmp/bilimlar_tts_cooldown.json';
+const COOLDOWN_FILE = path.join(os.tmpdir(), 'bilimlar_tts_cooldown.json');
 
 function loadPersistedCooldown(): number {
   try {
@@ -360,6 +383,8 @@ async function startServer() {
     res.status(404).end();
   });
 
+  let viteServer: { close: () => Promise<void> } | null = null;
+
   if (IS_PROD) {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir, { index: false }));
@@ -373,16 +398,31 @@ async function startServer() {
     });
   } else {
     const { createServer: createViteServer } = await import('vite');
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        ...(hmrDisabled ? { hmr: false, ws: false as const } : {}),
+      },
       appType: 'spa',
     });
+    viteServer = vite;
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const httpServer = app.listen(PORT, '0.0.0.0', () => {
     console.log(`3D Bilimlar Maktabi server listening on http://0.0.0.0:${PORT}`);
   });
+
+  const shutdown = () => {
+    httpServer.close(() => {
+      process.exit(0);
+    });
+    void viteServer?.close();
+    setTimeout(() => process.exit(0), 1500).unref();
+  };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 }
 
 startServer().catch((err) => {

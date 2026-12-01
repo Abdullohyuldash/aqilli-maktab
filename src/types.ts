@@ -116,7 +116,25 @@ export interface LeaderboardRow {
   accentColor: string;
 }
 
+export interface SubjectAccuracyStat {
+  completed: number;
+  correct: number;
+  totalQuestions: number;
+}
+
+export interface DailyActivityStat {
+  lessons: number;
+  correct: number;
+  wrong: number;
+  coinsEarned: number;
+}
+
 export interface PlayerProfile {
+  id: string;
+  username: string;
+  lastName?: string;
+  phone?: string;
+  passwordHash: string;
   name: string;
   gender: PlayerGender;
   grade: number; // 1 to 11
@@ -132,6 +150,9 @@ export interface PlayerProfile {
   equipped: EquippedAccessories;
   completedLessons: number;
   subjectCompletions: Record<SubjectId, number>;
+  subjectStats: Record<SubjectId, SubjectAccuracyStat>;
+  dailyHistory: Record<string, DailyActivityStat>;
+  etiquettePenalties: number;
   activeSubjectIndex: number; // 0..3 cycling through SUBJECT_ORDER
   stats: PlayerStats;
   unlockedAwards: string[];

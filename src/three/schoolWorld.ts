@@ -273,7 +273,7 @@ export function buildSchoolWorld(
   addWallSegment(HALL_W, 0.2, 0.18, 0, 1.46, -HALL_D / 2 + 0.06, accentStripMat);
 
   // =========================================================================
-  // 3D COMPOSITE ELEVATOR ("🛗 LIFT • X-QAVAT") — SAME (x, z) ON ALL FLOORS
+  // 3D COMPOSITE ELEVATOR ("LIFT • X-QAVAT") — SAME (x, z) ON ALL FLOORS
   // =========================================================================
   const elevatorGroup = new THREE.Group();
   elevatorGroup.position.set(ELEVATOR_TRIGGER.x, 0, -HALL_D / 2);

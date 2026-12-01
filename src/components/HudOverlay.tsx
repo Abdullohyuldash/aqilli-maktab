@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ArrowUp,
   Award,
+  BarChart3,
   Bell,
   BookOpen,
   CalendarDays,
@@ -79,6 +80,7 @@ interface HudOverlayProps {
   onOpenLeaderboard: () => void;
   onOpenShop: () => void;
   onOpenInspector: () => void;
+  onOpenParentReport: () => void;
   onOpenSettings: () => void;
   onEnterSpecificSubject: (subject: SubjectId) => void;
   onTriggerEmote: (emote: AvatarEmote, durationSec?: number) => void;
@@ -107,6 +109,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   onOpenLeaderboard,
   onOpenShop,
   onOpenInspector,
+  onOpenParentReport,
   onOpenSettings,
   onEnterSpecificSubject,
   onTriggerEmote,
@@ -313,6 +316,19 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                   </span>
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileOpen(false);
+                  setProfileHovered(false);
+                  onOpenParentReport();
+                }}
+                className="mt-3 w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 font-display font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <BarChart3 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span>Ota-ona hisoboti</span>
+              </button>
             </div>
           )}
         </div>
@@ -429,6 +445,16 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             aria-label={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
           >
             {muted ? <VolumeX className="w-4 h-4 text-rose-600" /> : <Volume2 className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenParentReport}
+            className="h-10 w-10 rounded-xl bg-white/92 backdrop-blur-md hover:bg-blue-50 border border-slate-200/90 text-blue-700 shadow-sm transition-colors flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            title="Ota-ona hisoboti"
+            aria-label="Ota-ona hisoboti"
+          >
+            <BarChart3 className="w-4 h-4" />
           </button>
 
           <button

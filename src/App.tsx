@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, ArrowUpDown, Sparkles, Target } from 'lucide-react';
 import {
   AvatarEmote,
@@ -24,6 +24,7 @@ import {
   filterEquippedForGender,
   getSubjectOrderForGrade,
   loadProfile,
+  recordDailyHistory,
   saveProfile,
 } from './utils/storage';
 import { FLOOR_META, getLessonForPlayer, SUBJECT_META } from './data/curriculum';
@@ -39,24 +40,79 @@ import {
 } from './data/gamification';
 import { soundEngine, stopSpeaking } from './utils/sound';
 import { StartScreen } from './components/StartScreen';
-import { SchoolCanvas3D, TrashOutcome } from './components/SchoolCanvas3D';
+import type { TrashOutcome } from './components/SchoolCanvas3D';
 import type { TeacherGreetingOutcome } from './components/SchoolNPCs';
 import { HudOverlay } from './components/HudOverlay';
-import { LessonModal } from './components/LessonModal';
-import { ShopModal } from './components/ShopModal';
-import { SettingsModal } from './components/SettingsModal';
-import { CurriculumInspectorModal } from './components/CurriculumInspectorModal';
-import { ScheduleModal } from './components/ScheduleModal';
-import { LiftModal } from './components/LiftModal';
-import { AwardCelebrationPopup, AwardsModal } from './components/AwardsModal';
-import { QuestsModal } from './components/QuestsModal';
-import { LeaderboardModal } from './components/LeaderboardModal';
-import { GymHudOverlay } from './components/GymHudOverlay';
-import { GymLockerModal } from './components/GymLockerModal';
 import { ConfettiCanvas } from './components/ConfettiCanvas';
 
+const SchoolCanvas3D = lazy(() =>
+  import('./components/SchoolCanvas3D').then((m) => ({ default: m.SchoolCanvas3D }))
+);
+const LessonModal = lazy(() =>
+  import('./components/LessonModal').then((m) => ({ default: m.LessonModal }))
+);
+const ShopModal = lazy(() =>
+  import('./components/ShopModal').then((m) => ({ default: m.ShopModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const CurriculumInspectorModal = lazy(() =>
+  import('./components/CurriculumInspectorModal').then((m) => ({
+    default: m.CurriculumInspectorModal,
+  }))
+);
+const ScheduleModal = lazy(() =>
+  import('./components/ScheduleModal').then((m) => ({ default: m.ScheduleModal }))
+);
+const LiftModal = lazy(() =>
+  import('./components/LiftModal').then((m) => ({ default: m.LiftModal }))
+);
+const AwardsModal = lazy(() =>
+  import('./components/AwardsModal').then((m) => ({ default: m.AwardsModal }))
+);
+const AwardCelebrationPopup = lazy(() =>
+  import('./components/AwardsModal').then((m) => ({ default: m.AwardCelebrationPopup }))
+);
+const QuestsModal = lazy(() =>
+  import('./components/QuestsModal').then((m) => ({ default: m.QuestsModal }))
+);
+const LeaderboardModal = lazy(() =>
+  import('./components/LeaderboardModal').then((m) => ({ default: m.LeaderboardModal }))
+);
+const GymHudOverlay = lazy(() =>
+  import('./components/GymHudOverlay').then((m) => ({ default: m.GymHudOverlay }))
+);
+const GymLockerModal = lazy(() =>
+  import('./components/GymLockerModal').then((m) => ({ default: m.GymLockerModal }))
+);
+const ParentReportModal = lazy(() =>
+  import('./components/ParentReportModal').then((m) => ({ default: m.ParentReportModal }))
+);
+
+function SchoolLoadingFallback() {
+  return (
+    <div className="w-full h-full flex items-center justify-center bg-sky-100 p-6">
+      <div className="bg-white rounded-2xl px-6 py-4 shadow-lg border border-sky-200 flex items-center gap-3 text-slate-800">
+        <div className="w-5 h-5 rounded-full border-2 border-sky-500 border-t-transparent animate-spin shrink-0" />
+        <span className="font-display font-bold text-sm sm:text-base">Yuklanmoqda...</span>
+      </div>
+    </div>
+  );
+}
+
+function ModalLoadingFallback() {
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-950/35 backdrop-blur-xs flex items-center justify-center p-6">
+      <div className="bg-white rounded-2xl px-6 py-4 shadow-xl border border-slate-200 flex items-center gap-3 text-slate-800">
+        <div className="w-5 h-5 rounded-full border-2 border-sky-500 border-t-transparent animate-spin shrink-0" />
+        <span className="font-display font-bold text-sm sm:text-base">Yuklanmoqda...</span>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
-  const [savedExists] = useState<boolean>(() => Boolean(loadProfile()?.name));
   const [profile, setProfile] = useState<PlayerProfile>(() => loadProfile() || DEFAULT_PROFILE);
   const [screen, setScreen] = useState<'start' | 'school'>('start');
   const [activePeLessonIndex, setActivePeLessonIndex] = useState<number>(0);
@@ -79,6 +135,7 @@ export default function App() {
     | { type: 'leaderboard' }
     | { type: 'lift' }
     | { type: 'settings' }
+    | { type: 'parent_report' }
     | { type: 'inspector' }
   >({ type: 'none' });
   const [startInspectorOpen, setStartInspectorOpen] = useState(false);
@@ -210,26 +267,35 @@ export default function App() {
     gymLockerOpen ||
     awardCelebrationQueue.length > 0;
 
-  const handleStartGame = (
-    name: string,
-    gender: PlayerGender,
-    grade: number,
-    shirtColor: string
-  ) => {
-    const next = syncProfileDailyState({
-      ...profile,
-      name,
-      gender,
-      grade,
-      shirtColor,
-      equipped: filterEquippedForGender(profile.equipped, gender),
-    });
+  const handleAuthSuccess = useCallback((authenticatedProfile: PlayerProfile) => {
+    const next = syncProfileDailyState(authenticatedProfile);
+    seenUnlockedAwardsRef.current = new Set(next.unlockedAwards);
     seenLevelRef.current = getLevelProgress(next.xp).level;
+    setCurrentFloor(1);
+    setInGym(false);
+    setGymLockerOpen(false);
+    setGymWearEquipped(false);
+    setGymSnapshot(null);
+    setActiveModal({ type: 'none' });
+    setAwardCelebrationQueue([]);
+    setEthicsFeedback(null);
+    setTeacherGreetingPrompt(null);
+    setTrashPrompt(null);
     setProfile(next);
     saveProfile(next);
     soundEngine.playEquip();
     setScreen('school');
-  };
+  }, []);
+
+  const handleRestoreProfile = useCallback((restored: PlayerProfile) => {
+    const next = syncProfileDailyState(restored);
+    seenUnlockedAwardsRef.current = new Set(next.unlockedAwards);
+    seenLevelRef.current = getLevelProgress(next.xp).level;
+    setAwardCelebrationQueue([]);
+    setProfile(next);
+    saveProfile(next);
+    soundEngine.playEquip();
+  }, []);
 
   const enterGym = useCallback(() => {
     soundEngine.playEquip();
@@ -442,6 +508,9 @@ export default function App() {
             coins: synced.coins + 10 + bonusCoins,
             xp: synced.xp + 10,
             dailyQuests: nextQuests,
+            dailyHistory: recordDailyHistory(synced.dailyHistory, {
+              coinsEarned: 10 + bonusCoins,
+            }),
             stats: nextStats,
             unlockedAwards:
               newlyEarned.length > 0
@@ -470,6 +539,7 @@ export default function App() {
           const updated: PlayerProfile = {
             ...prev,
             coins: Math.max(0, prev.coins - 5),
+            etiquettePenalties: (prev.etiquettePenalties || 0) + 1,
           };
           saveProfile(updated);
           return updated;
@@ -486,15 +556,30 @@ export default function App() {
   );
 
   const handleCompleteLesson = useCallback(
-    (subject: SubjectId, earnedCoins: number) => {
+    (subject: SubjectId, earnedCoins: number, correctSteps = 1, totalSteps = 1) => {
       let completedQuestTitle: string | null = null;
       const gainedXp = subject === 'pe' ? 40 : 35;
+      const safeTotal = Math.max(1, Math.floor(totalSteps));
+      const safeCorrect = Math.max(0, Math.min(safeTotal, Math.floor(correctSteps)));
 
       setProfile((prev) => {
         const synced = syncProfileDailyState(prev);
         const nextSubjectCompletions = {
           ...synced.subjectCompletions,
           [subject]: (synced.subjectCompletions[subject] || 0) + 1,
+        };
+        const prevSubjStat = synced.subjectStats?.[subject] ?? {
+          completed: synced.subjectCompletions[subject] || 0,
+          correct: 0,
+          totalQuestions: 0,
+        };
+        const nextSubjectStats = {
+          ...synced.subjectStats,
+          [subject]: {
+            completed: prevSubjStat.completed + 1,
+            correct: prevSubjStat.correct + safeCorrect,
+            totalQuestions: prevSubjStat.totalQuestions + safeTotal,
+          },
         };
         const nextStats = {
           ...synced.stats,
@@ -524,6 +609,13 @@ export default function App() {
           dailyQuests: nextQuests,
           completedLessons: synced.completedLessons + 1,
           subjectCompletions: nextSubjectCompletions,
+          subjectStats: nextSubjectStats,
+          dailyHistory: recordDailyHistory(synced.dailyHistory, {
+            lessons: 1,
+            correct: safeCorrect,
+            wrong: Math.max(0, safeTotal - safeCorrect),
+            coinsEarned: earnedCoins + bonusCoins,
+          }),
           stats: nextStats,
           unlockedAwards:
             newlyEarned.length > 0
@@ -551,6 +643,7 @@ export default function App() {
       const updated: PlayerProfile = {
         ...prev,
         coins: Math.max(0, prev.coins - 5),
+        etiquettePenalties: (prev.etiquettePenalties || 0) + 1,
       };
       saveProfile(updated);
       return updated;
@@ -569,6 +662,7 @@ export default function App() {
       const updated: PlayerProfile = {
         ...prev,
         coins: prev.coins + 10,
+        dailyHistory: recordDailyHistory(prev.dailyHistory, { coinsEarned: 10 }),
       };
       saveProfile(updated);
       return updated;
@@ -588,7 +682,8 @@ export default function App() {
       setGymSnapshot(snap);
       if (snap.completed && !gymPrevCompletedRef.current) {
         gymPrevCompletedRef.current = true;
-        handleCompleteLesson('pe', 25);
+        const totalSteps = Math.max(1, snap.totalSteps || 1);
+        handleCompleteLesson('pe', 25, totalSteps, totalSteps);
         setGymConfettiActive(true);
         if (gymConfettiTimerRef.current !== null) {
           window.clearTimeout(gymConfettiTimerRef.current);
@@ -619,6 +714,9 @@ export default function App() {
             ...prev,
             coins: prev.coins + 10 + bonusCoins,
             xp: prev.xp + 10,
+            dailyHistory: recordDailyHistory(prev.dailyHistory, {
+              coinsEarned: 10 + bonusCoins,
+            }),
             stats: nextStats,
             unlockedAwards:
               newlyEarned.length > 0
@@ -640,6 +738,7 @@ export default function App() {
           const updated: PlayerProfile = {
             ...prev,
             coins: Math.max(0, prev.coins - 3),
+            etiquettePenalties: (prev.etiquettePenalties || 0) + 1,
           };
           saveProfile(updated);
           return updated;
@@ -660,8 +759,10 @@ export default function App() {
     const finishedSubject = activeModal.subject;
     const finishedWasActive = finishedSubject === activeSubject;
 
-    const isPerfect = totalRounds > 0 && correctCount >= totalRounds;
-    const isGreat = totalRounds > 0 && correctCount >= Math.max(1, Math.ceil(totalRounds * 0.75));
+    const safeTotal = Math.max(1, Math.floor(totalRounds));
+    const safeCorrect = Math.max(0, Math.min(safeTotal, Math.floor(correctCount)));
+    const isPerfect = safeCorrect >= safeTotal;
+    const isGreat = safeCorrect >= Math.max(1, Math.ceil(safeTotal * 0.75));
     const countsForMath = isGreat && (finishedSubject === 'math' || finishedSubject === 'cs');
     const countsForLanguage =
       isGreat && (finishedSubject === 'alifbe' || finishedSubject === 'english');
@@ -689,6 +790,12 @@ export default function App() {
       const newlyEarned = evaluateNewlyUnlockedAwards(nextStats, synced.unlockedAwards);
       const bonusCoins = newlyEarned.reduce((sum, a) => sum + a.rewardCoins, 0);
 
+      const prevSubjStat = synced.subjectStats?.[finishedSubject] ?? {
+        completed: synced.subjectCompletions[finishedSubject] || 0,
+        correct: 0,
+        totalQuestions: 0,
+      };
+
       const updated: PlayerProfile = {
         ...synced,
         coins: synced.coins + earnedCoins + bonusCoins,
@@ -699,6 +806,20 @@ export default function App() {
           ...synced.subjectCompletions,
           [finishedSubject]: (synced.subjectCompletions[finishedSubject] || 0) + 1,
         },
+        subjectStats: {
+          ...synced.subjectStats,
+          [finishedSubject]: {
+            completed: prevSubjStat.completed + 1,
+            correct: prevSubjStat.correct + safeCorrect,
+            totalQuestions: prevSubjStat.totalQuestions + safeTotal,
+          },
+        },
+        dailyHistory: recordDailyHistory(synced.dailyHistory, {
+          lessons: 1,
+          correct: safeCorrect,
+          wrong: Math.max(0, safeTotal - safeCorrect),
+          coinsEarned: earnedCoins + bonusCoins,
+        }),
         activeSubjectIndex: finishedWasActive
           ? (synced.activeSubjectIndex + 1) % getSubjectOrderForGrade(synced.grade).length
           : synced.activeSubjectIndex,
@@ -749,6 +870,9 @@ export default function App() {
         coins: synced.coins + targetQuest.rewardCoins,
         xp: synced.xp + targetQuest.rewardXp,
         dailyQuests: nextQuests,
+        dailyHistory: recordDailyHistory(synced.dailyHistory, {
+          coinsEarned: targetQuest.rewardCoins,
+        }),
       };
       saveProfile(updated);
       return updated;
@@ -766,6 +890,9 @@ export default function App() {
         coins: synced.coins + gift.coins,
         xp: synced.xp + gift.xp,
         streakBonusClaimedDate: todayStr,
+        dailyHistory: recordDailyHistory(synced.dailyHistory, {
+          coinsEarned: gift.coins,
+        }),
       };
       saveProfile(updated);
       return updated;
@@ -826,6 +953,7 @@ export default function App() {
 
   const handleSaveSettings = (
     name: string,
+    lastName: string,
     gender: PlayerGender,
     grade: number,
     shirtColor: string
@@ -833,6 +961,8 @@ export default function App() {
     setProfile((prev) => ({
       ...prev,
       name,
+      username: name,
+      lastName,
       gender,
       grade,
       shirtColor,
@@ -844,16 +974,17 @@ export default function App() {
     return (
       <div className="h-dvh w-screen overflow-hidden relative bg-slate-100">
         <StartScreen
-          initialProfile={profile}
-          isReturning={savedExists}
-          onStart={handleStartGame}
+          activeAccountId={profile.id || null}
+          onAuthSuccess={handleAuthSuccess}
           onOpenInspector={() => {
             soundEngine.playEquip();
             setStartInspectorOpen(true);
           }}
         />
         {startInspectorOpen && (
-          <CurriculumInspectorModal onClose={() => setStartInspectorOpen(false)} />
+          <Suspense fallback={<ModalLoadingFallback />}>
+            <CurriculumInspectorModal onClose={() => setStartInspectorOpen(false)} />
+          </Suspense>
         )}
       </div>
     );
@@ -871,62 +1002,66 @@ export default function App() {
   return (
     <main className="h-dvh w-screen relative overflow-hidden bg-sky-100">
       {/* Dedicated isolated WebGL 3D School World (renders ONLY currentFloor for peak FPS) */}
-      <SchoolCanvas3D
-        currentFloor={currentFloor}
-        gender={profile.gender}
-        shirtColor={profile.shirtColor}
-        equipped={profile.equipped}
-        activeSubject={activeSubject}
-        inGym={inGym}
-        gymWearEquipped={gymWearEquipped}
-        activePeLessonIndex={activePeLessonIndex}
-        gymActionToken={gymActionToken}
-        gymSpaceToken={gymSpaceToken}
-        leaderboardRows={leaderboardRows}
-        isPaused={isPaused}
-        nudgeToken={nudgeToken}
-        elevatorTeleportToken={elevatorTeleportToken}
-        emoteRequest={emoteRequest}
-        greetTriggerToken={greetTriggerToken}
-        trashPickupToken={trashPickupToken}
-        virtualControlsRef={virtualControlsRef}
-        onEnterZone={handleEnterZone}
-        onNearbyInactiveZone={setNearbyInactiveZone}
-        onNearbyComingSoon={setNearbyComingSoon}
-        onTeacherGreetingPromptChange={setTeacherGreetingPrompt}
-        onTeacherGreetingOutcome={handleTeacherGreetingOutcome}
-        onTrashPromptChange={setTrashPrompt}
-        onTrashOutcome={handleTrashOutcome}
-        onGymSnapshot={handleGymSnapshot}
-        onGymPlayerEmote={(emote, dur) => setActiveEmote(dur ? emote : null)}
-        onEmoteEnded={() => {
-          setActiveEmote(null);
-          if (emoteClearTimerRef.current !== null) {
-            window.clearTimeout(emoteClearTimerRef.current);
-            emoteClearTimerRef.current = null;
-          }
-        }}
-      />
+      <Suspense fallback={<SchoolLoadingFallback />}>
+        <SchoolCanvas3D
+          currentFloor={currentFloor}
+          gender={profile.gender}
+          shirtColor={profile.shirtColor}
+          equipped={profile.equipped}
+          activeSubject={activeSubject}
+          inGym={inGym}
+          gymWearEquipped={gymWearEquipped}
+          activePeLessonIndex={activePeLessonIndex}
+          gymActionToken={gymActionToken}
+          gymSpaceToken={gymSpaceToken}
+          leaderboardRows={leaderboardRows}
+          isPaused={isPaused}
+          nudgeToken={nudgeToken}
+          elevatorTeleportToken={elevatorTeleportToken}
+          emoteRequest={emoteRequest}
+          greetTriggerToken={greetTriggerToken}
+          trashPickupToken={trashPickupToken}
+          virtualControlsRef={virtualControlsRef}
+          onEnterZone={handleEnterZone}
+          onNearbyInactiveZone={setNearbyInactiveZone}
+          onNearbyComingSoon={setNearbyComingSoon}
+          onTeacherGreetingPromptChange={setTeacherGreetingPrompt}
+          onTeacherGreetingOutcome={handleTeacherGreetingOutcome}
+          onTrashPromptChange={setTrashPrompt}
+          onTrashOutcome={handleTrashOutcome}
+          onGymSnapshot={handleGymSnapshot}
+          onGymPlayerEmote={(emote, dur) => setActiveEmote(dur ? emote : null)}
+          onEmoteEnded={() => {
+            setActiveEmote(null);
+            if (emoteClearTimerRef.current !== null) {
+              window.clearTimeout(emoteClearTimerRef.current);
+              emoteClearTimerRef.current = null;
+            }
+          }}
+        />
+      </Suspense>
 
       {/* Always-visible lightweight Game HUD or Pure 3D Gym HUD */}
       {inGym ? (
-        <GymHudOverlay
-          profile={profile}
-          activePeLessonIndex={activePeLessonIndex}
-          snapshot={gymSnapshot}
-          muted={muted}
-          ethicsFeedback={ethicsFeedback}
-          virtualControlsRef={virtualControlsRef}
-          onToggleMute={handleToggleMute}
-          onSelectLesson={(idx) => {
-            gymPrevCompletedRef.current = false;
-            setGymConfettiActive(false);
-            setActivePeLessonIndex(idx);
-          }}
-          onActionTrigger={() => setGymActionToken((t) => t + 1)}
-          onSpaceTapTrigger={() => setGymSpaceToken((t) => t + 1)}
-          onExitGym={exitGym}
-        />
+        <Suspense fallback={null}>
+          <GymHudOverlay
+            profile={profile}
+            activePeLessonIndex={activePeLessonIndex}
+            snapshot={gymSnapshot}
+            muted={muted}
+            ethicsFeedback={ethicsFeedback}
+            virtualControlsRef={virtualControlsRef}
+            onToggleMute={handleToggleMute}
+            onSelectLesson={(idx) => {
+              gymPrevCompletedRef.current = false;
+              setGymConfettiActive(false);
+              setActivePeLessonIndex(idx);
+            }}
+            onActionTrigger={() => setGymActionToken((t) => t + 1)}
+            onSpaceTapTrigger={() => setGymSpaceToken((t) => t + 1)}
+            onExitGym={exitGym}
+          />
+        </Suspense>
       ) : (
         <HudOverlay
           profile={profile}
@@ -967,6 +1102,10 @@ export default function App() {
             soundEngine.playEquip();
             setActiveModal({ type: 'inspector' });
           }}
+          onOpenParentReport={() => {
+            soundEngine.playEquip();
+            setActiveModal({ type: 'parent_report' });
+          }}
           onOpenSettings={() => {
             soundEngine.playEquip();
             setActiveModal({ type: 'settings' });
@@ -993,12 +1132,14 @@ export default function App() {
 
       {/* Pre-Gym Locker Room Outfit Check Modal */}
       {inGym && gymLockerOpen && !gymTransition && (
-        <GymLockerModal
-          profile={profile}
-          onAttemptSchoolUniform={handleLockerAttemptSchoolUniform}
-          onEquipSportswear={handleLockerEquipSportswear}
-          onExitGym={exitGym}
-        />
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <GymLockerModal
+            profile={profile}
+            onAttemptSchoolUniform={handleLockerAttemptSchoolUniform}
+            onEquipSportswear={handleLockerEquipSportswear}
+            onExitGym={exitGym}
+          />
+        </Suspense>
       )}
 
       {/* Confetti Celebration on completing a 3D PE lesson */}
@@ -1031,58 +1172,72 @@ export default function App() {
 
       {/* Interactive Elevator Modal (AutoFitModal, zero scroll) */}
       {activeModal.type === 'lift' && (
-        <LiftModal
-          currentFloor={currentFloor}
-          activeSubject={activeSubject}
-          onSelectFloor={handleSelectFloor}
-          onClose={closeModalAndNudge}
-        />
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <LiftModal
+            currentFloor={currentFloor}
+            activeSubject={activeSubject}
+            onSelectFloor={handleSelectFloor}
+            onClose={closeModalAndNudge}
+          />
+        </Suspense>
       )}
 
       {/* Interactive Lesson Modal */}
       {activeModal.type === 'lesson' && currentLesson && (
-        <LessonModal
-          lesson={currentLesson}
-          grade={profile.grade}
-          studentName={profile.name}
-          onComplete={handleLessonComplete}
-          onClose={closeModalAndNudge}
-        />
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <LessonModal
+            lesson={currentLesson}
+            grade={profile.grade}
+            studentName={profile.name}
+            onComplete={handleLessonComplete}
+            onClose={closeModalAndNudge}
+          />
+        </Suspense>
       )}
 
       {/* 3D Accessories Shop Modal */}
       {activeModal.type === 'shop' && (
-        <ShopModal
-          profile={profile}
-          onBuy={handleBuyItem}
-          onToggleEquip={handleToggleEquip}
-          onClose={closeModalAndNudge}
-        />
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <ShopModal
+            profile={profile}
+            onBuy={handleBuyItem}
+            onToggleEquip={handleToggleEquip}
+            onClose={closeModalAndNudge}
+          />
+        </Suspense>
       )}
 
       {/* Interactive School Schedule Modal (AutoFitModal, zero scroll) */}
       {activeModal.type === 'schedule' && (
-        <ScheduleModal profile={profile} onClose={closeModalAndNudge} />
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <ScheduleModal profile={profile} onClose={closeModalAndNudge} />
+        </Suspense>
       )}
 
       {/* Multi-Category 3-Tier Awards Showcase Modal (AutoFitModal, zero scroll) */}
       {activeModal.type === 'awards' && (
-        <AwardsModal profile={profile} onClose={() => setActiveModal({ type: 'none' })} />
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <AwardsModal profile={profile} onClose={() => setActiveModal({ type: 'none' })} />
+        </Suspense>
       )}
 
       {/* Daily Quests & Streak Modal */}
       {activeModal.type === 'quests' && (
-        <QuestsModal
-          profile={profile}
-          onClaimQuest={handleClaimDailyQuest}
-          onClaimStreakBonus={handleClaimStreakBonus}
-          onClose={() => setActiveModal({ type: 'none' })}
-        />
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <QuestsModal
+            profile={profile}
+            onClaimQuest={handleClaimDailyQuest}
+            onClaimStreakBonus={handleClaimStreakBonus}
+            onClose={() => setActiveModal({ type: 'none' })}
+          />
+        </Suspense>
       )}
 
       {/* School Leaderboard Modal */}
       {activeModal.type === 'leaderboard' && (
-        <LeaderboardModal profile={profile} onClose={closeModalAndNudge} />
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <LeaderboardModal profile={profile} onClose={closeModalAndNudge} />
+        </Suspense>
       )}
 
       {/* Level-Up & Daily Quest Completion Floating Toast */}
@@ -1133,37 +1288,62 @@ export default function App() {
 
       {/* Curriculum Inspector & Play-Test Modal */}
       {activeModal.type === 'inspector' && (
-        <CurriculumInspectorModal onClose={() => setActiveModal({ type: 'none' })} />
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <CurriculumInspectorModal onClose={() => setActiveModal({ type: 'none' })} />
+        </Suspense>
       )}
 
-      {/* Settings Modal (Change grade, name, gender, color) */}
+      {/* Parent Report & Analytics Modal */}
+      {activeModal.type === 'parent_report' && (
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <ParentReportModal
+            profile={profile}
+            onRestoreProfile={handleRestoreProfile}
+            onClose={closeModalAndNudge}
+          />
+        </Suspense>
+      )}
+
+      {/* Settings Modal (Change grade, name, gender, color, backup & switch account) */}
       {activeModal.type === 'settings' && (
-        <SettingsModal
-          profile={profile}
-          onSave={handleSaveSettings}
-          onBackToStart={() => {
-            setActiveModal({ type: 'none' });
-            setTeacherGreetingPrompt(null);
-            setTrashPrompt(null);
-            setEthicsFeedback(null);
-            setAwardCelebrationQueue([]);
-            setScreen('start');
-          }}
-          onClose={() => setActiveModal({ type: 'none' })}
-        />
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <SettingsModal
+            profile={profile}
+            onSave={handleSaveSettings}
+            onRestoreProfile={handleRestoreProfile}
+            onOpenParentReport={() => {
+              soundEngine.playEquip();
+              setActiveModal({ type: 'parent_report' });
+            }}
+            onBackToStart={() => {
+              setActiveModal({ type: 'none' });
+              setInGym(false);
+              setGymLockerOpen(false);
+              setGymWearEquipped(false);
+              setTeacherGreetingPrompt(null);
+              setTrashPrompt(null);
+              setEthicsFeedback(null);
+              setAwardCelebrationQueue([]);
+              setScreen('start');
+            }}
+            onClose={() => setActiveModal({ type: 'none' })}
+          />
+        </Suspense>
       )}
 
       {/* Celebratory Medal Unlock Popup with Confetti & Fanfare */}
       {awardCelebrationQueue.length > 0 && (
-        <AwardCelebrationPopup
-          key={awardCelebrationQueue[0].id}
-          award={awardCelebrationQueue[0]}
-          remainingInQueue={awardCelebrationQueue.length - 1}
-          onClose={() => {
-            soundEngine.playEquip();
-            setAwardCelebrationQueue((prev) => prev.slice(1));
-          }}
-        />
+        <Suspense fallback={null}>
+          <AwardCelebrationPopup
+            key={awardCelebrationQueue[0].id}
+            award={awardCelebrationQueue[0]}
+            remainingInQueue={awardCelebrationQueue.length - 1}
+            onClose={() => {
+              soundEngine.playEquip();
+              setAwardCelebrationQueue((prev) => prev.slice(1));
+            }}
+          />
+        </Suspense>
       )}
     </main>
   );

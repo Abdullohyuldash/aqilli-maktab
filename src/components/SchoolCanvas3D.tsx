@@ -21,7 +21,7 @@ import {
 import { ELEVATOR_TRIGGER, getZonesForFloor } from '../data/curriculum';
 import { createRobloxAvatar, RobloxAvatarRig } from '../three/avatar';
 import { buildSchoolWorld, SchoolWorldHandle } from '../three/schoolWorld';
-import { buildGymWorld, GymWorldHandle } from '../three/gymWorld';
+import type { GymWorldHandle } from '../three/gymWorld';
 import { soundEngine } from '../utils/sound';
 import {
   NpcDoorRequests,
@@ -279,6 +279,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   // Swap active world (school floor vs gymnasium)
   useEffect(() => {
     if (!sceneHandle) return;
+    let cancelled = false;
     const { scene, castShadow, maxAnisotropy } = sceneHandle;
     const wasInGym = prevInGymSwapRef.current;
     prevInGymSwapRef.current = inGym;
@@ -291,40 +292,50 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     }
 
     if (inGym) {
-      const gym = buildGymWorld(maxAnisotropy, castShadow);
-      gym.setLessonIndex(activePeLessonIndexRef.current);
-      scene.add(gym.group);
-      worldRef.current = gym;
-      gymHandleRef.current = gym;
+      void (async () => {
+        const { buildGymWorld } = await import('../three/gymWorld');
+        if (cancelled || !inGymRef.current) return;
 
-      const pos = playerPosRef.current;
-      pos.set(0, 0, 6.0);
-      facingYawRef.current = Math.PI;
-      zoneCooldownRef.current = 1.1;
-      if (avatarRef.current) {
-        avatarRef.current.setGymWear(gymWearRef.current);
-        avatarRef.current.root.position.copy(pos);
-        avatarRef.current.root.rotation.y = facingYawRef.current;
-      }
-      if (controlsRef.current) {
-        controlsRef.current.maxDistance = 14.5;
-        controlsRef.current.maxPolarAngle = THREE.MathUtils.degToRad(70);
-      }
-      if (cameraRef.current) {
-        const gymSpawnDist = 9.8;
-        _currentLookAt.set(pos.x, pos.y + 1.85, pos.z);
-        const horiz = gymSpawnDist * Math.cos(DEFAULT_PITCH);
-        cameraRef.current.position.set(
-          _currentLookAt.x,
-          _currentLookAt.y + gymSpawnDist * Math.sin(DEFAULT_PITCH),
-          _currentLookAt.z + horiz
-        );
-        if (controlsRef.current) {
-          controlsRef.current.target.copy(_currentLookAt);
-          controlsRef.current.update();
+        const gym = buildGymWorld(maxAnisotropy, castShadow);
+        if (cancelled || !inGymRef.current) {
+          gym.dispose();
+          return;
         }
-      }
-      onGymSnapshotRef.current(gym.getSnapshot());
+
+        gym.setLessonIndex(activePeLessonIndexRef.current);
+        scene.add(gym.group);
+        worldRef.current = gym;
+        gymHandleRef.current = gym;
+
+        const pos = playerPosRef.current;
+        pos.set(0, 0, 6.0);
+        facingYawRef.current = Math.PI;
+        zoneCooldownRef.current = 1.1;
+        if (avatarRef.current) {
+          avatarRef.current.setGymWear(gymWearRef.current);
+          avatarRef.current.root.position.copy(pos);
+          avatarRef.current.root.rotation.y = facingYawRef.current;
+        }
+        if (controlsRef.current) {
+          controlsRef.current.maxDistance = 14.5;
+          controlsRef.current.maxPolarAngle = THREE.MathUtils.degToRad(70);
+        }
+        if (cameraRef.current) {
+          const gymSpawnDist = 9.8;
+          _currentLookAt.set(pos.x, pos.y + 1.85, pos.z);
+          const horiz = gymSpawnDist * Math.cos(DEFAULT_PITCH);
+          cameraRef.current.position.set(
+            _currentLookAt.x,
+            _currentLookAt.y + gymSpawnDist * Math.sin(DEFAULT_PITCH),
+            _currentLookAt.z + horiz
+          );
+          if (controlsRef.current) {
+            controlsRef.current.target.copy(_currentLookAt);
+            controlsRef.current.update();
+          }
+        }
+        onGymSnapshotRef.current(gym.getSnapshot());
+      })();
     } else {
       if (controlsRef.current) {
         controlsRef.current.maxDistance = MAX_ZOOM_DIST;
@@ -364,6 +375,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       onNearbyRef.current(null);
       onComingSoonRef.current(null);
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [sceneHandle, inGym, currentFloor]);
 
   // Teleport player right in front of the Lift facing into the corridor when switching floors

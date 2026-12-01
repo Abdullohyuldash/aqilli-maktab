@@ -27,7 +27,7 @@ import {
   VirtualControlsState,
 } from '../types';
 import { PE_GRADE_1_LESSONS } from '../data/peGrade1';
-import { soundEngine, speakUzbek, stopSpeaking } from '../utils/sound';
+import { playLessonAudio, resolveLessonAudioId, soundEngine, stopSpeaking } from '../utils/sound';
 
 interface GymHudOverlayProps {
   profile: PlayerProfile;
@@ -71,7 +71,10 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
 
   const handleSpeakTeacher = () => {
     soundEngine.playEquip();
-    speakUzbek(`Ustoz Rustam: ${commandText}. ${subHintText}`);
+    const lessonId = resolveLessonAudioId(lessonPlan.topicTitle, 1);
+    playLessonAudio('pe', lessonId, {
+      fallbackText: `${lessonPlan.ruleTitle}. ${lessonPlan.explanation}`,
+    });
   };
 
   const setControl = (key: keyof VirtualControlsState, value: boolean) => {

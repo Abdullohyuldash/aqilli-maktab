@@ -3861,7 +3861,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({
           >
             <div className="min-w-0">
               <div className="text-xs font-semibold text-slate-600">
-                {meta.roomName} · {getTierLabel(grade)}
+                {meta.roomName} · {grade === 1 ? getTierLabel(grade) : `${grade}-sinf · ${getTierLabel(grade)}`}
                 {testMode ? ' · Tekshiruv rejimi' : ''}
               </div>
               <h2 className="text-lg sm:text-xl font-display font-extrabold text-slate-900 truncate">
@@ -4172,7 +4172,8 @@ export const LessonModal: React.FC<LessonModalProps> = ({
                   type="button"
                   onClick={() => {
                     soundEngine.playCoin();
-                    onComplete(totalEarned, correctCount, totalRounds);
+                    const clampedCorrect = Math.max(0, Math.min(totalRounds, correctCount));
+                    onComplete(totalEarned, clampedCorrect, totalRounds);
                   }}
                   className="w-full max-w-md mx-auto py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-base shadow-md transition-colors cursor-pointer"
                 >
