@@ -47,6 +47,7 @@ import {
 import { SUBJECT_META } from '../data/curriculum';
 import { ALL_AWARDS } from '../data/awards';
 import { getLevelProgress } from '../data/gamification';
+import { DEV_UNLIMITED_COINS } from '../utils/storage';
 
 const EMOTE_MENU_ITEMS: {
   id: AvatarEmote;
@@ -635,7 +636,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             >
               <Coins className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
               <span className="font-mono-num font-extrabold text-xs sm:text-sm text-amber-950 whitespace-nowrap">
-                {profile.coins}
+                {DEV_UNLIMITED_COINS ? Math.max(999999, profile.coins) : profile.coins}
               </span>
             </div>
 

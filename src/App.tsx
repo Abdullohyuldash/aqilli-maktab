@@ -21,6 +21,7 @@ import {
 } from './types';
 import {
   DEFAULT_PROFILE,
+  DEV_UNLIMITED_COINS,
   filterEquippedForGender,
   getSubjectOrderForGrade,
   loadProfile,
@@ -910,7 +911,11 @@ export default function App() {
   const handleBuyItem = (item: ShopItem) => {
     const genderAllowed =
       item.genderRestriction === 'both' || item.genderRestriction === profile.gender;
-    if (!genderAllowed || profile.coins < item.price || profile.ownedItems.includes(item.id)) {
+    if (
+      !genderAllowed ||
+      (!DEV_UNLIMITED_COINS && profile.coins < item.price) ||
+      profile.ownedItems.includes(item.id)
+    ) {
       return;
     }
     soundEngine.playPurchase();
@@ -922,7 +927,7 @@ export default function App() {
       };
       return {
         ...prev,
-        coins: prev.coins - item.price,
+        coins: DEV_UNLIMITED_COINS ? Math.max(999999, prev.coins) : prev.coins - item.price,
         ownedItems: [...prev.ownedItems, item.id],
         equipped: nextEquipped,
       };

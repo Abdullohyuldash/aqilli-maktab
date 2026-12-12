@@ -16,21 +16,73 @@ export interface RobloxAvatarRig {
     whiteShirtTie: THREE.Group;
     schoolVest: THREE.Group;
     formalBlazer: THREE.Group;
+    boyBeqasamYaktak: THREE.Group;
+    boyAdrasVest: THREE.Group;
+    boyZardoziKamzul: THREE.Group;
+    boyClassicCardigan: THREE.Group;
+    boyBordoAcademy: THREE.Group;
+    boyGreenAcademy: THREE.Group;
+    boyNavruzRoyal: THREE.Group;
+    boyLabCoat: THREE.Group;
     girlBlouseSkirt: THREE.Group;
     girlVestSkirt: THREE.Group;
     girlApronUniform: THREE.Group;
+    girlXonAtlas: THREE.Group;
+    girlAdrasVest: THREE.Group;
+    girlZardoziKamzul: THREE.Group;
+    girlClassicCardigan: THREE.Group;
+    girlNavruzRoyal: THREE.Group;
+    girlBordoAcademy: THREE.Group;
+    girlSpringSarafan: THREE.Group;
+    girlLabCoat: THREE.Group;
     sportUniform: THREE.Group;
     ceremonialUniform: THREE.Group;
     chustDoppi: THREE.Group;
     girlWhiteBows: THREE.Group;
     iroqiDoppi: THREE.Group;
     scholarCap: THREE.Group;
+    margilonAtlasDoppi: THREE.Group;
+    zardoziBukharaDoppi: THREE.Group;
+    poshshoDoppi: THREE.Group;
+    girlAtlasBows: THREE.Group;
+    schoolSportCap: THREE.Group;
+    classicBeret: THREE.Group;
+    winterKnitHat: THREE.Group;
+    olympiadCrown: THREE.Group;
+    techVisorHeadband: THREE.Group;
     basicBackpack: THREE.Group;
     classicSatchel: THREE.Group;
     goldBackpack: THREE.Group;
+    ecoGreenBackpack: THREE.Group;
+    floralPinkBackpack: THREE.Group;
+    sportGymBag: THREE.Group;
+    xonAtlasBackpack: THREE.Group;
+    adrasBlueBackpack: THREE.Group;
+    mathCubeBackpack: THREE.Group;
+    cosmosStarBackpack: THREE.Group;
+    chessLogicSatchel: THREE.Group;
+    velvetZardoziBag: THREE.Group;
+    emeraldGemBag: THREE.Group;
+    rainbowHoloBag: THREE.Group;
+    shimmeringGoldGradientBag: THREE.Group;
     schoolWatch: THREE.Group;
+    digitalSportWatch: THREE.Group;
+    silverNationalWatch: THREE.Group;
+    goldAcademicWatch: THREE.Group;
+    smartStudentWatch: THREE.Group;
     honorMedal: THREE.Group;
+    bronzeEffortMedal: THREE.Group;
+    silverOlympiadMedal: THREE.Group;
+    diamondHonorOrder: THREE.Group;
     scholarBook: THREE.Group;
+    encyclopediaBook: THREE.Group;
+    navoiyLiteratureBook: THREE.Group;
+    englishDictionaryBook: THREE.Group;
+    mathDrawingFolder: THREE.Group;
+    studentTablet: THREE.Group;
+    championGoldTrophy: THREE.Group;
+    juniorSilverTrophy: THREE.Group;
+    scholarGlasses: THREE.Group;
   };
   setShirtColor: (hex: string) => void;
   setHairColor: (hex: string) => void;
@@ -92,6 +144,10 @@ export function createRobloxAvatar(
   const trackMat = <T extends THREE.Material>(m: T): T => {
     materials.push(m);
     return m;
+  };
+  const trackTex = <T extends THREE.Texture>(t: T): T => {
+    textures.push(t);
+    return t;
   };
 
   // Shared PBR Materials with varied roughness/metalness for tactile Roblox brick feel
@@ -212,6 +268,7 @@ export function createRobloxAvatar(
     const bz = botD / 2;
 
     const p: number[] = [];
+    const uvs: number[] = [];
     const tri = (
       ax: number,
       ay: number,
@@ -221,32 +278,40 @@ export function createRobloxAvatar(
       bzz: number,
       cx: number,
       cy: number,
-      cz: number
+      cz: number,
+      au: number,
+      av: number,
+      bu: number,
+      bv: number,
+      cu: number,
+      cv: number
     ) => {
       p.push(ax, ay, az, bxx, byy, bzz, cx, cy, cz);
+      uvs.push(au, av, bu, bv, cu, cv);
     };
 
     // Front (+Z)
-    tri(-tx, h, tz, -bx, -h, bz, bx, -h, bz);
-    tri(-tx, h, tz, bx, -h, bz, tx, h, tz);
+    tri(-tx, h, tz, -bx, -h, bz, bx, -h, bz, 0, 1, 0, 0, 1, 0);
+    tri(-tx, h, tz, bx, -h, bz, tx, h, tz, 0, 1, 1, 0, 1, 1);
     // Back (-Z)
-    tri(tx, h, -tz, bx, -h, -bz, -bx, -h, -bz);
-    tri(tx, h, -tz, -bx, -h, -bz, -tx, h, -tz);
+    tri(tx, h, -tz, bx, -h, -bz, -bx, -h, -bz, 0, 1, 0, 0, 1, 0);
+    tri(tx, h, -tz, -bx, -h, -bz, -tx, h, -tz, 0, 1, 1, 0, 1, 1);
     // Left (-X)
-    tri(-tx, h, -tz, -bx, -h, -bz, -bx, -h, bz);
-    tri(-tx, h, -tz, -bx, -h, bz, -tx, h, tz);
+    tri(-tx, h, -tz, -bx, -h, -bz, -bx, -h, bz, 0, 1, 0, 0, 1, 0);
+    tri(-tx, h, -tz, -bx, -h, bz, -tx, h, tz, 0, 1, 1, 0, 1, 1);
     // Right (+X)
-    tri(tx, h, tz, bx, -h, bz, bx, -h, -bz);
-    tri(tx, h, tz, bx, -h, -bz, tx, h, -tz);
+    tri(tx, h, tz, bx, -h, bz, bx, -h, -bz, 0, 1, 0, 0, 1, 0);
+    tri(tx, h, tz, bx, -h, -bz, tx, h, -tz, 0, 1, 1, 0, 1, 1);
     // Top (+Y)
-    tri(-tx, h, -tz, -tx, h, tz, tx, h, tz);
-    tri(-tx, h, -tz, tx, h, tz, tx, h, -tz);
+    tri(-tx, h, -tz, -tx, h, tz, tx, h, tz, 0, 0, 0, 1, 1, 1);
+    tri(-tx, h, -tz, tx, h, tz, tx, h, -tz, 0, 0, 1, 1, 1, 0);
     // Bottom (-Y)
-    tri(-bx, -h, bz, -bx, -h, -bz, bx, -h, -bz);
-    tri(-bx, -h, bz, bx, -h, -bz, bx, -h, bz);
+    tri(-bx, -h, bz, -bx, -h, -bz, bx, -h, -bz, 0, 0, 0, 1, 1, 1);
+    tri(-bx, -h, bz, bx, -h, -bz, bx, -h, bz, 0, 0, 1, 1, 1, 0);
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     geo.computeVertexNormals();
     return trackGeo(geo);
   };
@@ -1122,6 +1187,784 @@ export function createRobloxAvatar(
   }
   bodyGroup.add(ceremonialUniform);
 
+  // --- A4) PROCEDURAL UZBEK TEXTILE TEXTURES & SHARED OUTFIT MATERIALS ---
+  const createXonAtlasTexture = (): THREE.CanvasTexture => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#DC2626';
+      ctx.fillRect(0, 0, 256, 256);
+
+      const cols = 8;
+      const colW = 256 / cols;
+      const palette = ['#FACC15', '#16A34A', '#06B6D4', '#F97316', '#F8FAFC'];
+      for (let c = 0; c < cols; c++) {
+        const cx = c * colW + colW / 2;
+        const color = palette[c % palette.length];
+        for (let row = 0; row < 8; row++) {
+          const cy = row * 32 + 16;
+          // Traditional feathered ikat stepped lozenge
+          ctx.fillStyle = '#111827';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 15);
+          ctx.lineTo(cx + colW * 0.44, cy);
+          ctx.lineTo(cx, cy + 15);
+          ctx.lineTo(cx - colW * 0.44, cy);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 11);
+          ctx.lineTo(cx + colW * 0.34, cy);
+          ctx.lineTo(cx, cy + 11);
+          ctx.lineTo(cx - colW * 0.34, cy);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#F8FAFC';
+          ctx.fillRect(cx - 2.5, cy - 4, 5, 8);
+        }
+      }
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+    return trackTex(tex);
+  };
+
+  const createAdrasTexture = (): THREE.CanvasTexture => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#0284C7';
+      ctx.fillRect(0, 0, 256, 256);
+
+      const cols = 8;
+      const colW = 256 / cols;
+      for (let c = 0; c < cols; c++) {
+        const x = c * colW;
+        ctx.fillStyle = c % 2 === 0 ? '#1E3A8A' : '#0369A1';
+        ctx.fillRect(x, 0, colW, 256);
+        const cx = x + colW / 2;
+        for (let r = 0; r < 8; r++) {
+          const cy = r * 32 + ((c % 2) * 16);
+          ctx.fillStyle = '#F8FAFC';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 12);
+          ctx.lineTo(cx + colW * 0.38, cy);
+          ctx.lineTo(cx, cy + 12);
+          ctx.lineTo(cx - colW * 0.38, cy);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 7);
+          ctx.lineTo(cx + colW * 0.22, cy);
+          ctx.lineTo(cx, cy + 7);
+          ctx.lineTo(cx - colW * 0.22, cy);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#FDE047';
+          ctx.fillRect(cx - 2, cy - 2, 4, 4);
+        }
+      }
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+    return trackTex(tex);
+  };
+
+  const createBeqasamTexture = (): THREE.CanvasTexture => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const stripes = [
+        { w: 12, color: '#059669' },
+        { w: 4, color: '#FBBF24' },
+        { w: 10, color: '#0F766E' },
+        { w: 6, color: '#0F172A' },
+        { w: 12, color: '#1E3A8A' },
+        { w: 4, color: '#F8FAFC' },
+        { w: 10, color: '#047857' },
+        { w: 6, color: '#0F172A' },
+      ];
+      let x = 0;
+      let idx = 0;
+      while (x < 256) {
+        const s = stripes[idx % stripes.length];
+        ctx.fillStyle = s.color;
+        ctx.fillRect(x, 0, s.w, 256);
+        x += s.w;
+        idx++;
+      }
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+    return trackTex(tex);
+  };
+
+  const createPlaidSkirtTexture = (): THREE.CanvasTexture => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#881337';
+      ctx.fillRect(0, 0, 256, 256);
+      // Navy check bands
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      for (let i = 0; i < 256; i += 64) {
+        ctx.fillRect(i, 0, 22, 256);
+        ctx.fillRect(0, i, 256, 22);
+      }
+      // Fine white & gold check lines
+      for (let i = 36; i < 256; i += 64) {
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(i, 0, 3, 256);
+        ctx.fillRect(0, i, 256, 3);
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillRect(i + 8, 0, 2, 256);
+        ctx.fillRect(0, i + 8, 256, 2);
+      }
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+    return trackTex(tex);
+  };
+
+  const xonAtlasMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: createXonAtlasTexture(), roughness: 0.45, metalness: 0.05 })
+  );
+  const adrasMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: createAdrasTexture(), roughness: 0.52, metalness: 0.04 })
+  );
+  const beqasamMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: createBeqasamTexture(), roughness: 0.48, metalness: 0.06 })
+  );
+  const plaidSkirtMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: createPlaidSkirtTexture(), roughness: 0.58, metalness: 0.03 })
+  );
+  const bordoClothMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.5, metalness: 0.06 }));
+  const emeraldKnitMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x047857, roughness: 0.78, metalness: 0.02 }));
+  const greenAcademyMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.5, metalness: 0.06 }));
+  const royalBlueMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.46, metalness: 0.08 }));
+  const sarafanSlateMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.58, metalness: 0.04 }));
+  const zardoziVelvetMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x172554, roughness: 0.68, metalness: 0.05 }));
+  const labSkyShirtMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.45, metalness: 0.02 }));
+  const labBadgeMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.3, metalness: 0.2 }));
+
+  // --- A5) 8 NEW GIRL OUTFITS (modest knee-length/midi silhouettes) ---
+
+  // G1. girl_xon_atlas — Xon-Atlas Bayramona Ko'ylak (below-knee midi dress, white Peter-Pan collar, gold sash)
+  const girlXonAtlas = new THREE.Group();
+  {
+    const dressBodice = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.92, 0.515)), xonAtlasMat));
+    dressBodice.position.set(0, 1.4, 0);
+    girlXonAtlas.add(dressBodice);
+
+    [-0.15, 0.15].forEach((cx) => {
+      const colWing = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.11, 0.06)), crispWhiteMat));
+      colWing.position.set(cx, 1.81, 0.26);
+      colWing.rotation.z = cx < 0 ? -0.18 : 0.18;
+      girlXonAtlas.add(colWing);
+    });
+
+    const goldSash = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.93, 0.09, 0.535)), goldMetalMat));
+    goldSash.position.set(0, 0.96, 0);
+    girlXonAtlas.add(goldSash);
+
+    const midiDressSkirt = enableShadows(
+      new THREE.Mesh(createRectFrustumGeo(0.91, 0.52, 1.15, 0.76, 0.54), xonAtlasMat)
+    );
+    midiDressSkirt.position.set(0, 0.675, 0);
+    girlXonAtlas.add(midiDressSkirt);
+
+    const hemTrim = new THREE.Mesh(createRectFrustumGeo(1.13, 0.74, 1.16, 0.77, 0.045), goldMetalMat);
+    hemTrim.position.set(0, 0.42, 0);
+    girlXonAtlas.add(hemTrim);
+  }
+  bodyGroup.add(girlXonAtlas);
+
+  // G2. girl_adras_vest — Ko'k Adras Nimcha va Yubka
+  const girlAdrasVest = new THREE.Group();
+  {
+    [-0.27, 0.27].forEach((vx) => {
+      const frontPanel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.36, 0.88, 0.515)), adrasMat));
+      frontPanel.position.set(vx, 1.39, 0);
+      girlAdrasVest.add(frontPanel);
+
+      const trim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.035, 0.88, 0.04)), goldMetalMat);
+      trim.position.set(vx < 0 ? -0.105 : 0.105, 1.39, 0.258);
+      girlAdrasVest.add(trim);
+    });
+
+    const vestBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.88, 0.24)), adrasMat));
+    vestBack.position.set(0, 1.39, -0.14);
+    girlAdrasVest.add(vestBack);
+
+    [-0.15, 0.15].forEach((cx) => {
+      const colWing = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.22, 0.1, 0.06)), crispWhiteMat);
+      colWing.position.set(cx, 1.81, 0.26);
+      colWing.rotation.z = cx < 0 ? -0.18 : 0.18;
+      girlAdrasVest.add(colWing);
+    });
+
+    const bowKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.09, 0.06, 0.05)), royalBlueMat);
+    bowKnot.position.set(0, 1.73, 0.255);
+    girlAdrasVest.add(bowKnot);
+  }
+  bodyGroup.add(girlAdrasVest);
+
+  // G3. girl_zardozi_kamzul — Zardo'zi Maktab Kamzuli
+  const girlZardoziKamzul = new THREE.Group();
+  {
+    [-0.27, 0.27].forEach((vx) => {
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.36, 0.9, 0.52)), zardoziVelvetMat));
+      panel.position.set(vx, 1.4, 0);
+      girlZardoziKamzul.add(panel);
+
+      const goldVertical = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.045, 0.88, 0.045)), goldMetalMat);
+      goldVertical.position.set(vx < 0 ? -0.1 : 0.1, 1.4, 0.262);
+      girlZardoziKamzul.add(goldVertical);
+
+      const goldMotif = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.055, 0)), goldMetalMat);
+      goldMotif.scale.set(1, 1.2, 0.35);
+      goldMotif.position.set(vx, 1.56, 0.265);
+      girlZardoziKamzul.add(goldMotif);
+    });
+
+    const kamzulBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.9, 0.25)), zardoziVelvetMat));
+    kamzulBack.position.set(0, 1.4, -0.14);
+    girlZardoziKamzul.add(kamzulBack);
+
+    const goldCollarRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.54, 0.09, 0.53)), goldMetalMat);
+    goldCollarRim.position.set(0, 1.855, 0.005);
+    girlZardoziKamzul.add(goldCollarRim);
+
+    const goldHem = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.92, 0.055, 0.535)), goldMetalMat);
+    goldHem.position.set(0, 0.98, 0);
+    girlZardoziKamzul.add(goldHem);
+  }
+  bodyGroup.add(girlZardoziKamzul);
+
+  // G4. girl_classic_cardigan — Kuzgi Klassik Kardigan
+  const girlClassicCardigan = new THREE.Group();
+  {
+    const lowerKnit = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.48, 0.515)), emeraldKnitMat));
+    lowerKnit.position.set(0, 1.23, 0);
+    girlClassicCardigan.add(lowerKnit);
+
+    [-0.28, 0.28].forEach((vx) => {
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.42, 0.515)), emeraldKnitMat));
+      panel.position.set(vx, 1.65, 0);
+      girlClassicCardigan.add(panel);
+    });
+
+    const knitBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.42, 0.24)), emeraldKnitMat));
+    knitBack.position.set(0, 1.65, -0.14);
+    girlClassicCardigan.add(knitBack);
+
+    const ribHem = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.06, 0.525)), crispWhiteMat);
+    ribHem.position.set(0, 1.01, 0);
+    girlClassicCardigan.add(ribHem);
+
+    // Emerald neck bow (bantik)
+    const bowL = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.075, 0.05)), emeraldKnitMat);
+    bowL.position.set(-0.065, 1.74, 0.258);
+    bowL.rotation.z = 0.22;
+    girlClassicCardigan.add(bowL);
+
+    const bowR = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.075, 0.05)), emeraldKnitMat);
+    bowR.position.set(0.065, 1.74, 0.258);
+    bowR.rotation.z = -0.22;
+    girlClassicCardigan.add(bowR);
+
+    [1.36, 1.22, 1.09].forEach((by) => {
+      const btn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.028, 10)), goldMetalMat);
+      btn.rotation.x = Math.PI / 2;
+      btn.position.set(0, by, 0.262);
+      girlClassicCardigan.add(btn);
+    });
+  }
+  bodyGroup.add(girlClassicCardigan);
+
+  // G5. girl_navruz_royal — Shohona Oq-Ko'k Tadbir Formasi (white + royal blue + adras belt + midi skirt)
+  const girlNavruzRoyal = new THREE.Group();
+  {
+    [-0.26, 0.26].forEach((vx) => {
+      const bolero = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.37, 0.62, 0.515)), royalBlueMat));
+      bolero.position.set(vx, 1.56, 0);
+      girlNavruzRoyal.add(bolero);
+
+      const trim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.04, 0.62, 0.04)), goldMetalMat);
+      trim.position.set(vx < 0 ? -0.095 : 0.095, 1.56, 0.258);
+      girlNavruzRoyal.add(trim);
+    });
+
+    const boleroBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.62, 0.24)), royalBlueMat));
+    boleroBack.position.set(0, 1.56, -0.14);
+    girlNavruzRoyal.add(boleroBack);
+
+    const adrasBelt = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.93, 0.12, 0.54)), adrasMat));
+    adrasBelt.position.set(0, 0.97, 0);
+    girlNavruzRoyal.add(adrasBelt);
+
+    const beltClasp = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.055, 0.055, 0.035, 12)), goldMetalMat);
+    beltClasp.rotation.x = Math.PI / 2;
+    beltClasp.position.set(0, 0.97, 0.275);
+    girlNavruzRoyal.add(beltClasp);
+
+    const midiSkirt = enableShadows(
+      new THREE.Mesh(createRectFrustumGeo(0.9, 0.51, 1.14, 0.75, 0.54), crispWhiteMat)
+    );
+    midiSkirt.position.set(0, 0.67, 0);
+    girlNavruzRoyal.add(midiSkirt);
+
+    const adrasHem = new THREE.Mesh(createRectFrustumGeo(1.09, 0.71, 1.15, 0.76, 0.11), adrasMat);
+    adrasHem.position.set(0, 0.45, 0);
+    girlNavruzRoyal.add(adrasHem);
+  }
+  bodyGroup.add(girlNavruzRoyal);
+
+  // G6. girl_bordo_academy — Bordo Akademik Forma (bordo blazer + plaid skirt)
+  const girlBordoAcademy = new THREE.Group();
+  {
+    const jacket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.86, 0.52)), bordoClothMat));
+    jacket.position.set(0, 1.4, -0.005);
+    girlBordoAcademy.add(jacket);
+
+    const blouseV = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.26, 0.44, 0.045)), crispWhiteMat);
+    blouseV.position.set(0, 1.63, 0.25);
+    girlBordoAcademy.add(blouseV);
+
+    [-0.16, 0.16].forEach((lx) => {
+      const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.13, 0.42, 0.05)), bordoClothMat));
+      lapel.position.set(lx, 1.63, 0.258);
+      lapel.rotation.z = lx < 0 ? 0.18 : -0.18;
+      girlBordoAcademy.add(lapel);
+    });
+
+    const crest = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.052, 0.052, 0.03, 12)), goldMetalMat);
+    crest.rotation.x = Math.PI / 2;
+    crest.position.set(0.27, 1.62, 0.264);
+    girlBordoAcademy.add(crest);
+
+    [1.3, 1.14].forEach((by) => {
+      const btn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.032, 0.032, 0.03, 12)), goldMetalMat);
+      btn.rotation.x = Math.PI / 2;
+      btn.position.set(0.1, by, 0.264);
+      girlBordoAcademy.add(btn);
+    });
+
+    const plaidSkirt = enableShadows(
+      new THREE.Mesh(createRectFrustumGeo(0.91, 0.52, 1.14, 0.75, 0.44), plaidSkirtMat)
+    );
+    plaidSkirt.position.set(0, 0.73, 0);
+    girlBordoAcademy.add(plaidSkirt);
+  }
+  bodyGroup.add(girlBordoAcademy);
+
+  // G7. girl_spring_sarafan — Bahorgi Yengil Maktab Sarafani
+  const girlSpringSarafan = new THREE.Group();
+  {
+    const bib = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.68, 0.58, 0.515)), sarafanSlateMat));
+    bib.position.set(0, 1.27, 0);
+    girlSpringSarafan.add(bib);
+
+    [-0.25, 0.25].forEach((sx) => {
+      const strapF = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.46, 0.06)), sarafanSlateMat));
+      strapF.position.set(sx, 1.65, 0.245);
+      girlSpringSarafan.add(strapF);
+
+      const strapTop = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.16, 0.06, 0.53)), sarafanSlateMat));
+      strapTop.position.set(sx, 1.88, 0);
+      girlSpringSarafan.add(strapTop);
+
+      const strapB = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.46, 0.055)), sarafanSlateMat));
+      strapB.position.set(sx, 1.65, -0.245);
+      girlSpringSarafan.add(strapB);
+
+      const waistBtn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.032, 0.032, 0.03, 10)), silverMetalMat);
+      waistBtn.rotation.x = Math.PI / 2;
+      waistBtn.position.set(sx, 1.48, 0.268);
+      girlSpringSarafan.add(waistBtn);
+    });
+
+    const waistBand = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.92, 0.09, 0.53)), sarafanSlateMat));
+    waistBand.position.set(0, 0.96, 0);
+    girlSpringSarafan.add(waistBand);
+  }
+  bodyGroup.add(girlSpringSarafan);
+
+  // G8. girl_lab_coat — Yosh Olima Lab Xalati
+  const girlLabCoat = new THREE.Group();
+  {
+    [-0.27, 0.27].forEach((vx) => {
+      const coatFront = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.36, 0.88, 0.52)), crispWhiteMat));
+      coatFront.position.set(vx, 1.39, 0);
+      girlLabCoat.add(coatFront);
+
+      const pocket = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.22, 0.2, 0.035)), crispWhiteMat);
+      pocket.position.set(vx, 1.12, 0.265);
+      girlLabCoat.add(pocket);
+    });
+
+    const coatBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.88, 0.24)), crispWhiteMat));
+    coatBack.position.set(0, 1.39, -0.14);
+    girlLabCoat.add(coatBack);
+
+    const skyFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.46, 0.045)), labSkyShirtMat);
+    skyFront.position.set(0, 1.64, 0.248);
+    girlLabCoat.add(skyFront);
+
+    const scienceBadge = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.09, 0.035)), labBadgeMat);
+    scienceBadge.position.set(0.27, 1.62, 0.268);
+    girlLabCoat.add(scienceBadge);
+
+    const penRed = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.12, 0.025)), crimsonClothMat);
+    penRed.position.set(0.23, 1.56, 0.27);
+    girlLabCoat.add(penRed);
+
+    const penBlue = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.12, 0.025)), royalBlueMat);
+    penBlue.position.set(0.265, 1.56, 0.27);
+    girlLabCoat.add(penBlue);
+
+    // Lower coat panels wrapping sides & back down to knee level over navy skirt
+    [-0.44, 0.44].forEach((sx) => {
+      const lowerSide = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.09, 0.38, 0.54)), crispWhiteMat));
+      lowerSide.position.set(sx, 0.77, -0.02);
+      girlLabCoat.add(lowerSide);
+    });
+    const lowerBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.96, 0.38, 0.08)), crispWhiteMat));
+    lowerBack.position.set(0, 0.77, -0.32);
+    girlLabCoat.add(lowerBack);
+  }
+  bodyGroup.add(girlLabCoat);
+
+  // --- A6) 8 NEW BOY OUTFITS (tailored trousers + traditional & academy styles) ---
+
+  // B1. boy_beqasam_yaktak — Milliy Beqasam Choponcha
+  const boyBeqasamYaktak = new THREE.Group();
+  {
+    [-0.27, 0.27].forEach((vx) => {
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.36, 0.92, 0.52)), beqasamMat));
+      panel.position.set(vx, 1.4, 0);
+      boyBeqasamYaktak.add(panel);
+
+      const trim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.035, 0.92, 0.04)), darkFeatureMat);
+      trim.position.set(vx < 0 ? -0.105 : 0.105, 1.4, 0.262);
+      boyBeqasamYaktak.add(trim);
+    });
+
+    const back = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.92, 0.24)), beqasamMat));
+    back.position.set(0, 1.4, -0.14);
+    boyBeqasamYaktak.add(back);
+
+    const standCollar = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.52, 0.1, 0.53)), beqasamMat));
+    standCollar.position.set(0, 1.86, 0.005);
+    boyBeqasamYaktak.add(standCollar);
+
+    const belbog = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.93, 0.11, 0.545)), goldDeepMat));
+    belbog.position.set(0, 0.98, 0);
+    boyBeqasamYaktak.add(belbog);
+  }
+  bodyGroup.add(boyBeqasamYaktak);
+
+  // B2. boy_adras_vest — Adras Bezakli Maktab Nimchasi
+  const boyAdrasVest = new THREE.Group();
+  {
+    const vestLower = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.5, 0.515)), navyClothMat));
+    vestLower.position.set(0, 1.24, 0);
+    boyAdrasVest.add(vestLower);
+
+    [-0.28, 0.28].forEach((vx) => {
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.4, 0.515)), navyClothMat));
+      panel.position.set(vx, 1.66, 0);
+      boyAdrasVest.add(panel);
+
+      const adrasTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.42, 0.04)), adrasMat);
+      adrasTrim.position.set(vx < 0 ? -0.14 : 0.14, 1.65, 0.26);
+      adrasTrim.rotation.z = vx < 0 ? 0.14 : -0.14;
+      boyAdrasVest.add(adrasTrim);
+    });
+
+    const vestBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.42, 0.24)), navyClothMat));
+    vestBack.position.set(0, 1.66, -0.14);
+    boyAdrasVest.add(vestBack);
+
+    const adrasBeltTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.075, 0.525)), adrasMat);
+    adrasBeltTrim.position.set(0, 1.03, 0);
+    boyAdrasVest.add(adrasBeltTrim);
+
+    const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.1, 0.055)), royalBlueMat);
+    tieKnot.position.set(0, 1.75, 0.255);
+    boyAdrasVest.add(tieKnot);
+
+    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.34, 0.045)), royalBlueMat);
+    tieBlade.position.set(0, 1.56, 0.253);
+    boyAdrasVest.add(tieBlade);
+  }
+  bodyGroup.add(boyAdrasVest);
+
+  // B3. boy_zardozi_kamzul — Zardo'zi Bayramona Kamzul
+  const boyZardoziKamzul = new THREE.Group();
+  {
+    [-0.27, 0.27].forEach((vx) => {
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.36, 0.9, 0.52)), zardoziVelvetMat));
+      panel.position.set(vx, 1.4, 0);
+      boyZardoziKamzul.add(panel);
+
+      const goldVertical = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.048, 0.88, 0.045)), goldMetalMat);
+      goldVertical.position.set(vx < 0 ? -0.1 : 0.1, 1.4, 0.262);
+      boyZardoziKamzul.add(goldVertical);
+
+      const pocketGold = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.18, 0.04, 0.03)), goldMetalMat);
+      pocketGold.position.set(vx, 1.24, 0.265);
+      boyZardoziKamzul.add(pocketGold);
+    });
+
+    const back = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.9, 0.25)), zardoziVelvetMat));
+    back.position.set(0, 1.4, -0.14);
+    boyZardoziKamzul.add(back);
+
+    const goldCollar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.54, 0.095, 0.53)), goldMetalMat);
+    goldCollar.position.set(0, 1.855, 0.005);
+    boyZardoziKamzul.add(goldCollar);
+
+    const goldCrest = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.055, 0)), goldMetalMat);
+    goldCrest.scale.set(1, 1.2, 0.35);
+    goldCrest.position.set(0.27, 1.6, 0.266);
+    boyZardoziKamzul.add(goldCrest);
+
+    const goldHem = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.92, 0.05, 0.535)), goldMetalMat);
+    goldHem.position.set(0, 0.98, 0);
+    boyZardoziKamzul.add(goldHem);
+  }
+  bodyGroup.add(boyZardoziKamzul);
+
+  // B4. boy_classic_cardigan — Kuzgi Klassik Kardigan
+  const boyClassicCardigan = new THREE.Group();
+  {
+    const lowerKnit = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.48, 0.515)), emeraldKnitMat));
+    lowerKnit.position.set(0, 1.23, 0);
+    boyClassicCardigan.add(lowerKnit);
+
+    [-0.28, 0.28].forEach((vx) => {
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.42, 0.515)), emeraldKnitMat));
+      panel.position.set(vx, 1.65, 0);
+      boyClassicCardigan.add(panel);
+    });
+
+    const knitBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.42, 0.24)), emeraldKnitMat));
+    knitBack.position.set(0, 1.65, -0.14);
+    boyClassicCardigan.add(knitBack);
+
+    const ribHem = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.06, 0.525)), crispWhiteMat);
+    ribHem.position.set(0, 1.01, 0);
+    boyClassicCardigan.add(ribHem);
+
+    const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.1, 0.055)), darkFeatureMat);
+    tieKnot.position.set(0, 1.75, 0.255);
+    boyClassicCardigan.add(tieKnot);
+
+    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.34, 0.045)), darkFeatureMat);
+    tieBlade.position.set(0, 1.56, 0.253);
+    boyClassicCardigan.add(tieBlade);
+
+    [1.36, 1.22, 1.09].forEach((by) => {
+      const btn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.028, 10)), darkFeatureMat);
+      btn.rotation.x = Math.PI / 2;
+      btn.position.set(0, by, 0.262);
+      boyClassicCardigan.add(btn);
+    });
+  }
+  bodyGroup.add(boyClassicCardigan);
+
+  // B5. boy_bordo_academy — Bordo Akademik Kostyum
+  const boyBordoAcademy = new THREE.Group();
+  {
+    const shell = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.92, 0.88, 0.525)), bordoClothMat));
+    shell.position.set(0, 1.4, -0.005);
+    boyBordoAcademy.add(shell);
+
+    const shirtFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.28, 0.54, 0.04)), crispWhiteMat);
+    shirtFront.position.set(0, 1.58, 0.252);
+    boyBordoAcademy.add(shirtFront);
+
+    const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.1, 0.055)), darkFeatureMat);
+    tieKnot.position.set(0, 1.76, 0.265);
+    boyBordoAcademy.add(tieKnot);
+
+    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.36, 0.045)), darkFeatureMat);
+    tieBlade.position.set(0, 1.55, 0.262);
+    boyBordoAcademy.add(tieBlade);
+
+    [-0.18, 0.18].forEach((lx) => {
+      const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.44, 0.05)), darkFeatureMat));
+      lapel.position.set(lx, 1.62, 0.258);
+      lapel.rotation.z = lx < 0 ? 0.16 : -0.16;
+      boyBordoAcademy.add(lapel);
+    });
+
+    const crest = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.052, 0.052, 0.03, 12)), goldMetalMat);
+    crest.rotation.x = Math.PI / 2;
+    crest.position.set(0.28, 1.63, 0.266);
+    boyBordoAcademy.add(crest);
+
+    [1.28, 1.12].forEach((by) => {
+      const btn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.034, 0.034, 0.032, 12)), goldMetalMat);
+      btn.rotation.x = Math.PI / 2;
+      btn.position.set(0.11, by, 0.266);
+      boyBordoAcademy.add(btn);
+    });
+  }
+  bodyGroup.add(boyBordoAcademy);
+
+  // B6. boy_green_academy — To'q Yashil Maktab Formasi (green blazer + gold crest + grey trousers)
+  const boyGreenAcademy = new THREE.Group();
+  {
+    const shell = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.92, 0.88, 0.525)), greenAcademyMat));
+    shell.position.set(0, 1.4, -0.005);
+    boyGreenAcademy.add(shell);
+
+    const shirtFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.28, 0.54, 0.04)), crispWhiteMat);
+    shirtFront.position.set(0, 1.58, 0.252);
+    boyGreenAcademy.add(shirtFront);
+
+    const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.1, 0.055)), goldDeepMat);
+    tieKnot.position.set(0, 1.76, 0.265);
+    boyGreenAcademy.add(tieKnot);
+
+    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.36, 0.045)), goldDeepMat);
+    tieBlade.position.set(0, 1.55, 0.262);
+    boyGreenAcademy.add(tieBlade);
+
+    [-0.18, 0.18].forEach((lx) => {
+      const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.44, 0.05)), emeraldKnitMat));
+      lapel.position.set(lx, 1.62, 0.258);
+      lapel.rotation.z = lx < 0 ? 0.16 : -0.16;
+      boyGreenAcademy.add(lapel);
+    });
+
+    const crest = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.055, 0.055, 0.032, 12)), goldMetalMat);
+    crest.rotation.x = Math.PI / 2;
+    crest.position.set(0.28, 1.63, 0.266);
+    boyGreenAcademy.add(crest);
+
+    [1.28, 1.12].forEach((by) => {
+      const btn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.034, 0.034, 0.032, 12)), goldMetalMat);
+      btn.rotation.x = Math.PI / 2;
+      btn.position.set(0.11, by, 0.266);
+      boyGreenAcademy.add(btn);
+    });
+  }
+  bodyGroup.add(boyGreenAcademy);
+
+  // B7. boy_navruz_royal — Shohona Navro'z Libosi
+  const boyNavruzRoyal = new THREE.Group();
+  {
+    [-0.27, 0.27].forEach((vx) => {
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.36, 0.88, 0.515)), royalBlueMat));
+      panel.position.set(vx, 1.39, 0);
+      boyNavruzRoyal.add(panel);
+
+      const goldPipe = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.038, 0.88, 0.04)), goldMetalMat);
+      goldPipe.position.set(vx < 0 ? -0.1 : 0.1, 1.39, 0.26);
+      boyNavruzRoyal.add(goldPipe);
+    });
+
+    const back = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.88, 0.24)), royalBlueMat));
+    back.position.set(0, 1.39, -0.14);
+    boyNavruzRoyal.add(back);
+
+    const goldChestMedallion = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 12)), goldMetalMat);
+    goldChestMedallion.rotation.x = Math.PI / 2;
+    goldChestMedallion.position.set(0.26, 1.62, 0.265);
+    boyNavruzRoyal.add(goldChestMedallion);
+
+    const royalSash = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.93, 0.12, 0.545)), adrasMat));
+    royalSash.position.set(0, 0.98, 0);
+    boyNavruzRoyal.add(royalSash);
+
+    const goldBuckle = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.16, 0.13, 0.055)), goldMetalMat);
+    goldBuckle.position.set(0, 0.98, 0.265);
+    boyNavruzRoyal.add(goldBuckle);
+  }
+  bodyGroup.add(boyNavruzRoyal);
+
+  // B8. boy_lab_coat — Yosh Olim Lab Xalati
+  const boyLabCoat = new THREE.Group();
+  {
+    [-0.27, 0.27].forEach((vx) => {
+      const coatFront = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.36, 0.88, 0.52)), crispWhiteMat));
+      coatFront.position.set(vx, 1.39, 0);
+      boyLabCoat.add(coatFront);
+
+      const pocket = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.22, 0.2, 0.035)), crispWhiteMat);
+      pocket.position.set(vx, 1.12, 0.265);
+      boyLabCoat.add(pocket);
+    });
+
+    const coatBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.88, 0.24)), crispWhiteMat));
+    coatBack.position.set(0, 1.39, -0.14);
+    boyLabCoat.add(coatBack);
+
+    const skyFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.46, 0.045)), labSkyShirtMat);
+    skyFront.position.set(0, 1.64, 0.248);
+    boyLabCoat.add(skyFront);
+
+    const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.1, 0.09, 0.05)), navyClothMat);
+    tieKnot.position.set(0, 1.75, 0.26);
+    boyLabCoat.add(tieKnot);
+
+    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.085, 0.28, 0.04)), navyClothMat);
+    tieBlade.position.set(0, 1.58, 0.258);
+    boyLabCoat.add(tieBlade);
+
+    const scienceBadge = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.09, 0.035)), labBadgeMat);
+    scienceBadge.position.set(0.27, 1.62, 0.268);
+    boyLabCoat.add(scienceBadge);
+
+    const penRed = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.12, 0.025)), crimsonClothMat);
+    penRed.position.set(0.23, 1.56, 0.27);
+    boyLabCoat.add(penRed);
+
+    const penBlue = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.12, 0.025)), royalBlueMat);
+    penBlue.position.set(0.265, 1.56, 0.27);
+    boyLabCoat.add(penBlue);
+
+    // Mid-thigh coat tails on sides & back
+    [-0.44, 0.44].forEach((sx) => {
+      const lowerSide = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.09, 0.28, 0.54)), crispWhiteMat));
+      lowerSide.position.set(sx, 0.82, -0.02);
+      boyLabCoat.add(lowerSide);
+    });
+    const lowerBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.96, 0.28, 0.08)), crispWhiteMat));
+    lowerBack.position.set(0, 0.82, -0.32);
+    boyLabCoat.add(lowerBack);
+  }
+  bodyGroup.add(boyLabCoat);
+
   // --- B) BOSH KIYIMLAR (hat — mounted on headGroup) ---
 
   // 7. Milliy Chust Do'ppisi (Boy only)
@@ -1296,6 +2139,414 @@ export function createRobloxAvatar(
   }
   headGroup.add(scholarCap);
 
+  // 10b. Marg'ilon Atlas Do'ppisi (Girl only — vibrant pink/gold/cyan Marg'ilon xon-atlas texture)
+  const margilonAtlasDoppi = new THREE.Group();
+  margilonAtlasDoppi.position.set(0, 0.79, -0.01);
+  {
+    const createMargilonAtlasTexture = (): THREE.CanvasTexture => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#DB2777';
+        ctx.fillRect(0, 0, 256, 256);
+        const cols = 8;
+        const colW = 256 / cols;
+        const colors = ['#FACC15', '#06B6D4', '#F8FAFC', '#10B981', '#F43F5E'];
+        for (let c = 0; c < cols; c++) {
+          const cx = c * colW + colW / 2;
+          const col = colors[c % colors.length];
+          for (let r = 0; r < 8; r++) {
+            const cy = r * 32 + 16;
+            ctx.fillStyle = '#831843';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 14);
+            ctx.lineTo(cx + colW * 0.42, cy);
+            ctx.lineTo(cx, cy + 14);
+            ctx.lineTo(cx - colW * 0.42, cy);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 10);
+            ctx.lineTo(cx + colW * 0.32, cy);
+            ctx.lineTo(cx, cy + 10);
+            ctx.lineTo(cx - colW * 0.32, cy);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(cx - 2, cy - 3, 4, 6);
+          }
+        }
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.needsUpdate = true;
+      return trackTex(tex);
+    };
+
+    const margilonMat = trackMat(
+      new THREE.MeshStandardMaterial({ map: createMargilonAtlasTexture(), roughness: 0.45, metalness: 0.06 })
+    );
+    const magentaTrimMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xbe185d, roughness: 0.48, metalness: 0.08 }));
+
+    const baseBand = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.7, 0.13, 0.68)), margilonMat));
+    baseBand.position.y = 0.065;
+    margilonAtlasDoppi.add(baseBand);
+
+    const crown = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.32, 0.48, 0.15, 4)), margilonMat));
+    crown.rotation.y = Math.PI / 4;
+    crown.position.y = 0.19;
+    margilonAtlasDoppi.add(crown);
+
+    const rimPipe = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.715, 0.032, 0.695)), magentaTrimMat);
+    rimPipe.position.y = 0.015;
+    margilonAtlasDoppi.add(rimPipe);
+
+    const topButton = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.048, 10, 8)), goldMetalMat);
+    topButton.position.y = 0.275;
+    margilonAtlasDoppi.add(topButton);
+  }
+  headGroup.add(margilonAtlasDoppi);
+
+  // 10c. Zardo'zi Buxoro Do'ppisi (Both genders — deep velvet rounded Bukhara doppi with gold trim & motifs)
+  const zardoziBukharaDoppi = new THREE.Group();
+  zardoziBukharaDoppi.position.set(0, 0.76, -0.01);
+  {
+    const velvetDarkMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.76, metalness: 0.06 }));
+
+    // Wide lower cuff encloses hairTop cleanly without clipping
+    const baseRing = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, 0.13, 0.73)), velvetDarkMat));
+    baseRing.position.y = 0.06;
+    zardoziBukharaDoppi.add(baseRing);
+
+    const goldLowerBand = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.765, 0.038, 0.745)), goldMetalMat);
+    goldLowerBand.position.y = 0.02;
+    zardoziBukharaDoppi.add(goldLowerBand);
+
+    const dome = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.28, 0.42, 0.15, 8)), velvetDarkMat));
+    dome.rotation.y = Math.PI / 8;
+    dome.position.y = 0.18;
+    zardoziBukharaDoppi.add(dome);
+
+    const topCap = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.15, 0.28, 0.055, 8)), velvetDarkMat));
+    topCap.rotation.y = Math.PI / 8;
+    topCap.position.y = 0.275;
+    zardoziBukharaDoppi.add(topCap);
+
+    const topMedallion = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.085, 0.095, 0.03, 12)), goldMetalMat);
+    topMedallion.position.y = 0.308;
+    zardoziBukharaDoppi.add(topMedallion);
+
+    [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((rotY) => {
+      const sideGroup = new THREE.Group();
+      sideGroup.rotation.y = rotY;
+
+      const centerDiamond = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.052, 0)), goldMetalMat);
+      centerDiamond.scale.set(1.1, 0.9, 0.38);
+      centerDiamond.position.set(0, 0.082, 0.372);
+      sideGroup.add(centerDiamond);
+
+      [-0.17, 0.17].forEach((gx) => {
+        const sideLeaf = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.075, 0.036, 0.028)), goldMetalMat);
+        sideLeaf.position.set(gx, 0.082, 0.37);
+        sideLeaf.rotation.z = gx < 0 ? 0.25 : -0.25;
+        sideGroup.add(sideLeaf);
+      });
+
+      const domeArch = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.22, 0.025, 0.03)), goldMetalMat);
+      domeArch.position.set(0, 0.19, 0.34);
+      sideGroup.add(domeArch);
+
+      zardoziBukharaDoppi.add(sideGroup);
+    });
+  }
+  headGroup.add(zardoziBukharaDoppi);
+
+  // 10d. Tilla Hoshiyali Poshsho Do'ppi (Girl only — slightly taller ceremonial doppi with delicate gold trim)
+  const poshshoDoppi = new THREE.Group();
+  poshshoDoppi.position.set(0, 0.79, -0.01);
+  {
+    const poshshoWineMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x9f1239, roughness: 0.48, metalness: 0.1 }));
+
+    const baseBand = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.69, 0.13, 0.67)), poshshoWineMat));
+    baseBand.position.y = 0.065;
+    poshshoDoppi.add(baseBand);
+
+    const goldRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.715, 0.042, 0.695)), goldMetalMat);
+    goldRim.position.y = 0.02;
+    poshshoDoppi.add(goldRim);
+
+    const tallCrown = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.25, 0.41, 0.21, 8)), poshshoWineMat));
+    tallCrown.rotation.y = Math.PI / 8;
+    tallCrown.position.y = 0.22;
+    poshshoDoppi.add(tallCrown);
+
+    const crownGoldRing = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.265, 0.285, 0.035, 8)), goldMetalMat);
+    crownGoldRing.rotation.y = Math.PI / 8;
+    crownGoldRing.position.y = 0.31;
+    poshshoDoppi.add(crownGoldRing);
+
+    const finialStem = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.025, 0.045, 0.08, 8)), goldMetalMat);
+    finialStem.position.y = 0.36;
+    poshshoDoppi.add(finialStem);
+
+    const pearlTop = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.044, 10, 8)), crispWhiteMat);
+    pearlTop.position.y = 0.41;
+    poshshoDoppi.add(pearlTop);
+
+    [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((rotY) => {
+      const sideGroup = new THREE.Group();
+      sideGroup.rotation.y = rotY;
+
+      const goldBadge = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.048, 0)), goldMetalMat);
+      goldBadge.scale.set(1, 1.15, 0.4);
+      goldBadge.position.set(0, 0.095, 0.345);
+      sideGroup.add(goldBadge);
+
+      [-0.16, 0.16].forEach((px) => {
+        const pearlDot = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.024, 8, 8)), crispWhiteMat);
+        pearlDot.position.set(px, 0.095, 0.342);
+        sideGroup.add(pearlDot);
+      });
+
+      poshshoDoppi.add(sideGroup);
+    });
+  }
+  headGroup.add(poshshoDoppi);
+
+  // 10e. Atlas Maktab Bantigi (Girl only — twin 3D xon-atlas bows on ponytails)
+  const girlAtlasBows = new THREE.Group();
+  {
+    [-1, 1].forEach((side) => {
+      const sideBow = new THREE.Group();
+      sideBow.position.set(side * 0.44, 0.62, -0.15);
+      sideBow.rotation.z = side * -0.18;
+
+      const centerKnot = enableShadows(new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.072, 10, 10)), goldMetalMat));
+      sideBow.add(centerKnot);
+
+      const topWing = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.16, 0.24)), xonAtlasMat));
+      topWing.position.set(side * 0.06, 0.08, 0);
+      topWing.rotation.z = side * -0.32;
+      sideBow.add(topWing);
+
+      const botWing = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.16, 0.24)), xonAtlasMat));
+      botWing.position.set(side * 0.06, -0.07, 0);
+      botWing.rotation.z = side * 0.32;
+      sideBow.add(botWing);
+
+      const tail = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.05, 0.2, 0.09)), xonAtlasMat));
+      tail.position.set(side * 0.04, -0.16, -0.04);
+      tail.rotation.z = side * 0.15;
+      sideBow.add(tail);
+
+      girlAtlasBows.add(sideBow);
+    });
+  }
+  headGroup.add(girlAtlasBows);
+
+  // 10f. Maktab Sport Kepkasi (Both genders — blue-white baseball cap with visor & school emblem)
+  const schoolSportCap = new THREE.Group();
+  schoolSportCap.position.set(0, 0.72, 0);
+  {
+    const capBlueMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5, metalness: 0.08 }));
+
+    const crownMain = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, 0.18, 0.74)), capBlueMat));
+    crownMain.position.set(0, 0.09, -0.005);
+    schoolSportCap.add(crownMain);
+
+    const crownTop = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.64, 0.075, 0.64)), capBlueMat));
+    crownTop.position.set(0, 0.205, -0.005);
+    schoolSportCap.add(crownTop);
+
+    // Crisp white athletic front panel
+    const frontWhitePanel = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.46, 0.17, 0.04)), crispWhiteMat);
+    frontWhitePanel.position.set(0, 0.095, 0.355);
+    schoolSportCap.add(frontWhitePanel);
+
+    // Small gold school shield crest on front
+    const capCrest = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.052, 0.052, 0.025, 6)), goldMetalMat);
+    capCrest.rotation.x = Math.PI / 2;
+    capCrest.position.set(0, 0.105, 0.376);
+    schoolSportCap.add(capCrest);
+
+    // Curved-look front visor brim
+    const visor = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.045, 0.34)), capBlueMat));
+    visor.position.set(0, 0.02, 0.49);
+    visor.rotation.x = 0.12;
+    schoolSportCap.add(visor);
+
+    const visorTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.73, 0.022, 0.04)), crispWhiteMat);
+    visorTrim.position.set(0, -0.002, 0.65);
+    visorTrim.rotation.x = 0.12;
+    schoolSportCap.add(visorTrim);
+
+    const topBtn = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.04, 8, 8)), crispWhiteMat);
+    topBtn.position.set(0, 0.255, -0.005);
+    schoolSportCap.add(topBtn);
+  }
+  headGroup.add(schoolSportCap);
+
+  // 10g. Klassik Maktab Bereti (Girl only — tilted soft-edged bordo beret with stem)
+  const classicBeret = new THREE.Group();
+  classicBeret.position.set(0, 0.77, -0.01);
+  {
+    const beretRim = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.39, 0.41, 0.085, 16)), darkFeatureMat));
+    beretRim.position.y = 0.03;
+    classicBeret.add(beretRim);
+
+    const beretBody = new THREE.Group();
+    beretBody.position.set(0.04, 0.12, 0);
+    beretBody.rotation.z = -0.18;
+    beretBody.rotation.x = -0.06;
+
+    const beretCrown = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.45, 0.48, 0.12, 16)), bordoClothMat));
+    beretBody.add(beretCrown);
+
+    const beretTop = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.3, 0.45, 0.06, 16)), bordoClothMat));
+    beretTop.position.y = 0.085;
+    beretBody.add(beretTop);
+
+    const beretStem = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.018, 0.024, 0.07, 8)), bordoClothMat);
+    beretStem.position.y = 0.135;
+    beretBody.add(beretStem);
+
+    const goldPin = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.036, 0.036, 0.022, 10)), goldMetalMat);
+    goldPin.rotation.x = Math.PI / 2;
+    goldPin.position.set(-0.22, -0.01, 0.44);
+    beretBody.add(goldPin);
+
+    classicBeret.add(beretBody);
+  }
+  headGroup.add(classicBeret);
+
+  // 10h. Issiq Maktab Qalpoqchasi (Both genders — cozy ribbed knit beanie with stripes & pom-pom)
+  const winterKnitHat = new THREE.Group();
+  winterKnitHat.position.set(0, 0.73, -0.01);
+  {
+    const knitEmeraldMat = emeraldKnitMat;
+    const knitDeepMat = greenAcademyMat;
+
+    // Thick folded ribbed cuff enclosing hairTop cleanly
+    const cuff = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 0.14, 0.74)), knitDeepMat));
+    cuff.position.y = 0.06;
+    winterKnitHat.add(cuff);
+
+    const knitLower = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.69, 0.1, 0.67)), knitEmeraldMat));
+    knitLower.position.y = 0.175;
+    winterKnitHat.add(knitLower);
+
+    const knitStripe = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.64, 0.055, 0.62)), crispWhiteMat);
+    knitStripe.position.y = 0.245;
+    winterKnitHat.add(knitStripe);
+
+    const knitCap = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.2, 0.37, 0.11, 12)), knitEmeraldMat));
+    knitCap.position.y = 0.315;
+    winterKnitHat.add(knitCap);
+
+    const pomPom = enableShadows(new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.105, 12, 10)), crispWhiteMat));
+    pomPom.position.y = 0.42;
+    winterKnitHat.add(pomPom);
+  }
+  headGroup.add(winterKnitHat);
+
+  // 10i. Olimpiada G'olibi Tilla Toji (Both genders — refined gold academic/laurel circlet resting neatly above brow)
+  const olympiadCrown = new THREE.Group();
+  olympiadCrown.position.set(0, 0.71, -0.01);
+  {
+    const circletFrameThickness = 0.042;
+    const frontBar = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 0.055, circletFrameThickness)), goldMetalMat));
+    frontBar.position.set(0, 0, 0.37);
+    olympiadCrown.add(frontBar);
+
+    const backBar = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 0.055, circletFrameThickness)), goldMetalMat));
+    backBar.position.set(0, 0, -0.37);
+    olympiadCrown.add(backBar);
+
+    [-0.37, 0.37].forEach((sx) => {
+      const sideBar = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(circletFrameThickness, 0.055, 0.76)), goldMetalMat));
+      sideBar.position.set(sx, 0, 0);
+      olympiadCrown.add(sideBar);
+
+      // Laurel leaf cluster accents along left & right temples
+      [-0.14, 0.02, 0.18].forEach((lz, idx) => {
+        const leaf = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.032, 0.08, 0.11)), goldMetalMat);
+        leaf.position.set(sx + (sx < 0 ? -0.022 : 0.022), 0.04 + idx * 0.018, lz);
+        leaf.rotation.x = 0.42;
+        olympiadCrown.add(leaf);
+      });
+    });
+
+    // Modest central academic triad peaks on front brow
+    [-0.09, 0, 0.09].forEach((px, idx) => {
+      const h = idx === 1 ? 0.13 : 0.085;
+      const peak = enableShadows(new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.045, h, 4)), goldMetalMat));
+      peak.rotation.y = Math.PI / 4;
+      peak.position.set(px, 0.04 + h / 2, 0.375);
+      olympiadCrown.add(peak);
+    });
+
+    const centerGem = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.036, 0)), royalBlueMat);
+    centerGem.scale.set(1, 1.15, 0.5);
+    centerGem.position.set(0, 0.065, 0.395);
+    olympiadCrown.add(centerGem);
+  }
+  headGroup.add(olympiadCrown);
+
+  // 10j. Texno Ko'zoynakli Obodok (Both genders — sleek headband with raised cyan futuristic visor on forehead)
+  const techVisorHeadband = new THREE.Group();
+  techVisorHeadband.position.set(0, 0.7, -0.01);
+  {
+    const techFrameMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x4338ca, roughness: 0.35, metalness: 0.45 }));
+    const cyanVisorMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.65,
+        roughness: 0.12,
+        metalness: 0.2,
+        transparent: true,
+        opacity: 0.85,
+      })
+    );
+
+    const bandFront = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 0.065, 0.045)), techFrameMat));
+    bandFront.position.set(0, 0, 0.365);
+    techVisorHeadband.add(bandFront);
+
+    const bandBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 0.06, 0.045)), techFrameMat));
+    bandBack.position.set(0, 0, -0.365);
+    techVisorHeadband.add(bandBack);
+
+    [-0.37, 0.37].forEach((sx) => {
+      const temple = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.045, 0.065, 0.75)), techFrameMat));
+      temple.position.set(sx, 0, 0);
+      techVisorHeadband.add(temple);
+
+      const pod = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.048, 0.048, 0.055, 10)), silverMetalMat);
+      pod.rotation.z = Math.PI / 2;
+      pod.position.set(sx + (sx < 0 ? -0.025 : 0.025), 0.01, 0.22);
+      techVisorHeadband.add(pod);
+    });
+
+    // Raised futuristic cyan visor shield resting cleanly on forehead above eyes
+    const visorShield = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.66, 0.14, 0.032)), cyanVisorMat);
+    visorShield.position.set(0, -0.025, 0.405);
+    visorShield.rotation.x = -0.18;
+    techVisorHeadband.add(visorShield);
+
+    const visorBridge = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.68, 0.032, 0.04)), silverMetalMat);
+    visorBridge.position.set(0, 0.045, 0.398);
+    techVisorHeadband.add(visorBridge);
+  }
+  headGroup.add(techVisorHeadband);
+
   // --- C) SUMKALAR (bag — both genders) ---
 
   // 11. Oddiy Maktab Sumkasi
@@ -1409,6 +2660,634 @@ export function createRobloxAvatar(
   }
   bodyGroup.add(goldBackpack);
 
+  // Shared helper for shoulder straps on backpacks
+  const addBackpackStraps = (group: THREE.Group, strapMat: THREE.Material) => {
+    [-0.26, 0.26].forEach((sx) => {
+      const strapTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.105, 0.06, 0.54)), strapMat);
+      strapTop.position.set(sx, 0.46, 0.36);
+      group.add(strapTop);
+
+      const strapFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.105, 0.72, 0.05)), strapMat);
+      strapFront.position.set(sx, 0.1, 0.62);
+      group.add(strapFront);
+    });
+  };
+
+  // 13b. Yashil Ekologiya Ryukzagi
+  const ecoGreenBackpack = new THREE.Group();
+  ecoGreenBackpack.position.set(0, 1.42, -0.37);
+  {
+    const ecoGreenMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.62, metalness: 0.04 }));
+    const ecoDarkMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.7, metalness: 0.04 }));
+    const ecoLimeMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.45, metalness: 0.06 }));
+    const ecoTanMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.68, metalness: 0.05 }));
+
+    const mainPack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.7, 0.78, 0.3)), ecoGreenMat));
+    ecoGreenBackpack.add(mainPack);
+
+    const pocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.56, 0.36, 0.14)), ecoDarkMat));
+    pocket.position.set(0, -0.14, -0.19);
+    ecoGreenBackpack.add(pocket);
+
+    const flapRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.14, 0.33)), ecoTanMat);
+    flapRim.position.set(0, 0.34, -0.01);
+    ecoGreenBackpack.add(flapRim);
+
+    // Leaf badge on pocket
+    const leafL = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.13, 0.07, 0.03)), ecoLimeMat);
+    leafL.position.set(-0.045, -0.12, -0.265);
+    leafL.rotation.z = 0.45;
+    ecoGreenBackpack.add(leafL);
+
+    const leafR = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.13, 0.07, 0.03)), ecoLimeMat);
+    leafR.position.set(0.045, -0.12, -0.265);
+    leafR.rotation.z = -0.45;
+    ecoGreenBackpack.add(leafR);
+
+    addBackpackStraps(ecoGreenBackpack, ecoDarkMat);
+  }
+  bodyGroup.add(ecoGreenBackpack);
+
+  // 13c. Pushti Guldor Sumka
+  const floralPinkBackpack = new THREE.Group();
+  floralPinkBackpack.position.set(0, 1.42, -0.37);
+  {
+    const pinkSoftMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.56, metalness: 0.04 }));
+    const pinkDeepMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xdb2777, roughness: 0.52, metalness: 0.06 }));
+    const creamMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.5, metalness: 0.02 }));
+
+    const mainPack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.7, 0.78, 0.3)), pinkSoftMat));
+    floralPinkBackpack.add(mainPack);
+
+    const pocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.56, 0.36, 0.14)), pinkDeepMat));
+    pocket.position.set(0, -0.14, -0.19);
+    floralPinkBackpack.add(pocket);
+
+    const topHandle = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.08, 0.08)), creamMat));
+    topHandle.position.set(0, 0.43, 0);
+    floralPinkBackpack.add(topHandle);
+
+    // 5-petal flower emblem on front pocket
+    for (let i = 0; i < 5; i++) {
+      const ang = (i * Math.PI * 2) / 5;
+      const petal = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.048, 8, 8)), creamMat);
+      petal.scale.set(1, 1, 0.45);
+      petal.position.set(Math.cos(ang) * 0.072, -0.14 + Math.sin(ang) * 0.072, -0.265);
+      floralPinkBackpack.add(petal);
+    }
+    const flowerCenter = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.042, 8, 8)), goldMetalMat);
+    flowerCenter.position.set(0, -0.14, -0.275);
+    floralPinkBackpack.add(flowerCenter);
+
+    addBackpackStraps(floralPinkBackpack, pinkDeepMat);
+  }
+  bodyGroup.add(floralPinkBackpack);
+
+  // 13d. Sportiv Gym Sumkasi
+  const sportGymBag = new THREE.Group();
+  sportGymBag.position.set(0, 1.42, -0.35);
+  {
+    const gymSkyMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5, metalness: 0.08 }));
+    const gymDarkMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65, metalness: 0.05 }));
+
+    const sackBody = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.64, 0.74, 0.22)), gymSkyMat));
+    sportGymBag.add(sackBody);
+
+    const lowerBase = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.65, 0.22, 0.23)), gymDarkMat));
+    lowerBase.position.set(0, -0.26, 0);
+    sportGymBag.add(lowerBase);
+
+    const stripe1 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.56, 0.05, 0.03)), crispWhiteMat);
+    stripe1.position.set(0, 0.14, -0.12);
+    stripe1.rotation.z = 0.24;
+    sportGymBag.add(stripe1);
+
+    const stripe2 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.56, 0.045, 0.03)), crispWhiteMat);
+    stripe2.position.set(0, 0.04, -0.12);
+    stripe2.rotation.z = 0.24;
+    sportGymBag.add(stripe2);
+
+    const sportCrest = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 6)), goldMetalMat);
+    sportCrest.rotation.x = Math.PI / 2;
+    sportCrest.position.set(0, -0.24, -0.125);
+    sportGymBag.add(sportCrest);
+
+    addBackpackStraps(sportGymBag, crispWhiteMat);
+  }
+  bodyGroup.add(sportGymBag);
+
+  // 13e. Xon-Atlas Milliy Sumka
+  const xonAtlasBackpack = new THREE.Group();
+  xonAtlasBackpack.position.set(0, 1.42, -0.37);
+  {
+    const crimsonPackMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.56, metalness: 0.06 }));
+    const darkStrapMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72, metalness: 0.05 }));
+
+    const mainPack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.78, 0.3)), crimsonPackMat));
+    xonAtlasBackpack.add(mainPack);
+
+    const atlasPocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.58, 0.4, 0.14)), xonAtlasMat));
+    atlasPocket.position.set(0, -0.13, -0.19);
+    xonAtlasBackpack.add(atlasPocket);
+
+    const topAtlasBand = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.73, 0.12, 0.32)), xonAtlasMat);
+    topAtlasBand.position.set(0, 0.28, -0.01);
+    xonAtlasBackpack.add(topAtlasBand);
+
+    const goldZip = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.54, 0.04, 0.04)), goldMetalMat);
+    goldZip.position.set(0, 0.07, -0.255);
+    xonAtlasBackpack.add(goldZip);
+
+    addBackpackStraps(xonAtlasBackpack, darkStrapMat);
+  }
+  bodyGroup.add(xonAtlasBackpack);
+
+  // 13f. Moviy Adras Ryukzak
+  const adrasBlueBackpack = new THREE.Group();
+  adrasBlueBackpack.position.set(0, 1.42, -0.37);
+  {
+    const darkStrapMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.65, metalness: 0.06 }));
+
+    const mainPack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.78, 0.3)), navyClothMat));
+    adrasBlueBackpack.add(mainPack);
+
+    const adrasPocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.58, 0.38, 0.14)), adrasMat));
+    adrasPocket.position.set(0, -0.14, -0.19);
+    adrasBlueBackpack.add(adrasPocket);
+
+    const adrasFlap = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.73, 0.18, 0.32)), adrasMat));
+    adrasFlap.position.set(0, 0.3, -0.01);
+    adrasBlueBackpack.add(adrasFlap);
+
+    const silverClasp = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.09, 0.05)), silverMetalMat);
+    silverClasp.position.set(0, 0.21, -0.18);
+    adrasBlueBackpack.add(silverClasp);
+
+    addBackpackStraps(adrasBlueBackpack, darkStrapMat);
+  }
+  bodyGroup.add(adrasBlueBackpack);
+
+  // 13g. Matematika Kubik Ryukzagi (procedural math grid texture + 3D cube charm)
+  const mathCubeBackpack = new THREE.Group();
+  mathCubeBackpack.position.set(0, 1.42, -0.37);
+  {
+    const createMathCubeTexture = (): THREE.CanvasTexture => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#312E81';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = 'rgba(129, 140, 248, 0.45)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i <= 256; i += 32) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, 256);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(256, i);
+          ctx.stroke();
+        }
+        // Colorful geometric math shapes & symbols
+        ctx.fillStyle = '#FACC15';
+        ctx.fillRect(28, 30, 44, 44);
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath();
+        ctx.moveTo(192, 26);
+        ctx.lineTo(226, 74);
+        ctx.lineTo(158, 74);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#10B981';
+        ctx.beginPath();
+        ctx.arc(64, 190, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#F43F5E';
+        ctx.font = 'bold 44px monospace';
+        ctx.fillText('π', 168, 150);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.fillText('+ − × ÷', 42, 134);
+        ctx.fillStyle = '#FDE047';
+        ctx.font = 'bold 32px monospace';
+        ctx.fillText('123', 148, 210);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return trackTex(tex);
+    };
+
+    const indigoMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x4f46e5, roughness: 0.54, metalness: 0.08 }));
+    const mathTexMat = trackMat(
+      new THREE.MeshStandardMaterial({ map: createMathCubeTexture(), roughness: 0.48, metalness: 0.08 })
+    );
+
+    const mainPack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.78, 0.3)), indigoMat));
+    mathCubeBackpack.add(mainPack);
+
+    const mathPanel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.6, 0.56, 0.1)), mathTexMat));
+    mathPanel.position.set(0, -0.06, -0.17);
+    mathCubeBackpack.add(mathPanel);
+
+    // 3D Rubik-style cube charm hanging on corner
+    const cubeCharm = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.14, 0.14)), goldMetalMat));
+    cubeCharm.position.set(0.32, -0.22, -0.22);
+    cubeCharm.rotation.set(0.4, 0.5, 0.2);
+    mathCubeBackpack.add(cubeCharm);
+
+    addBackpackStraps(mathCubeBackpack, indigoMat);
+  }
+  bodyGroup.add(mathCubeBackpack);
+
+  // 13h. Kosmos va Yulduzlar Sumkasi (procedural starry cosmos texture + 3D ringed planet)
+  const cosmosStarBackpack = new THREE.Group();
+  cosmosStarBackpack.position.set(0, 1.42, -0.37);
+  {
+    const createCosmosStarTexture = (): THREE.CanvasTexture => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const grad = ctx.createLinearGradient(0, 0, 256, 256);
+        grad.addColorStop(0, '#1E1B4B');
+        grad.addColorStop(0.5, '#5B21B6');
+        grad.addColorStop(1, '#312E81');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 256);
+
+        const stars = [
+          [32, 34, 4], [88, 28, 3], [146, 52, 5], [212, 36, 3],
+          [48, 102, 3], [120, 92, 4], [198, 118, 5], [76, 168, 5],
+          [148, 162, 3], [220, 186, 4], [42, 224, 4], [116, 228, 3],
+          [184, 232, 4],
+        ];
+        for (const [sx, sy, sr] of stars) {
+          ctx.fillStyle = sr >= 5 ? '#FDE047' : '#F8FAFC';
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(32, 34);
+        ctx.lineTo(88, 28);
+        ctx.lineTo(146, 52);
+        ctx.lineTo(198, 118);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return trackTex(tex);
+    };
+
+    const cosmosMat = trackMat(
+      new THREE.MeshStandardMaterial({ map: createCosmosStarTexture(), roughness: 0.44, metalness: 0.14 })
+    );
+    const violetStrapMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.65, metalness: 0.08 }));
+    const planetMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.35,
+        roughness: 0.3,
+        metalness: 0.2,
+      })
+    );
+
+    const mainPack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.78, 0.3)), cosmosMat));
+    cosmosStarBackpack.add(mainPack);
+
+    const pocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.56, 0.36, 0.14)), cosmosMat));
+    pocket.position.set(0, -0.14, -0.19);
+    cosmosStarBackpack.add(pocket);
+
+    // 3D ringed planet badge
+    const planet = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.085, 12, 10)), planetMat);
+    planet.position.set(0, -0.13, -0.28);
+    cosmosStarBackpack.add(planet);
+
+    const ring = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.135, 0.018, 8, 18)), goldMetalMat);
+    ring.position.set(0, -0.13, -0.28);
+    ring.rotation.x = 1.15;
+    ring.rotation.y = 0.35;
+    cosmosStarBackpack.add(ring);
+
+    addBackpackStraps(cosmosStarBackpack, violetStrapMat);
+  }
+  bodyGroup.add(cosmosStarBackpack);
+
+  // 13i. Shaxmat Mantiq Portfeli (procedural black-white checkerboard flap + gold clasps)
+  const chessLogicSatchel = new THREE.Group();
+  chessLogicSatchel.position.set(0, 1.4, -0.37);
+  {
+    const createChessboardTexture = (): THREE.CanvasTexture => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const size = 256 / 6;
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 6; c++) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#F8FAFC' : '#0F172A';
+            ctx.fillRect(c * size, r * size, size + 1, size + 1);
+          }
+        }
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return trackTex(tex);
+    };
+
+    const chessFlapMat = trackMat(
+      new THREE.MeshStandardMaterial({ map: createChessboardTexture(), roughness: 0.45, metalness: 0.08 })
+    );
+    const slateSatchelMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.58, metalness: 0.1 }));
+
+    const body = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 0.66, 0.28)), slateSatchelMat));
+    chessLogicSatchel.add(body);
+
+    const chessFlap = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.78, 0.34, 0.31)), chessFlapMat));
+    chessFlap.position.set(0, 0.17, -0.02);
+    chessLogicSatchel.add(chessFlap);
+
+    [-0.22, 0.22].forEach((bx) => {
+      const buckle = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.09, 0.055)), goldMetalMat);
+      buckle.position.set(bx, -0.03, -0.18);
+      chessLogicSatchel.add(buckle);
+    });
+
+    const chessCrown = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.05, 0.065, 0.09, 8)), goldMetalMat);
+    chessCrown.position.set(0, 0.16, -0.19);
+    chessLogicSatchel.add(chessCrown);
+
+    const handle = enableShadows(new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.12, 0.028, 8, 16, Math.PI)), slateSatchelMat));
+    handle.position.set(0, 0.34, -0.02);
+    chessLogicSatchel.add(handle);
+
+    addBackpackStraps(chessLogicSatchel, slateSatchelMat);
+  }
+  bodyGroup.add(chessLogicSatchel);
+
+  // 13j. Qizil Baxmal Zardo'zi Sumka
+  const velvetZardoziBag = new THREE.Group();
+  velvetZardoziBag.position.set(0, 1.42, -0.37);
+  {
+    const velvetRedMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.78, metalness: 0.04 }));
+    const velvetDeepMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.8, metalness: 0.04 }));
+
+    const mainPack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.74, 0.78, 0.31)), velvetRedMat));
+    velvetZardoziBag.add(mainPack);
+
+    const pocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.58, 0.38, 0.14)), velvetDeepMat));
+    pocket.position.set(0, -0.14, -0.19);
+    velvetZardoziBag.add(pocket);
+
+    const goldBorder = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.62, 0.42, 0.03)), goldMetalMat);
+    goldBorder.position.set(0, -0.14, -0.25);
+    velvetZardoziBag.add(goldBorder);
+
+    const velvetInset = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.52, 0.32, 0.035)), velvetRedMat);
+    velvetInset.position.set(0, -0.14, -0.255);
+    velvetZardoziBag.add(velvetInset);
+
+    const zardoziMedallion = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.09, 0)), goldMetalMat);
+    zardoziMedallion.scale.set(1, 1.25, 0.38);
+    zardoziMedallion.position.set(0, -0.14, -0.28);
+    velvetZardoziBag.add(zardoziMedallion);
+
+    const topGoldTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, 0.06, 0.33)), goldMetalMat);
+    topGoldTrim.position.set(0, 0.32, -0.01);
+    velvetZardoziBag.add(topGoldTrim);
+
+    addBackpackStraps(velvetZardoziBag, velvetDeepMat);
+  }
+  bodyGroup.add(velvetZardoziBag);
+
+  // 13k. Zumrad Olmos Sumkasi
+  const emeraldGemBag = new THREE.Group();
+  emeraldGemBag.position.set(0, 1.42, -0.38);
+  {
+    const emeraldBodyMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x059669,
+        roughness: 0.24,
+        metalness: 0.38,
+        emissive: 0x064e3b,
+        emissiveIntensity: 0.2,
+      })
+    );
+    const emeraldGemMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x34d399,
+        emissive: 0x10b981,
+        emissiveIntensity: 0.55,
+        roughness: 0.14,
+        metalness: 0.4,
+      })
+    );
+
+    const body = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 0.78, 0.32)), emeraldBodyMat));
+    emeraldGemBag.add(body);
+
+    const silverBand = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.78, 0.08, 0.34)), silverMetalMat);
+    silverBand.position.set(0, 0.14, -0.01);
+    emeraldGemBag.add(silverBand);
+
+    const silverPocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.56, 0.36, 0.13)), silverMetalMat));
+    silverPocket.position.set(0, -0.14, -0.19);
+    emeraldGemBag.add(silverPocket);
+
+    const diamondGem = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.14, 0)), emeraldGemMat);
+    diamondGem.scale.set(1, 1.25, 0.45);
+    diamondGem.position.set(0, -0.14, -0.265);
+    emeraldGemBag.add(diamondGem);
+
+    addBackpackStraps(emeraldGemBag, silverMetalMat);
+  }
+  bodyGroup.add(emeraldGemBag);
+
+  // 13l. Kamalak Golografik Sumka (multi-stop iridescent rainbow gradient texture)
+  const rainbowHoloBag = new THREE.Group();
+  rainbowHoloBag.position.set(0, 1.43, -0.38);
+  {
+    const createRainbowHoloTexture = (): THREE.CanvasTexture => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const grad = ctx.createLinearGradient(0, 0, 256, 256);
+        grad.addColorStop(0.0, '#EC4899');
+        grad.addColorStop(0.2, '#F59E0B');
+        grad.addColorStop(0.4, '#10B981');
+        grad.addColorStop(0.6, '#06B6D4');
+        grad.addColorStop(0.8, '#6366F1');
+        grad.addColorStop(1.0, '#A855F7');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 256);
+
+        // Diagonal prism light streaks
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        for (let i = -256; i < 512; i += 64) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 18, 0);
+          ctx.lineTo(i - 120, 256);
+          ctx.lineTo(i - 138, 256);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.needsUpdate = true;
+      return trackTex(tex);
+    };
+
+    const holoMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        map: createRainbowHoloTexture(),
+        roughness: 0.18,
+        metalness: 0.45,
+        emissive: 0x4c1d95,
+        emissiveIntensity: 0.2,
+      })
+    );
+
+    const body = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.74, 0.8, 0.32)), holoMat));
+    rainbowHoloBag.add(body);
+
+    const pocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.58, 0.38, 0.14)), holoMat));
+    pocket.position.set(0, -0.14, -0.19);
+    rainbowHoloBag.add(pocket);
+
+    const prismStripe = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 0.06, 0.34)), crispWhiteMat);
+    prismStripe.position.set(0, 0.16, -0.01);
+    rainbowHoloBag.add(prismStripe);
+
+    const prismStar = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.11, 0)), silverMetalMat);
+    prismStar.scale.set(1, 1.2, 0.45);
+    prismStar.position.set(0, -0.14, -0.27);
+    rainbowHoloBag.add(prismStar);
+
+    addBackpackStraps(rainbowHoloBag, silverMetalMat);
+  }
+  bodyGroup.add(rainbowHoloBag);
+
+  // 13m. Tovlanadigan Gradient Tilla Sumka (500-coin flagship multi-stop gold gradient + animated shimmer!)
+  const shimmeringGoldGradientBag = new THREE.Group();
+  shimmeringGoldGradientBag.position.set(0, 1.44, -0.39);
+  const createGoldGradientTexture = (): THREE.CanvasTexture => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 256, 256);
+      grad.addColorStop(0.0, '#FFF3B0');
+      grad.addColorStop(0.28, '#FACC15');
+      grad.addColorStop(0.56, '#F59E0B');
+      grad.addColorStop(0.82, '#B45309');
+      grad.addColorStop(1.0, '#FFF3B0');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Subtle diagonal specular shimmer bands
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(40, 0);
+      ctx.lineTo(86, 0);
+      ctx.lineTo(20, 256);
+      ctx.lineTo(-26, 256);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 248, 200, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(175, 0);
+      ctx.lineTo(208, 0);
+      ctx.lineTo(142, 256);
+      ctx.lineTo(109, 256);
+      ctx.closePath();
+      ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+    return trackTex(tex);
+  };
+
+  const goldGradTex = createGoldGradientTexture();
+  const goldGradMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      map: goldGradTex,
+      metalness: 0.72,
+      roughness: 0.22,
+      emissive: new THREE.Color('#D97706'),
+      emissiveIntensity: 0.28,
+    })
+  );
+  const goldSparkleMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xfffbeb,
+      emissive: 0xfde047,
+      emissiveIntensity: 0.9,
+      roughness: 0.12,
+      metalness: 0.65,
+    })
+  );
+  const shimmerCenterGem = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.145, 0)), goldSparkleMat);
+  const shimmerStarL = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.055, 0)), goldSparkleMat);
+  const shimmerStarR = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.055, 0)), goldSparkleMat);
+  {
+    const mainBody = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.78, 0.84, 0.34)), goldGradMat));
+    shimmeringGoldGradientBag.add(mainBody);
+
+    const upperCrownCap = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.74, 0.14, 0.36)), goldGradMat));
+    upperCrownCap.position.set(0, 0.44, 0);
+    shimmeringGoldGradientBag.add(upperCrownCap);
+
+    const frontPocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.6, 0.4, 0.15)), goldGradMat));
+    frontPocket.position.set(0, -0.15, -0.2);
+    shimmeringGoldGradientBag.add(frontPocket);
+
+    const champagneBand = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.8, 0.065, 0.36)), goldSparkleMat);
+    champagneBand.position.set(0, 0.14, -0.02);
+    shimmeringGoldGradientBag.add(champagneBand);
+
+    shimmerCenterGem.scale.set(1, 1.3, 0.5);
+    shimmerCenterGem.position.set(0, -0.15, -0.295);
+    shimmeringGoldGradientBag.add(shimmerCenterGem);
+
+    shimmerStarL.position.set(-0.24, 0.27, -0.21);
+    shimmeringGoldGradientBag.add(shimmerStarL);
+
+    shimmerStarR.position.set(0.24, 0.27, -0.21);
+    shimmeringGoldGradientBag.add(shimmerStarR);
+
+    [-0.43, 0.43].forEach((px) => {
+      const sidePod = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.082, 0.082, 0.46, 12)), goldGradMat));
+      sidePod.position.set(px, -0.08, -0.02);
+      shimmeringGoldGradientBag.add(sidePod);
+    });
+
+    addBackpackStraps(shimmeringGoldGradientBag, goldDeepMat);
+  }
+  bodyGroup.add(shimmeringGoldGradientBag);
+
   // --- D) AKSESSUARLAR (both genders, multi-equip) ---
 
   // 14. Maktab Qo'l Soati
@@ -1440,6 +3319,170 @@ export function createRobloxAvatar(
   }
   leftArmPivot.add(schoolWatch);
 
+  // 14b. Raqamli Sport Soati
+  const digitalSportWatch = new THREE.Group();
+  digitalSportWatch.position.set(0, -0.73, 0);
+  {
+    const sportStrapMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.68, metalness: 0.08 }));
+    const sportBezelMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.38, metalness: 0.25 }));
+    const digitalScreenMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x020617,
+        roughness: 0.2,
+        metalness: 0.15,
+      })
+    );
+    const cyanDigitMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0ea5e9,
+        emissiveIntensity: 0.85,
+        roughness: 0.25,
+      })
+    );
+
+    const strap = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.31, 0.09, 0.355)), sportStrapMat));
+    digitalSportWatch.add(strap);
+
+    const bezel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.052, 0.145, 0.165)), sportBezelMat));
+    bezel.position.set(-0.165, 0, 0.015);
+    digitalSportWatch.add(bezel);
+
+    const screen = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.058, 0.105, 0.125)), digitalScreenMat);
+    screen.position.set(-0.168, 0, 0.015);
+    digitalSportWatch.add(screen);
+
+    const digitBar1 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.014, 0.036, 0.085)), cyanDigitMat);
+    digitBar1.position.set(-0.198, 0.015, 0.015);
+    digitalSportWatch.add(digitBar1);
+
+    const digitBar2 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.014, 0.014, 0.055)), cyanDigitMat);
+    digitBar2.position.set(-0.198, -0.025, 0.015);
+    digitalSportWatch.add(digitBar2);
+
+    const pusher = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.026, 0.025)), silverMetalMat);
+    pusher.position.set(-0.165, 0.04, 0.102);
+    digitalSportWatch.add(pusher);
+  }
+  leftArmPivot.add(digitalSportWatch);
+
+  // 14c. Kumush Klassik Soat
+  const silverNationalWatch = new THREE.Group();
+  silverNationalWatch.position.set(0, -0.73, 0);
+  {
+    const strap = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.315, 0.082, 0.355)), navyClothMat));
+    silverNationalWatch.add(strap);
+
+    const casing = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.098, 0.098, 0.045, 18)), silverMetalMat));
+    casing.rotation.z = Math.PI / 2;
+    casing.position.set(-0.165, 0, 0.02);
+    silverNationalWatch.add(casing);
+
+    const dial = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.076, 0.076, 0.05, 18)), crispWhiteMat);
+    dial.rotation.z = Math.PI / 2;
+    dial.position.set(-0.17, 0, 0.02);
+    silverNationalWatch.add(dial);
+
+    const handH = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.014, 0.045, 0.012)), navyClothMat);
+    handH.position.set(-0.198, 0.018, 0.02);
+    silverNationalWatch.add(handH);
+
+    const handM = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.014, 0.012, 0.05)), goldMetalMat);
+    handM.position.set(-0.198, 0, 0.038);
+    silverNationalWatch.add(handM);
+
+    const crown = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.016, 0.016, 0.028, 8)), silverMetalMat);
+    crown.rotation.x = Math.PI / 2;
+    crown.position.set(-0.168, 0, 0.12);
+    silverNationalWatch.add(crown);
+  }
+  leftArmPivot.add(silverNationalWatch);
+
+  // 14d. Aqlli Smart-Soat
+  const smartStudentWatch = new THREE.Group();
+  smartStudentWatch.position.set(0, -0.73, 0);
+  {
+    const smartStrapMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.56, metalness: 0.12 }));
+    const smartBodyMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25, metalness: 0.72 }));
+    const smartGlassMat = trackMat(
+      new THREE.MeshPhysicalMaterial({
+        color: 0x0f172a,
+        roughness: 0.12,
+        metalness: 0.2,
+        clearcoat: 1.0,
+      })
+    );
+    const smartGlowIndigo = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x818cf8,
+        emissive: 0x6366f1,
+        emissiveIntensity: 0.9,
+        roughness: 0.2,
+      })
+    );
+    const smartGlowMint = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x34d399,
+        emissive: 0x10b981,
+        emissiveIntensity: 0.85,
+        roughness: 0.2,
+      })
+    );
+
+    const strap = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.312, 0.088, 0.355)), smartStrapMat));
+    smartStudentWatch.add(strap);
+
+    const caseBody = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.048, 0.145, 0.145)), smartBodyMat));
+    caseBody.position.set(-0.164, 0, 0.015);
+    smartStudentWatch.add(caseBody);
+
+    const glass = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.054, 0.12, 0.12)), smartGlassMat);
+    glass.position.set(-0.168, 0, 0.015);
+    smartStudentWatch.add(glass);
+
+    const ringTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.012, 0.032, 0.072)), smartGlowIndigo);
+    ringTop.position.set(-0.197, 0.024, 0.015);
+    smartStudentWatch.add(ringTop);
+
+    const ringBot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.012, 0.018, 0.056)), smartGlowMint);
+    ringBot.position.set(-0.197, -0.024, 0.015);
+    smartStudentWatch.add(ringBot);
+  }
+  leftArmPivot.add(smartStudentWatch);
+
+  // 14e. Tilla Akademik Soat
+  const goldAcademicWatch = new THREE.Group();
+  goldAcademicWatch.position.set(0, -0.73, 0);
+  {
+    const strap = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.315, 0.084, 0.355)), goldDeepMat));
+    goldAcademicWatch.add(strap);
+
+    [-0.08, 0.08].forEach((lz) => {
+      const linkAccent = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.322, 0.088, 0.045)), goldMetalMat);
+      linkAccent.position.set(0, 0, lz);
+      goldAcademicWatch.add(linkAccent);
+    });
+
+    const casing = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.102, 0.102, 0.048, 18)), goldMetalMat));
+    casing.rotation.z = Math.PI / 2;
+    casing.position.set(-0.165, 0, 0.02);
+    goldAcademicWatch.add(casing);
+
+    const dial = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.078, 0.078, 0.054, 18)), crispWhiteMat);
+    dial.rotation.z = Math.PI / 2;
+    dial.position.set(-0.17, 0, 0.02);
+    goldAcademicWatch.add(dial);
+
+    const handH = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.014, 0.044, 0.012)), goldDeepMat);
+    handH.position.set(-0.199, 0.018, 0.02);
+    goldAcademicWatch.add(handH);
+
+    const handM = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.014, 0.012, 0.05)), darkFeatureMat);
+    handM.position.set(-0.199, 0, 0.038);
+    goldAcademicWatch.add(handM);
+  }
+  leftArmPivot.add(goldAcademicWatch);
+
   // 15. A'lochi Oltin Medali
   const honorMedal = new THREE.Group();
   honorMedal.position.set(0, 1.56, 0.285);
@@ -1470,6 +3513,116 @@ export function createRobloxAvatar(
   }
   bodyGroup.add(honorMedal);
 
+  // 15b. Bronza Harakat Medali
+  const bronzeEffortMedal = new THREE.Group();
+  bronzeEffortMedal.position.set(0, 1.56, 0.285);
+  {
+    const bronzeMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.28, metalness: 0.78 }));
+    const bronzeRimMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.36, metalness: 0.7 }));
+    const greenRibbonMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.5, metalness: 0.04 }));
+    const amberRibbonMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5, metalness: 0.04 }));
+
+    const ribbonL = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.068, 0.31, 0.025)), amberRibbonMat));
+    ribbonL.position.set(-0.085, 0.14, -0.008);
+    ribbonL.rotation.z = 0.38;
+    bronzeEffortMedal.add(ribbonL);
+
+    const ribbonR = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.068, 0.31, 0.025)), greenRibbonMat));
+    ribbonR.position.set(0.085, 0.14, -0.008);
+    ribbonR.rotation.z = -0.38;
+    bronzeEffortMedal.add(ribbonR);
+
+    const disc = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.034, 18)), bronzeMat));
+    disc.rotation.x = Math.PI / 2;
+    disc.position.set(0, -0.04, 0.012);
+    bronzeEffortMedal.add(disc);
+
+    const bezel = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.11, 0.016, 8, 20)), bronzeRimMat);
+    bezel.position.set(0, -0.04, 0.022);
+    bronzeEffortMedal.add(bezel);
+
+    const centerGem = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.048, 0)), goldMetalMat);
+    centerGem.scale.set(1, 1, 0.42);
+    centerGem.position.set(0, -0.04, 0.034);
+    bronzeEffortMedal.add(centerGem);
+  }
+  bodyGroup.add(bronzeEffortMedal);
+
+  // 15c. Kumush Olimpiada Medali
+  const silverOlympiadMedal = new THREE.Group();
+  silverOlympiadMedal.position.set(0, 1.56, 0.285);
+  {
+    const olympicBlueMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.46, metalness: 0.06 }));
+
+    const ribbonL = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.068, 0.31, 0.025)), olympicBlueMat));
+    ribbonL.position.set(-0.085, 0.14, -0.008);
+    ribbonL.rotation.z = 0.38;
+    silverOlympiadMedal.add(ribbonL);
+
+    const ribbonR = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.068, 0.31, 0.025)), crispWhiteMat));
+    ribbonR.position.set(0.085, 0.14, -0.008);
+    ribbonR.rotation.z = -0.38;
+    silverOlympiadMedal.add(ribbonR);
+
+    const disc = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.115, 0.115, 0.036, 20)), silverMetalMat));
+    disc.rotation.x = Math.PI / 2;
+    disc.position.set(0, -0.04, 0.012);
+    silverOlympiadMedal.add(disc);
+
+    const bezel = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.115, 0.017, 8, 22)), olympicBlueMat);
+    bezel.position.set(0, -0.04, 0.022);
+    silverOlympiadMedal.add(bezel);
+
+    const starGem = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.052, 0)), goldMetalMat);
+    starGem.scale.set(1, 1, 0.42);
+    starGem.position.set(0, -0.04, 0.035);
+    silverOlympiadMedal.add(starGem);
+  }
+  bodyGroup.add(silverOlympiadMedal);
+
+  // 15d. Olmos Faxriy Ordeni
+  const diamondHonorOrder = new THREE.Group();
+  diamondHonorOrder.position.set(0, 1.56, 0.285);
+  {
+    const skyRibbonMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.4, metalness: 0.08 }));
+    const diamondCrystalMat = trackMat(
+      new THREE.MeshPhysicalMaterial({
+        color: 0x7dd3fc,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.72,
+        roughness: 0.1,
+        metalness: 0.2,
+        clearcoat: 1.0,
+      })
+    );
+
+    const ribbonL = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.072, 0.32, 0.025)), skyRibbonMat));
+    ribbonL.position.set(-0.085, 0.14, -0.008);
+    ribbonL.rotation.z = 0.38;
+    diamondHonorOrder.add(ribbonL);
+
+    const ribbonR = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.072, 0.32, 0.025)), goldMetalMat));
+    ribbonR.position.set(0.085, 0.14, -0.008);
+    ribbonR.rotation.z = -0.38;
+    diamondHonorOrder.add(ribbonR);
+
+    // Octagonal gold star-order frame
+    const octFrame = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.125, 0.125, 0.038, 8)), goldMetalMat));
+    octFrame.rotation.x = Math.PI / 2;
+    octFrame.position.set(0, -0.04, 0.012);
+    diamondHonorOrder.add(octFrame);
+
+    const innerRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.088, 0.014, 8, 8)), goldDeepMat);
+    innerRing.position.set(0, -0.04, 0.026);
+    diamondHonorOrder.add(innerRing);
+
+    const crystalCenter = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.068, 0)), diamondCrystalMat);
+    crystalCenter.scale.set(1, 1, 0.55);
+    crystalCenter.position.set(0, -0.04, 0.038);
+    diamondHonorOrder.add(crystalCenter);
+  }
+  bodyGroup.add(diamondHonorOrder);
+
   // 16. Yosh Olim Kitobi
   const scholarBook = new THREE.Group();
   scholarBook.position.set(0.03, -0.84, 0.22);
@@ -1495,6 +3648,310 @@ export function createRobloxAvatar(
     scholarBook.add(goldEmblem);
   }
   rightArmPivot.add(scholarBook);
+
+  // 16b. Matematika va Chizmachilik Jildi (Folder + Protruding Yellow Ruler)
+  const mathDrawingFolder = new THREE.Group();
+  mathDrawingFolder.position.set(0.03, -0.84, 0.22);
+  mathDrawingFolder.rotation.x = 0.28;
+  mathDrawingFolder.rotation.z = -0.12;
+  {
+    const folderBlueMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.46, metalness: 0.08 }));
+    const rulerYellowMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.12 }));
+
+    const folderBody = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.085, 0.42, 0.34)), folderBlueMat));
+    mathDrawingFolder.add(folderBody);
+
+    const whiteLabel = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.092, 0.1, 0.18)), crispWhiteMat);
+    whiteLabel.position.set(0, 0.04, 0.02);
+    mathDrawingFolder.add(whiteLabel);
+
+    const snapClasp = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.055, 0.06)), silverMetalMat);
+    snapClasp.position.set(0, -0.06, 0.14);
+    mathDrawingFolder.add(snapClasp);
+
+    // Protruding yellow ruler edge from top of folder
+    const ruler = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.028, 0.13, 0.37)), rulerYellowMat));
+    ruler.position.set(0, 0.21, -0.01);
+    mathDrawingFolder.add(ruler);
+
+    [-0.1, 0, 0.1].forEach((tz) => {
+      const tick = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.032, 0.035, 0.014)), darkFeatureMat);
+      tick.position.set(0, 0.25, tz);
+      mathDrawingFolder.add(tick);
+    });
+  }
+  rightArmPivot.add(mathDrawingFolder);
+
+  // 16c. Ingliz Tili Lug'ati
+  const englishDictionaryBook = new THREE.Group();
+  englishDictionaryBook.position.set(0.03, -0.84, 0.22);
+  englishDictionaryBook.rotation.x = 0.28;
+  englishDictionaryBook.rotation.z = -0.12;
+  {
+    const dictRedMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.46, metalness: 0.08 }));
+    const dictPagesMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.85, metalness: 0.0 }));
+
+    const cover = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.135, 0.42, 0.34)), dictRedMat));
+    englishDictionaryBook.add(cover);
+
+    const navySpine = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.145, 0.43, 0.08)), navyClothMat);
+    navySpine.position.set(0, 0, -0.135);
+    englishDictionaryBook.add(navySpine);
+
+    const pages = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.105, 0.38, 0.295)), dictPagesMat);
+    pages.position.set(0, 0, 0.024);
+    englishDictionaryBook.add(pages);
+
+    const badgePlate = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.146, 0.11, 0.15)), crispWhiteMat);
+    badgePlate.position.set(0, 0.04, 0.02);
+    englishDictionaryBook.add(badgePlate);
+
+    const goldStripe = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.146, 0.035, 0.345)), goldMetalMat);
+    goldStripe.position.set(0, -0.11, 0);
+    englishDictionaryBook.add(goldStripe);
+  }
+  rightArmPivot.add(englishDictionaryBook);
+
+  // 16d. Qalin Bilimlar Ensiklopediyasi
+  const encyclopediaBook = new THREE.Group();
+  encyclopediaBook.position.set(0.03, -0.84, 0.22);
+  encyclopediaBook.rotation.x = 0.28;
+  encyclopediaBook.rotation.z = -0.12;
+  {
+    const encBlueMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.42, metalness: 0.12 }));
+    const encPagesMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.85, metalness: 0.0 }));
+
+    const cover = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.165, 0.44, 0.36)), encBlueMat));
+    encyclopediaBook.add(cover);
+
+    const pages = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.135, 0.4, 0.32)), encPagesMat);
+    pages.position.set(0, 0, 0.024);
+    encyclopediaBook.add(pages);
+
+    [-0.14, 0.14].forEach((by) => {
+      const goldBand = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.175, 0.036, 0.37)), goldMetalMat);
+      goldBand.position.set(0, by, 0);
+      encyclopediaBook.add(goldBand);
+    });
+
+    const medallion = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.068, 0)), goldMetalMat);
+    medallion.scale.set(0.42, 1, 1);
+    medallion.position.set(0.075, 0, 0);
+    encyclopediaBook.add(medallion);
+  }
+  rightArmPivot.add(encyclopediaBook);
+
+  // 16e. O'zbek Adabiyoti To'plami (Navoiy Literature Book)
+  const navoiyLiteratureBook = new THREE.Group();
+  navoiyLiteratureBook.position.set(0.03, -0.84, 0.22);
+  navoiyLiteratureBook.rotation.x = 0.28;
+  navoiyLiteratureBook.rotation.z = -0.12;
+  {
+    const litGreenMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x047857, roughness: 0.4, metalness: 0.14 }));
+    const litPagesMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.85, metalness: 0.0 }));
+
+    const cover = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.135, 0.43, 0.35)), litGreenMat));
+    navoiyLiteratureBook.add(cover);
+
+    const pages = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.105, 0.39, 0.31)), litPagesMat);
+    pages.position.set(0, 0, 0.024);
+    navoiyLiteratureBook.add(pages);
+
+    const goldBorder = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.142, 0.35, 0.27)), goldMetalMat);
+    navoiyLiteratureBook.add(goldBorder);
+
+    const innerGreenPanel = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.146, 0.29, 0.21)), litGreenMat);
+    navoiyLiteratureBook.add(innerGreenPanel);
+
+    const centerMedallion = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.07, 0.07, 0.152, 8)), goldMetalMat);
+    centerMedallion.rotation.z = Math.PI / 2;
+    navoiyLiteratureBook.add(centerMedallion);
+
+    const rubyDot = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.032, 0)), crimsonClothMat);
+    rubyDot.position.set(0.078, 0, 0);
+    navoiyLiteratureBook.add(rubyDot);
+  }
+  rightArmPivot.add(navoiyLiteratureBook);
+
+  // 16f. O'quvchi Plansheti (Student Tablet)
+  const studentTablet = new THREE.Group();
+  studentTablet.position.set(0.03, -0.84, 0.22);
+  studentTablet.rotation.x = 0.28;
+  studentTablet.rotation.z = -0.12;
+  {
+    const bezelMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.68 }));
+    const screenMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.55,
+        roughness: 0.14,
+        metalness: 0.18,
+      })
+    );
+    const uiTileMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0xe0f2fe,
+        emissive: 0x7dd3fc,
+        emissiveIntensity: 0.35,
+        roughness: 0.25,
+      })
+    );
+
+    const rim = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.038, 0.43, 0.33)), silverMetalMat));
+    studentTablet.add(rim);
+
+    const chassis = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.044, 0.415, 0.315)), bezelMat));
+    studentTablet.add(chassis);
+
+    const screen = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.05, 0.35, 0.255)), screenMat);
+    studentTablet.add(screen);
+
+    const uiBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.054, 0.05, 0.19)), uiTileMat);
+    uiBar.position.set(0, 0.1, 0);
+    studentTablet.add(uiBar);
+
+    const uiCard = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.054, 0.12, 0.19)), uiTileMat);
+    uiCard.position.set(0, -0.04, 0);
+    studentTablet.add(uiCard);
+  }
+  rightArmPivot.add(studentTablet);
+
+  // 17a. Bilimdon Kumush Kubogi (Handheld Left-Arm Trophy)
+  const juniorSilverTrophy = new THREE.Group();
+  juniorSilverTrophy.position.set(-0.02, -0.82, 0.14);
+  juniorSilverTrophy.rotation.x = 0.28;
+  juniorSilverTrophy.rotation.z = 0.12;
+  {
+    const base = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.065, 0.15)), darkFeatureMat));
+    base.position.y = 0.032;
+    juniorSilverTrophy.add(base);
+
+    const plaque = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.1, 0.034, 0.02)), silverMetalMat);
+    plaque.position.set(0, 0.032, 0.076);
+    juniorSilverTrophy.add(plaque);
+
+    const stem = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.028, 0.052, 0.09, 12)), silverMetalMat));
+    stem.position.y = 0.105;
+    juniorSilverTrophy.add(stem);
+
+    const cupBowl = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.108, 0.048, 0.145, 16)), silverMetalMat));
+    cupBowl.position.y = 0.22;
+    juniorSilverTrophy.add(cupBowl);
+
+    const rim = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.105, 0.014, 8, 18)), silverMetalMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.292;
+    juniorSilverTrophy.add(rim);
+
+    const hollow = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.088, 0.088, 0.012, 14)), darkFeatureMat);
+    hollow.position.y = 0.291;
+    juniorSilverTrophy.add(hollow);
+
+    [-1, 1].forEach((side) => {
+      const handle = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.048, 0.014, 8, 12, Math.PI)), silverMetalMat);
+      handle.position.set(side * 0.095, 0.23, 0);
+      handle.rotation.z = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+      juniorSilverTrophy.add(handle);
+    });
+  }
+  leftArmPivot.add(juniorSilverTrophy);
+
+  // 17b. Maktab Chempioni Oltin Kubogi (Handheld Left-Arm Gold Trophy)
+  const championGoldTrophy = new THREE.Group();
+  championGoldTrophy.position.set(-0.02, -0.82, 0.14);
+  championGoldTrophy.rotation.x = 0.28;
+  championGoldTrophy.rotation.z = 0.12;
+  {
+    const walnutMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.42, metalness: 0.15 }));
+
+    const base = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.165, 0.075, 0.165)), walnutMat));
+    base.position.y = 0.037;
+    championGoldTrophy.add(base);
+
+    const plaque = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.038, 0.02)), goldMetalMat);
+    plaque.position.set(0, 0.037, 0.084);
+    championGoldTrophy.add(plaque);
+
+    const stem = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.032, 0.058, 0.1, 12)), goldDeepMat));
+    stem.position.y = 0.12;
+    championGoldTrophy.add(stem);
+
+    const cupBowl = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.122, 0.052, 0.165, 16)), goldMetalMat));
+    cupBowl.position.y = 0.248;
+    championGoldTrophy.add(cupBowl);
+
+    const rim = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.118, 0.016, 8, 18)), goldMetalMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.33;
+    championGoldTrophy.add(rim);
+
+    const hollow = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.098, 0.098, 0.012, 14)), goldDeepMat);
+    hollow.position.y = 0.329;
+    championGoldTrophy.add(hollow);
+
+    const topperStar = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.042, 0)), goldMetalMat);
+    topperStar.position.y = 0.375;
+    championGoldTrophy.add(topperStar);
+
+    [-1, 1].forEach((side) => {
+      const handle = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.055, 0.016, 8, 14, Math.PI)), goldMetalMat);
+      handle.position.set(side * 0.106, 0.258, 0);
+      handle.rotation.z = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+      championGoldTrophy.add(handle);
+    });
+  }
+  leftArmPivot.add(championGoldTrophy);
+
+  // 18. Aqlli O'quvchi Ko'zoynagi (Head Group, Students)
+  const scholarGlasses = new THREE.Group();
+  scholarGlasses.position.set(0, 0.44, 0.365);
+  {
+    const frameMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.24, metalness: 0.75 }));
+    const studentLensMat = trackMat(
+      new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe,
+        roughness: 0.08,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.28,
+      })
+    );
+
+    [-0.155, 0.155].forEach((gx) => {
+      const lens = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.185, 0.125, 0.016)), studentLensMat);
+      lens.position.set(gx, 0, 0);
+      scholarGlasses.add(lens);
+
+      const topRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.215, 0.025, 0.028)), frameMat);
+      topRim.position.set(gx, 0.068, 0);
+      scholarGlasses.add(topRim);
+
+      const botRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.215, 0.022, 0.028)), frameMat);
+      botRim.position.set(gx, -0.068, 0);
+      scholarGlasses.add(botRim);
+
+      const outerRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.136, 0.028)), frameMat);
+      outerRim.position.set(gx + (gx < 0 ? -0.105 : 0.105), 0, 0);
+      scholarGlasses.add(outerRim);
+
+      const innerRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.136, 0.028)), frameMat);
+      innerRim.position.set(gx + (gx < 0 ? 0.105 : -0.105), 0, 0);
+      scholarGlasses.add(innerRim);
+    });
+
+    const bridge = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.1, 0.024, 0.028)), frameMat);
+    bridge.position.set(0, 0.02, 0);
+    scholarGlasses.add(bridge);
+
+    // Subtle side temple arms along head sides
+    [-1, 1].forEach((side) => {
+      const temple = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.022, 0.3)), frameMat);
+      temple.position.set(side * 0.352, 0.03, -0.145);
+      scholarGlasses.add(temple);
+    });
+  }
+  headGroup.add(scholarGlasses);
 
   // =========================================================================
   // CARRIED 3D TRASH IN RIGHT HAND + OVERHEAD CARRY INDICATOR SPRITE
@@ -1652,10 +4109,26 @@ export function createRobloxAvatar(
     whiteShirtTie.visible = !gymWearActive && isBoy && eq.outfit === 'white_shirt_tie';
     schoolVest.visible = !gymWearActive && isBoy && eq.outfit === 'school_vest';
     formalBlazer.visible = !gymWearActive && isBoy && eq.outfit === 'formal_blazer';
+    boyBeqasamYaktak.visible = !gymWearActive && isBoy && eq.outfit === 'boy_beqasam_yaktak';
+    boyAdrasVest.visible = !gymWearActive && isBoy && eq.outfit === 'boy_adras_vest';
+    boyZardoziKamzul.visible = !gymWearActive && isBoy && eq.outfit === 'boy_zardozi_kamzul';
+    boyClassicCardigan.visible = !gymWearActive && isBoy && eq.outfit === 'boy_classic_cardigan';
+    boyBordoAcademy.visible = !gymWearActive && isBoy && eq.outfit === 'boy_bordo_academy';
+    boyGreenAcademy.visible = !gymWearActive && isBoy && eq.outfit === 'boy_green_academy';
+    boyNavruzRoyal.visible = !gymWearActive && isBoy && eq.outfit === 'boy_navruz_royal';
+    boyLabCoat.visible = !gymWearActive && isBoy && eq.outfit === 'boy_lab_coat';
 
     girlBlouseSkirt.visible = !gymWearActive && isGirl && eq.outfit === 'girl_blouse_skirt';
     girlVestSkirt.visible = !gymWearActive && isGirl && eq.outfit === 'girl_vest_skirt';
     girlApronUniform.visible = !gymWearActive && isGirl && eq.outfit === 'girl_apron_uniform';
+    girlXonAtlas.visible = !gymWearActive && isGirl && eq.outfit === 'girl_xon_atlas';
+    girlAdrasVest.visible = !gymWearActive && isGirl && eq.outfit === 'girl_adras_vest';
+    girlZardoziKamzul.visible = !gymWearActive && isGirl && eq.outfit === 'girl_zardozi_kamzul';
+    girlClassicCardigan.visible = !gymWearActive && isGirl && eq.outfit === 'girl_classic_cardigan';
+    girlNavruzRoyal.visible = !gymWearActive && isGirl && eq.outfit === 'girl_navruz_royal';
+    girlBordoAcademy.visible = !gymWearActive && isGirl && eq.outfit === 'girl_bordo_academy';
+    girlSpringSarafan.visible = !gymWearActive && isGirl && eq.outfit === 'girl_spring_sarafan';
+    girlLabCoat.visible = !gymWearActive && isGirl && eq.outfit === 'girl_lab_coat';
 
     sportUniform.visible = isSportActive;
     ceremonialUniform.visible = !gymWearActive && !isTeacher && eq.outfit === 'ceremonial_uniform';
@@ -1669,17 +4142,30 @@ export function createRobloxAvatar(
     }
 
     // 2. Toggle base boy/girl 3D hair & skirt/pants silhouettes
+    const girlHasCustomSkirt =
+      girlXonAtlas.visible || girlNavruzRoyal.visible || girlBordoAcademy.visible;
     const girlWearsSkirt = isGirl && !sportUniform.visible;
     boyLowerGroup.visible = isBoy && !sportUniform.visible;
     girlLowerGroup.visible = girlWearsSkirt;
-    girlSkirtGroup.visible = girlWearsSkirt;
-    girlWaistRibbon.visible = girlWearsSkirt && !girlApronUniform.visible;
+    girlSkirtGroup.visible = girlWearsSkirt && !girlHasCustomSkirt;
+    girlWaistRibbon.visible =
+      girlWearsSkirt &&
+      !girlHasCustomSkirt &&
+      !girlApronUniform.visible &&
+      !girlSpringSarafan.visible &&
+      !girlLabCoat.visible;
 
     boyHairGroup.visible = !isGirl && !isFemaleTeacher;
     girlHairGroup.visible = isGirl;
 
     // Hide base shirt collar when custom stand-collar outfits are worn
-    collar.visible = (isTeacher && !isCoach) || (!sportUniform.visible && !ceremonialUniform.visible);
+    collar.visible =
+      (isTeacher && !isCoach) ||
+      (!sportUniform.visible &&
+        !ceremonialUniform.visible &&
+        !boyBeqasamYaktak.visible &&
+        !boyZardoziKamzul.visible &&
+        !girlZardoziKamzul.visible);
 
     // Sport stripes & ceremonial gold cuffs
     leftLeg.sportStripe.visible = sportUniform.visible;
@@ -1732,28 +4218,89 @@ export function createRobloxAvatar(
     girlWhiteBows.visible = isGirl && eq.hat === 'girl_white_bows';
     iroqiDoppi.visible = !gymWearActive && isGirl && eq.hat === 'iroqi_doppi';
     scholarCap.visible = !gymWearActive && !isTeacher && eq.hat === 'scholar_cap';
+    margilonAtlasDoppi.visible = !gymWearActive && isGirl && eq.hat === 'margilon_atlas_doppi';
+    zardoziBukharaDoppi.visible = !gymWearActive && !isTeacher && eq.hat === 'zardozi_bukhara_doppi';
+    poshshoDoppi.visible = !gymWearActive && isGirl && eq.hat === 'poshsho_doppi';
+    girlAtlasBows.visible = isGirl && eq.hat === 'girl_atlas_bows';
+    schoolSportCap.visible = !isTeacher && eq.hat === 'school_sport_cap';
+    classicBeret.visible = !gymWearActive && isGirl && eq.hat === 'classic_beret';
+    winterKnitHat.visible = !gymWearActive && !isTeacher && eq.hat === 'winter_knit_hat';
+    olympiadCrown.visible = !gymWearActive && !isTeacher && eq.hat === 'olympiad_crown';
+    techVisorHeadband.visible = !gymWearActive && !isTeacher && eq.hat === 'tech_visor_headband';
 
-    // Hide tiny default colorful ponytail bows when big 3D Oq Maktab Bantigi is equipped
-    girlDefaultBowsGroup.visible = isGirl && !girlWhiteBows.visible;
+    // Hide tiny default colorful ponytail bows when big 3D school bows are equipped
+    girlDefaultBowsGroup.visible = isGirl && !girlWhiteBows.visible && !girlAtlasBows.visible;
 
     basicBackpack.visible = !gymWearActive && eq.bag === 'basic_backpack';
     classicSatchel.visible = !gymWearActive && eq.bag === 'classic_satchel';
     goldBackpack.visible = !gymWearActive && eq.bag === 'gold_backpack';
+    ecoGreenBackpack.visible = !gymWearActive && eq.bag === 'eco_green_backpack';
+    floralPinkBackpack.visible = !gymWearActive && eq.bag === 'floral_pink_backpack';
+    sportGymBag.visible = !gymWearActive && eq.bag === 'sport_gym_bag';
+    xonAtlasBackpack.visible = !gymWearActive && eq.bag === 'xon_atlas_backpack';
+    adrasBlueBackpack.visible = !gymWearActive && eq.bag === 'adras_blue_backpack';
+    mathCubeBackpack.visible = !gymWearActive && eq.bag === 'math_cube_backpack';
+    cosmosStarBackpack.visible = !gymWearActive && eq.bag === 'cosmos_star_backpack';
+    chessLogicSatchel.visible = !gymWearActive && eq.bag === 'chess_logic_satchel';
+    velvetZardoziBag.visible = !gymWearActive && eq.bag === 'velvet_zardozi_bag';
+    emeraldGemBag.visible = !gymWearActive && eq.bag === 'emerald_gem_bag';
+    rainbowHoloBag.visible = !gymWearActive && eq.bag === 'rainbow_holo_bag';
+    shimmeringGoldGradientBag.visible = !gymWearActive && eq.bag === 'shimmering_gold_gradient_bag';
 
     schoolWatch.visible = eq.watch === 'school_watch';
-    honorMedal.visible = eq.medal === 'honor_medal';
-    scholarBook.visible = !gymWearActive && eq.book === 'scholar_book' && heldTrashKind === null;
+    digitalSportWatch.visible = eq.watch === 'digital_sport_watch';
+    silverNationalWatch.visible = eq.watch === 'silver_national_watch';
+    goldAcademicWatch.visible = eq.watch === 'gold_academic_watch';
+    smartStudentWatch.visible = eq.watch === 'smart_student_watch';
 
-    // Keep medal cleanly in front of thicker blazer/vest/apron/parade layers
-    honorMedal.position.z =
+    honorMedal.visible = !gymWearActive && eq.medal === 'honor_medal';
+    bronzeEffortMedal.visible = !gymWearActive && eq.medal === 'bronze_effort_medal';
+    silverOlympiadMedal.visible = !gymWearActive && eq.medal === 'silver_olympiad_medal';
+    diamondHonorOrder.visible = !gymWearActive && eq.medal === 'diamond_honor_order';
+
+    const canShowRightHandheld = !gymWearActive && heldTrashKind === null;
+    scholarBook.visible = canShowRightHandheld && eq.book === 'scholar_book';
+    encyclopediaBook.visible = canShowRightHandheld && eq.book === 'encyclopedia_book';
+    navoiyLiteratureBook.visible = canShowRightHandheld && eq.book === 'navoiy_literature_book';
+    englishDictionaryBook.visible = canShowRightHandheld && eq.book === 'english_dictionary_book';
+    mathDrawingFolder.visible = canShowRightHandheld && eq.book === 'math_drawing_folder';
+    studentTablet.visible = canShowRightHandheld && eq.book === 'student_tablet';
+
+    championGoldTrophy.visible = !gymWearActive && eq.trophy === 'champion_gold_trophy';
+    juniorSilverTrophy.visible = !gymWearActive && eq.trophy === 'junior_silver_trophy';
+
+    scholarGlasses.visible = !isTeacher && eq.glasses === 'scholar_glasses';
+
+    // Keep medals cleanly in front of thicker blazer/vest/apron/parade/kamzul/coat layers
+    const medalZ =
       ceremonialUniform.visible ||
       sportUniform.visible ||
       formalBlazer.visible ||
       schoolVest.visible ||
+      boyBeqasamYaktak.visible ||
+      boyAdrasVest.visible ||
+      boyZardoziKamzul.visible ||
+      boyClassicCardigan.visible ||
+      boyBordoAcademy.visible ||
+      boyGreenAcademy.visible ||
+      boyNavruzRoyal.visible ||
+      boyLabCoat.visible ||
       girlVestSkirt.visible ||
-      girlApronUniform.visible
+      girlApronUniform.visible ||
+      girlXonAtlas.visible ||
+      girlAdrasVest.visible ||
+      girlZardoziKamzul.visible ||
+      girlClassicCardigan.visible ||
+      girlNavruzRoyal.visible ||
+      girlBordoAcademy.visible ||
+      girlSpringSarafan.visible ||
+      girlLabCoat.visible
         ? 0.308
         : 0.275;
+    honorMedal.position.z = medalZ;
+    bronzeEffortMedal.position.z = medalZ;
+    silverOlympiadMedal.position.z = medalZ;
+    diamondHonorOrder.position.z = medalZ;
 
     // 3. Synchronize shirt, sleeve, skirt, pants, and shoe colors with active gender-valid outfit
     if (!isTeacher) {
@@ -1785,6 +4332,54 @@ export function createRobloxAvatar(
         sleeveMat.color.set('#172554');
         leftArm.cuff.visible = true;
         rightArm.cuff.visible = true;
+      } else if (boyBeqasamYaktak.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#059669');
+        pantsMat.color.set('#0F172A');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (boyAdrasVest.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#F8FAFC');
+        pantsMat.color.set('#0F172A');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (boyZardoziKamzul.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#172554');
+        pantsMat.color.set('#0F172A');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (boyClassicCardigan.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#047857');
+        pantsMat.color.set('#1E293B');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (boyBordoAcademy.visible) {
+        shirtMat.color.set('#881337');
+        sleeveMat.color.set('#881337');
+        pantsMat.color.set('#0F172A');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (boyGreenAcademy.visible) {
+        shirtMat.color.set('#065F46');
+        sleeveMat.color.set('#065F46');
+        pantsMat.color.set('#475569');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (boyNavruzRoyal.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#F8FAFC');
+        pantsMat.color.set('#0F172A');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (boyLabCoat.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#F8FAFC');
+        pantsMat.color.set('#1E293B');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
       } else if (girlBlouseSkirt.visible || girlVestSkirt.visible) {
         shirtMat.color.set('#F8FAFC');
         sleeveMat.color.set('#F8FAFC');
@@ -1801,6 +4396,66 @@ export function createRobloxAvatar(
         skirtPleatMat.color.set('#0F172A');
         skirtHemMat.color.set('#0F172A');
         waistTrimMat.color.set('#FFFFFF');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (girlXonAtlas.visible) {
+        shirtMat.color.set('#DC2626');
+        sleeveMat.color.set('#DC2626');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (girlAdrasVest.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#F8FAFC');
+        skirtMat.color.set('#1E3A8A');
+        skirtPleatMat.color.set('#172554');
+        skirtHemMat.color.set('#172554');
+        waistTrimMat.color.set('#0284C7');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (girlZardoziKamzul.visible) {
+        shirtMat.color.set('#172554');
+        sleeveMat.color.set('#172554');
+        skirtMat.color.set('#172554');
+        skirtPleatMat.color.set('#0F172A');
+        skirtHemMat.color.set('#F59E0B');
+        waistTrimMat.color.set('#F59E0B');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (girlClassicCardigan.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#047857');
+        skirtMat.color.set('#0F172A');
+        skirtPleatMat.color.set('#064E3B');
+        skirtHemMat.color.set('#064E3B');
+        waistTrimMat.color.set('#047857');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (girlNavruzRoyal.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#F8FAFC');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (girlBordoAcademy.visible) {
+        shirtMat.color.set('#881337');
+        sleeveMat.color.set('#881337');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (girlSpringSarafan.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#F8FAFC');
+        skirtMat.color.set('#475569');
+        skirtPleatMat.color.set('#334155');
+        skirtHemMat.color.set('#334155');
+        waistTrimMat.color.set('#475569');
+        leftArm.cuff.visible = true;
+        rightArm.cuff.visible = true;
+      } else if (girlLabCoat.visible) {
+        shirtMat.color.set('#F8FAFC');
+        sleeveMat.color.set('#F8FAFC');
+        skirtMat.color.set('#1E3A8A');
+        skirtPleatMat.color.set('#172554');
+        skirtHemMat.color.set('#172554');
+        waistTrimMat.color.set('#1E3A8A');
         leftArm.cuff.visible = true;
         rightArm.cuff.visible = true;
       } else {
@@ -1875,7 +4530,16 @@ export function createRobloxAvatar(
     }
 
     const isCarryingTrash = heldTrashKind !== null;
-    const restRightArmX = isCarryingTrash ? -0.62 : scholarBook.visible ? -0.28 : 0;
+    const isHoldingBook =
+      scholarBook.visible ||
+      encyclopediaBook.visible ||
+      navoiyLiteratureBook.visible ||
+      englishDictionaryBook.visible ||
+      mathDrawingFolder.visible ||
+      studentTablet.visible;
+    const isHoldingTrophy = championGoldTrophy.visible || juniorSilverTrophy.visible;
+    const restRightArmX = isCarryingTrash ? -0.62 : isHoldingBook ? -0.28 : 0;
+    const restLeftArmX = isHoldingTrophy ? -0.28 : 0;
     const legSwingScale = girlSkirtGroup.visible
       ? 0.65
       : femaleTeacherLowerGroup.visible
@@ -1883,10 +4547,15 @@ export function createRobloxAvatar(
       : 1.0;
 
     if (isAirborne) {
-      leftArmPivot.rotation.x = THREE.MathUtils.damp(leftArmPivot.rotation.x, -2.1, 10, dt);
+      leftArmPivot.rotation.x = THREE.MathUtils.damp(
+        leftArmPivot.rotation.x,
+        isHoldingTrophy ? -0.9 : -2.1,
+        10,
+        dt
+      );
       rightArmPivot.rotation.x = THREE.MathUtils.damp(
         rightArmPivot.rotation.x,
-        isCarryingTrash ? -0.82 : scholarBook.visible ? -0.9 : -2.1,
+        isCarryingTrash ? -0.82 : isHoldingBook ? -0.9 : -2.1,
         10,
         dt
       );
@@ -1900,12 +4569,17 @@ export function createRobloxAvatar(
       const swing = Math.sin(walkPhase) * 0.72 * Math.min(1, speedRatio);
       leftLegPivot.rotation.x = THREE.MathUtils.damp(leftLegPivot.rotation.x, swing * legSwingScale, 16, dt);
       rightLegPivot.rotation.x = THREE.MathUtils.damp(rightLegPivot.rotation.x, -swing * legSwingScale, 16, dt);
-      leftArmPivot.rotation.x = THREE.MathUtils.damp(leftArmPivot.rotation.x, -swing * 0.82, 16, dt);
+      leftArmPivot.rotation.x = THREE.MathUtils.damp(
+        leftArmPivot.rotation.x,
+        isHoldingTrophy ? -0.32 - swing * 0.28 : -swing * 0.82,
+        16,
+        dt
+      );
       rightArmPivot.rotation.x = THREE.MathUtils.damp(
         rightArmPivot.rotation.x,
         isCarryingTrash
           ? -0.64 + swing * 0.22
-          : scholarBook.visible
+          : isHoldingBook
           ? -0.32 + swing * 0.28
           : swing * 0.82,
         16,
@@ -2194,7 +4868,7 @@ export function createRobloxAvatar(
     } else {
       leftLegPivot.rotation.x = THREE.MathUtils.damp(leftLegPivot.rotation.x, 0, 10, dt);
       rightLegPivot.rotation.x = THREE.MathUtils.damp(rightLegPivot.rotation.x, 0, 10, dt);
-      leftArmPivot.rotation.x = THREE.MathUtils.damp(leftArmPivot.rotation.x, 0, 10, dt);
+      leftArmPivot.rotation.x = THREE.MathUtils.damp(leftArmPivot.rotation.x, restLeftArmX, 10, dt);
       rightArmPivot.rotation.x = THREE.MathUtils.damp(rightArmPivot.rotation.x, restRightArmX, 10, dt);
       bodyGroup.position.y = THREE.MathUtils.damp(
         bodyGroup.position.y,
@@ -2208,6 +4882,19 @@ export function createRobloxAvatar(
 
     if (scholarCap.visible) {
       tasselPivot.rotation.z = Math.sin(idlePhase * 1.1) * 0.08 + (speedRatio > 0.05 ? 0.14 : 0);
+    }
+
+    if (shimmeringGoldGradientBag.visible) {
+      const shimmerWave = (Math.sin(idlePhase * 1.6) + 1) * 0.5;
+      goldGradMat.emissiveIntensity = 0.22 + shimmerWave * 0.26;
+      goldGradTex.offset.x = (idlePhase * 0.045) % 1;
+      goldSparkleMat.emissiveIntensity = 0.65 + shimmerWave * 0.65;
+      shimmerCenterGem.rotation.y = idlePhase * 0.9;
+      shimmerStarL.rotation.y = idlePhase * 1.4;
+      shimmerStarR.rotation.y = -idlePhase * 1.4;
+      const starPulse = 0.85 + shimmerWave * 0.35;
+      shimmerStarL.scale.setScalar(starPulse);
+      shimmerStarR.scale.setScalar(1.2 - shimmerWave * 0.35);
     }
 
     if (carryBadgeSprite && carryBadgeSprite.visible) {
@@ -2277,21 +4964,73 @@ export function createRobloxAvatar(
       whiteShirtTie,
       schoolVest,
       formalBlazer,
+      boyBeqasamYaktak,
+      boyAdrasVest,
+      boyZardoziKamzul,
+      boyClassicCardigan,
+      boyBordoAcademy,
+      boyGreenAcademy,
+      boyNavruzRoyal,
+      boyLabCoat,
       girlBlouseSkirt,
       girlVestSkirt,
       girlApronUniform,
+      girlXonAtlas,
+      girlAdrasVest,
+      girlZardoziKamzul,
+      girlClassicCardigan,
+      girlNavruzRoyal,
+      girlBordoAcademy,
+      girlSpringSarafan,
+      girlLabCoat,
       sportUniform,
       ceremonialUniform,
       chustDoppi,
       girlWhiteBows,
       iroqiDoppi,
       scholarCap,
+      margilonAtlasDoppi,
+      zardoziBukharaDoppi,
+      poshshoDoppi,
+      girlAtlasBows,
+      schoolSportCap,
+      classicBeret,
+      winterKnitHat,
+      olympiadCrown,
+      techVisorHeadband,
       basicBackpack,
       classicSatchel,
       goldBackpack,
+      ecoGreenBackpack,
+      floralPinkBackpack,
+      sportGymBag,
+      xonAtlasBackpack,
+      adrasBlueBackpack,
+      mathCubeBackpack,
+      cosmosStarBackpack,
+      chessLogicSatchel,
+      velvetZardoziBag,
+      emeraldGemBag,
+      rainbowHoloBag,
+      shimmeringGoldGradientBag,
       schoolWatch,
+      digitalSportWatch,
+      silverNationalWatch,
+      goldAcademicWatch,
+      smartStudentWatch,
       honorMedal,
+      bronzeEffortMedal,
+      silverOlympiadMedal,
+      diamondHonorOrder,
       scholarBook,
+      encyclopediaBook,
+      navoiyLiteratureBook,
+      englishDictionaryBook,
+      mathDrawingFolder,
+      studentTablet,
+      championGoldTrophy,
+      juniorSilverTrophy,
+      scholarGlasses,
     },
     setShirtColor,
     setHairColor,

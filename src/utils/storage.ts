@@ -18,6 +18,8 @@ import {
   syncProfileDailyState,
 } from '../data/gamification';
 
+export const DEV_UNLIMITED_COINS = true; // Temporary testing flag — set to false when done testing
+
 export const ALL_SUBJECTS: SubjectId[] = [
   'alifbe',
   'ona_tili',
@@ -156,6 +158,170 @@ export const SHOP_ITEMS: ShopItem[] = [
     accentColor: '#B45309',
   },
 
+  // --- Yangi Qizlar liboslari (8 ta) ---
+  {
+    id: 'girl_xon_atlas',
+    category: 'outfit',
+    genderRestriction: 'girl',
+    name: "Xon-Atlas Bayramona Ko'ylak",
+    description: "Tizzadan past, kamtarona fasonli, oq yoqali va an'anaviy qizil-sariq-yashil xon-atlas naqshli ko'ylak.",
+    price: 180,
+    slot: 'outfit',
+    accentColor: '#DC2626',
+  },
+  {
+    id: 'girl_adras_vest',
+    category: 'outfit',
+    genderRestriction: 'girl',
+    name: "Ko'k Adras Nimcha va Yubka",
+    description: "Oq bluzka ustidan o'zbekona ko'k-oq adras naqshli nimcha va to'q ko'k uzun maktab yubkasi.",
+    price: 150,
+    slot: 'outfit',
+    accentColor: '#0284C7',
+  },
+  {
+    id: 'girl_zardozi_kamzul',
+    category: 'outfit',
+    genderRestriction: 'girl',
+    name: "Zardo'zi Maktab Kamzuli",
+    description: "To'q ko'k forma ustidan yengil tillarang zardo'zi naqshli zamonaviy milliy kamzul.",
+    price: 220,
+    slot: 'outfit',
+    accentColor: '#B45309',
+  },
+  {
+    id: 'girl_classic_cardigan',
+    category: 'outfit',
+    genderRestriction: 'girl',
+    name: "Kuzgi Klassik Kardigan",
+    description: "Oq ko'ylak, bo'yinbog' (bantik), to'q yashil trikotaj kardigan va pliseli yubka.",
+    price: 130,
+    slot: 'outfit',
+    accentColor: '#047857',
+  },
+  {
+    id: 'girl_navruz_royal',
+    category: 'outfit',
+    genderRestriction: 'girl',
+    name: "Shohona Oq-Ko'k Tadbir Formasi",
+    description: "Navro'z va Mustaqillik bayramlari uchun adras belbog'li oq-moviy maktab libosi.",
+    price: 260,
+    slot: 'outfit',
+    accentColor: '#2563EB',
+  },
+  {
+    id: 'girl_bordo_academy',
+    category: 'outfit',
+    genderRestriction: 'girl',
+    name: "Bordo Akademik Forma",
+    description: "Oq yoqali bordo (to'q qizil) rangli maktab pidjagi va katakli maktab yubkasi.",
+    price: 170,
+    slot: 'outfit',
+    accentColor: '#881337',
+  },
+  {
+    id: 'girl_spring_sarafan',
+    category: 'outfit',
+    genderRestriction: 'girl',
+    name: "Bahorgi Yengil Maktab Sarafani",
+    description: "Oq bluzka ustidan kulrang-ko'k maktab sarafani — kundalik darslar uchun qulay.",
+    price: 95,
+    slot: 'outfit',
+    accentColor: '#475569',
+  },
+  {
+    id: 'girl_lab_coat',
+    category: 'outfit',
+    genderRestriction: 'girl',
+    name: "Yosh Olima Lab Xalati",
+    description: "Maktab formasi ustidan kiyiladigan ozoda oq laboratoriya xalati — kimyo va tabiatshunoslik uchun.",
+    price: 160,
+    slot: 'outfit',
+    accentColor: '#0EA5E9',
+  },
+
+  // --- Yangi O'g'il bolalar liboslari (8 ta) ---
+  {
+    id: 'boy_beqasam_yaktak',
+    category: 'outfit',
+    genderRestriction: 'boy',
+    name: "Milliy Beqasam Choponcha",
+    description: "Oq ko'ylak va qora shim ustidan yashil-ko'k yo'l-yo'l beqasam yaktak-kamzul.",
+    price: 180,
+    slot: 'outfit',
+    accentColor: '#059669',
+  },
+  {
+    id: 'boy_adras_vest',
+    category: 'outfit',
+    genderRestriction: 'boy',
+    name: "Adras Bezakli Maktab Nimchasi",
+    description: "Oq ko'ylak, galstuk va yoqasi ko'k-oq adras naqshli to'q ko'k nimcha.",
+    price: 150,
+    slot: 'outfit',
+    accentColor: '#0284C7',
+  },
+  {
+    id: 'boy_zardozi_kamzul',
+    category: 'outfit',
+    genderRestriction: 'boy',
+    name: "Zardo'zi Bayramona Kamzul",
+    description: "Oq ko'ylak va qora shim ustidan tillarang milliy naqshli to'q ko'k kamzul.",
+    price: 220,
+    slot: 'outfit',
+    accentColor: '#B45309',
+  },
+  {
+    id: 'boy_classic_cardigan',
+    category: 'outfit',
+    genderRestriction: 'boy',
+    name: "Kuzgi Klassik Kardigan",
+    description: "Oq ko'ylak, galstuk va V-yoqali to'q yashil maktab kardigani.",
+    price: 130,
+    slot: 'outfit',
+    accentColor: '#047857',
+  },
+  {
+    id: 'boy_bordo_academy',
+    category: 'outfit',
+    genderRestriction: 'boy',
+    name: "Bordo Akademik Kostyum",
+    description: "Oq ko'ylak, qora galstuk va to'q qizil (bordo) maktab pidjagi.",
+    price: 170,
+    slot: 'outfit',
+    accentColor: '#881337',
+  },
+  {
+    id: 'boy_green_academy',
+    category: 'outfit',
+    genderRestriction: 'boy',
+    name: "To'q Yashil Maktab Formasi",
+    description: "Oq ko'ylak, tillarang gerbli to'q yashil pidjak va kulrang shim.",
+    price: 160,
+    slot: 'outfit',
+    accentColor: '#065F46',
+  },
+  {
+    id: 'boy_navruz_royal',
+    category: 'outfit',
+    genderRestriction: 'boy',
+    name: "Shohona Navro'z Libosi",
+    description: "Oq ko'ylak ustidan moviy-tilla belbog'li zamonaviy milliy maktab formasi.",
+    price: 260,
+    slot: 'outfit',
+    accentColor: '#2563EB',
+  },
+  {
+    id: 'boy_lab_coat',
+    category: 'outfit',
+    genderRestriction: 'boy',
+    name: "Yosh Olim Lab Xalati",
+    description: "Maktab formasi ustidan kiyiladigan ozoda oq laboratoriya xalati — fizika va kimyo uchun.",
+    price: 160,
+    slot: 'outfit',
+    accentColor: '#0EA5E9',
+  },
+
   // =========================================================================
   // B) BOSH KIYIMLAR (hat) — Chust (boy), Oq bantik & Iroqi (girl), Qalpoqcha (both)
   // =========================================================================
@@ -199,6 +365,96 @@ export const SHOP_ITEMS: ShopItem[] = [
     slot: 'hat',
     accentColor: '#4338CA',
   },
+  {
+    id: 'margilon_atlas_doppi',
+    category: 'hat',
+    genderRestriction: 'girl',
+    name: "Marg'ilon Atlas Do'ppisi",
+    description: "Yorqin rangli an'anaviy Marg'ilon xon-atlas naqshli milliy do'ppi.",
+    price: 110,
+    slot: 'hat',
+    accentColor: '#EC4899',
+  },
+  {
+    id: 'zardozi_bukhara_doppi',
+    category: 'hat',
+    genderRestriction: 'both',
+    name: "Zardo'zi Buxoro Do'ppisi",
+    description: "To'q baxmal ustiga tillarang ip bilan tikilgan bayramona Buxoro do'ppisi.",
+    price: 170,
+    slot: 'hat',
+    accentColor: '#B45309',
+  },
+  {
+    id: 'poshsho_doppi',
+    category: 'hat',
+    genderRestriction: 'girl',
+    name: "Tilla Hoshiyali Poshsho Do'ppi",
+    description: "Kamtarona milliy naqshli va mayin tilla hoshiyali nafis bosh kiyim.",
+    price: 150,
+    slot: 'hat',
+    accentColor: '#D97706',
+  },
+  {
+    id: 'girl_atlas_bows',
+    category: 'hat',
+    genderRestriction: 'girl',
+    name: "Atlas Maktab Bantigi",
+    description: "Ikki yoniga taqiladigan xon-atlas naqshli chiroyli 3D maktab bantiklari.",
+    price: 75,
+    slot: 'hat',
+    accentColor: '#E11D48',
+  },
+  {
+    id: 'school_sport_cap',
+    category: 'hat',
+    genderRestriction: 'both',
+    name: "Maktab Sport Kepkasi",
+    description: "Jismoniy tarbiya va sayrlar uchun ko'k-oq gerbli zamonaviy kepka.",
+    price: 65,
+    slot: 'hat',
+    accentColor: '#0284C7',
+  },
+  {
+    id: 'classic_beret',
+    category: 'hat',
+    genderRestriction: 'girl',
+    name: "Klassik Maktab Bereti",
+    description: "Kuz-qish fasliga mos to'q ko'k yoki bordo rangli nafis maktab bereti.",
+    price: 95,
+    slot: 'hat',
+    accentColor: '#881337',
+  },
+  {
+    id: 'winter_knit_hat',
+    category: 'hat',
+    genderRestriction: 'both',
+    name: "Issiq Maktab Qalpoqchasi",
+    description: "Qishki naqshli va yumshoq popukli iliq trikotaj bosh kiyim.",
+    price: 85,
+    slot: 'hat',
+    accentColor: '#059669',
+  },
+  {
+    id: 'olympiad_crown',
+    category: 'hat',
+    genderRestriction: 'both',
+    name: "Olimpiada G'olibi Tilla Toji",
+    description: "Bilim va sport musobaqalari g'oliblari uchun kamtarona oltin akademik halqa-toj.",
+    price: 250,
+    slot: 'hat',
+    accentColor: '#EAB308',
+  },
+  {
+    id: 'tech_visor_headband',
+    category: 'hat',
+    genderRestriction: 'both',
+    name: "Texno Ko'zoynakli Obodok",
+    description: "Informatika va robototexnika darslari uchun zamonaviy ko'zoynak-obodok.",
+    price: 120,
+    slot: 'hat',
+    accentColor: '#6366F1',
+  },
 
   // =========================================================================
   // C) SUMKALAR (bag) — Ikkala jins uchun umumiy
@@ -233,9 +489,129 @@ export const SHOP_ITEMS: ShopItem[] = [
     slot: 'bag',
     accentColor: '#D97706',
   },
+  {
+    id: 'eco_green_backpack',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Yashil Ekologiya Ryukzagi',
+    description: "Tabiatsevar o'quvchilar uchun barg belgili qulay yashil ryukzak.",
+    price: 60,
+    slot: 'bag',
+    accentColor: '#16A34A',
+  },
+  {
+    id: 'floral_pink_backpack',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Pushti Guldor Sumka',
+    description: "Mayin pushti rangli va ozoda gul naqshli chiroyli maktab ryukzagi.",
+    price: 75,
+    slot: 'bag',
+    accentColor: '#EC4899',
+  },
+  {
+    id: 'sport_gym_bag',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Sportiv Gym Sumkasi',
+    description: "Yelkaga osiladigan ixcham va yengil sport mashg'ulotlari ryukzagi.",
+    price: 80,
+    slot: 'bag',
+    accentColor: '#0284C7',
+  },
+  {
+    id: 'xon_atlas_backpack',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Xon-Atlas Milliy Sumka',
+    description: "Old cho'ntagi yorqin xon-atlas naqshli zamonaviy maktab sumkasi.",
+    price: 110,
+    slot: 'bag',
+    accentColor: '#DC2626',
+  },
+  {
+    id: 'adras_blue_backpack',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Moviy Adras Ryukzak',
+    description: "O'zbekona ko'k-oq adras bezakli mustahkam maktab ryukzagi.",
+    price: 130,
+    slot: 'bag',
+    accentColor: '#2563EB',
+  },
+  {
+    id: 'math_cube_backpack',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Matematika Kubik Ryukzagi',
+    description: "Geometrik shakllar va raqamlar naqshi tushirilgan ko'k ryukzak.",
+    price: 145,
+    slot: 'bag',
+    accentColor: '#4F46E5',
+  },
+  {
+    id: 'cosmos_star_backpack',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Kosmos va Yulduzlar Sumkasi',
+    description: "To'q binafsha rangli, yulduzcha va sayyora bezakli koinot ryukzagi.",
+    price: 165,
+    slot: 'bag',
+    accentColor: '#7C3AED',
+  },
+  {
+    id: 'chess_logic_satchel',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Shaxmat Mantiq Portfeli',
+    description: "Oq-qora shaxmat katakli bezak va oltin qulfchali klassik maktab portfeli.",
+    price: 190,
+    slot: 'bag',
+    accentColor: '#1E293B',
+  },
+  {
+    id: 'velvet_zardozi_bag',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: "Qizil Baxmal Zardo'zi Sumka",
+    description: "To'q qizil baxmal va oltin kashtalar bilan bezatilgan milliy sumka.",
+    price: 220,
+    slot: 'bag',
+    accentColor: '#991B1B',
+  },
+  {
+    id: 'emerald_gem_bag',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Zumrad Olmos Sumkasi',
+    description: "Yaltiroq zumrad yashil rangli va kumush bezakli premium maktab portfeli.",
+    price: 270,
+    slot: 'bag',
+    accentColor: '#059669',
+  },
+  {
+    id: 'rainbow_holo_bag',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Kamalak Golografik Sumka',
+    description: "Yorug'likda ranglari mayin o'zgarib turadigan golografik bilimdon ryukzagi.",
+    price: 350,
+    slot: 'bag',
+    accentColor: '#8B5CF6',
+  },
+  {
+    id: 'shimmering_gold_gradient_bag',
+    category: 'bag',
+    genderRestriction: 'both',
+    name: 'Tovlanadigan Gradient Tilla Sumka',
+    description: "Eng oliy darajadagi hashamatli sumka — yorug'likda tovlanib turuvchi oltin-sariq-qahrabo gradient!",
+    price: 500,
+    slot: 'bag',
+    accentColor: '#F59E0B',
+  },
 
   // =========================================================================
-  // D) AKSESSUARLAR (watch, medal, book) — Ikkala jins uchun umumiy
+  // D) AKSESSUARLAR (watch, medal, book, trophy, glasses) — Ikkala jins uchun umumiy
   // =========================================================================
   {
     id: 'school_watch',
@@ -248,6 +624,66 @@ export const SHOP_ITEMS: ShopItem[] = [
     accentColor: '#0D9488',
   },
   {
+    id: 'digital_sport_watch',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Raqamli Sport Soati",
+    description: "Jismoniy tarbiya va faol mashg'ulotlar uchun qora-ko'k elektron qo'l soati.",
+    price: 85,
+    slot: 'watch',
+    accentColor: '#0284C7',
+  },
+  {
+    id: 'silver_national_watch',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Kumush Klassik Soat",
+    description: "Kumush korpusli va ko'k tasmali nafis maktab qo'l soati.",
+    price: 130,
+    slot: 'watch',
+    accentColor: '#64748B',
+  },
+  {
+    id: 'smart_student_watch',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Aqlli Smart-Soat",
+    description: "Yorqin ekranli zamonaviy o'quvchi smart-soati.",
+    price: 170,
+    slot: 'watch',
+    accentColor: '#6366F1',
+  },
+  {
+    id: 'gold_academic_watch',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Tilla Akademik Soat",
+    description: "Yaltiroq oltin korpusli tantanali maktab qo'l soati.",
+    price: 210,
+    slot: 'watch',
+    accentColor: '#D97706',
+  },
+  {
+    id: 'bronze_effort_medal',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Bronza Harakat Medali",
+    description: "Boshlang'ich yutuqlar va tirishqoqlik uchun bronza medal.",
+    price: 90,
+    slot: 'medal',
+    accentColor: '#B45309',
+  },
+  {
+    id: 'silver_olympiad_medal',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Kumush Olimpiada Medali",
+    description: "Fan olimpiadasi ishtirokchilari uchun yaltiroq kumush medal.",
+    price: 130,
+    slot: 'medal',
+    accentColor: '#94A3B8',
+  },
+  {
     id: 'honor_medal',
     category: 'accessory',
     genderRestriction: 'both',
@@ -256,6 +692,36 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 160,
     slot: 'medal',
     accentColor: '#EAB308',
+  },
+  {
+    id: 'diamond_honor_order',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Olmos Faxriy Ordeni",
+    description: "O'qish va odobda eng yuqori natija uchun ko'k-oltin yaltiroq orden.",
+    price: 300,
+    slot: 'medal',
+    accentColor: '#0284C7',
+  },
+  {
+    id: 'math_drawing_folder',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Matematika va Chizmachilik Jildi",
+    description: "O'ng qo'lda tutiladigan chizg'ich va daftarlar solingan tartibli jild-papka.",
+    price: 140,
+    slot: 'book',
+    accentColor: '#2563EB',
+  },
+  {
+    id: 'english_dictionary_book',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Ingliz Tili Lug'ati",
+    description: "Qizil-ko'k muqovali zamonaviy xorijiy til o'rganish kitobi.",
+    price: 175,
+    slot: 'book',
+    accentColor: '#DC2626',
   },
   {
     id: 'scholar_book',
@@ -267,6 +733,66 @@ export const SHOP_ITEMS: ShopItem[] = [
     slot: 'book',
     accentColor: '#059669',
   },
+  {
+    id: 'encyclopedia_book',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Qalin Bilimlar Ensiklopediyasi",
+    description: "Ko'k-tilla muqovali katta va boy mazmunli ensiklopediya.",
+    price: 210,
+    slot: 'book',
+    accentColor: '#1D4ED8',
+  },
+  {
+    id: 'navoiy_literature_book',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "O'zbek Adabiyoti To'plami",
+    description: "Milliy naqshli yashil-tilla muqovali nodir adabiyot kitobi.",
+    price: 240,
+    slot: 'book',
+    accentColor: '#059669',
+  },
+  {
+    id: 'student_tablet',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "O'quvchi Plansheti",
+    description: "Raqamli darsliklar va elektron testlar uchun zamonaviy 3D planshet.",
+    price: 260,
+    slot: 'book',
+    accentColor: '#0EA5E9',
+  },
+  {
+    id: 'junior_silver_trophy',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Bilimdon Kumush Kubogi",
+    description: "Chap qo'lda olib yuriladigan kumush musobaqa kubogi.",
+    price: 220,
+    slot: 'trophy',
+    accentColor: '#64748B',
+  },
+  {
+    id: 'champion_gold_trophy',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Maktab Chempioni Oltin Kubogi",
+    description: "G'oliblar uchun yaltiroq 3D oltin chempionlik kubogi!",
+    price: 320,
+    slot: 'trophy',
+    accentColor: '#EAB308',
+  },
+  {
+    id: 'scholar_glasses',
+    category: 'accessory',
+    genderRestriction: 'both',
+    name: "Aqlli O'quvchi Ko'zoynagi",
+    description: "Ingichka ramkali klassik bilimdon ko'zoynagi.",
+    price: 110,
+    slot: 'glasses',
+    accentColor: '#334155',
+  },
 ];
 
 const SHOP_ITEM_BY_ID = new Map<string, ShopItem>(SHOP_ITEMS.map((item) => [item.id, item]));
@@ -275,14 +801,83 @@ const VALID_OUTFITS = new Set<string>([
   'white_shirt_tie',
   'school_vest',
   'formal_blazer',
+  'boy_beqasam_yaktak',
+  'boy_adras_vest',
+  'boy_zardozi_kamzul',
+  'boy_classic_cardigan',
+  'boy_bordo_academy',
+  'boy_green_academy',
+  'boy_navruz_royal',
+  'boy_lab_coat',
   'girl_blouse_skirt',
   'girl_vest_skirt',
   'girl_apron_uniform',
+  'girl_xon_atlas',
+  'girl_adras_vest',
+  'girl_zardozi_kamzul',
+  'girl_classic_cardigan',
+  'girl_navruz_royal',
+  'girl_bordo_academy',
+  'girl_spring_sarafan',
+  'girl_lab_coat',
   'sport_uniform',
   'ceremonial_uniform',
 ]);
-const VALID_HATS = new Set<string>(['chust_doppi', 'girl_white_bows', 'iroqi_doppi', 'scholar_cap']);
-const VALID_BAGS = new Set<string>(['basic_backpack', 'classic_satchel', 'gold_backpack']);
+const VALID_HATS = new Set<string>([
+  'chust_doppi',
+  'girl_white_bows',
+  'iroqi_doppi',
+  'scholar_cap',
+  'margilon_atlas_doppi',
+  'zardozi_bukhara_doppi',
+  'poshsho_doppi',
+  'girl_atlas_bows',
+  'school_sport_cap',
+  'classic_beret',
+  'winter_knit_hat',
+  'olympiad_crown',
+  'tech_visor_headband',
+]);
+const VALID_BAGS = new Set<string>([
+  'basic_backpack',
+  'classic_satchel',
+  'gold_backpack',
+  'eco_green_backpack',
+  'floral_pink_backpack',
+  'sport_gym_bag',
+  'xon_atlas_backpack',
+  'adras_blue_backpack',
+  'math_cube_backpack',
+  'cosmos_star_backpack',
+  'chess_logic_satchel',
+  'velvet_zardozi_bag',
+  'emerald_gem_bag',
+  'rainbow_holo_bag',
+  'shimmering_gold_gradient_bag',
+]);
+const VALID_WATCHES = new Set<string>([
+  'school_watch',
+  'digital_sport_watch',
+  'silver_national_watch',
+  'gold_academic_watch',
+  'smart_student_watch',
+]);
+const VALID_MEDALS = new Set<string>([
+  'honor_medal',
+  'bronze_effort_medal',
+  'silver_olympiad_medal',
+  'diamond_honor_order',
+]);
+const VALID_BOOKS = new Set<string>([
+  'scholar_book',
+  'encyclopedia_book',
+  'navoiy_literature_book',
+  'english_dictionary_book',
+  'math_drawing_folder',
+  'student_tablet',
+]);
+const VALID_TROPHIES = new Set<string>(['champion_gold_trophy', 'junior_silver_trophy']);
+const VALID_GLASSES = new Set<string>(['scholar_glasses']);
 
 export function isItemAllowedForGender(itemId: string, gender: PlayerGender): boolean {
   const item = SHOP_ITEM_BY_ID.get(itemId);
@@ -317,6 +912,12 @@ export function filterEquippedForGender(
   if (equipped.book && isItemAllowedForGender(equipped.book, gender)) {
     next.book = equipped.book;
   }
+  if (equipped.trophy && isItemAllowedForGender(equipped.trophy, gender)) {
+    next.trophy = equipped.trophy;
+  }
+  if (equipped.glasses && isItemAllowedForGender(equipped.glasses, gender)) {
+    next.glasses = equipped.glasses;
+  }
 
   return next;
 }
@@ -340,14 +941,20 @@ function sanitizeEquipped(raw: unknown, gender: PlayerGender): EquippedAccessori
     clean.bag = bagCandidate as EquippedAccessories['bag'];
   }
 
-  if (obj.watch === 'school_watch') {
-    clean.watch = 'school_watch';
+  if (typeof obj.watch === 'string' && VALID_WATCHES.has(obj.watch)) {
+    clean.watch = obj.watch as EquippedAccessories['watch'];
   }
-  if (obj.medal === 'honor_medal') {
-    clean.medal = 'honor_medal';
+  if (typeof obj.medal === 'string' && VALID_MEDALS.has(obj.medal)) {
+    clean.medal = obj.medal as EquippedAccessories['medal'];
   }
-  if (obj.book === 'scholar_book') {
-    clean.book = 'scholar_book';
+  if (typeof obj.book === 'string' && VALID_BOOKS.has(obj.book)) {
+    clean.book = obj.book as EquippedAccessories['book'];
+  }
+  if (typeof obj.trophy === 'string' && VALID_TROPHIES.has(obj.trophy)) {
+    clean.trophy = obj.trophy as EquippedAccessories['trophy'];
+  }
+  if (typeof obj.glasses === 'string' && VALID_GLASSES.has(obj.glasses)) {
+    clean.glasses = obj.glasses as EquippedAccessories['glasses'];
   }
 
   return filterEquippedForGender(clean, gender);
@@ -393,7 +1000,7 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   gender: 'boy',
   grade: 5,
   shirtColor: SHIRT_COLORS[0].hex,
-  coins: 0,
+  coins: DEV_UNLIMITED_COINS ? 999999 : 0,
   xp: 0,
   streakDays: 1,
   lastVisitDate: '',
@@ -660,7 +1267,11 @@ export function sanitizeProfile(raw: unknown): PlayerProfile | null {
         typeof parsed.shirtColor === 'string' && parsed.shirtColor.startsWith('#')
           ? parsed.shirtColor
           : SHIRT_COLORS[0].hex,
-      coins: typeof parsed.coins === 'number' && parsed.coins >= 0 ? Math.floor(parsed.coins) : 0,
+      coins: (() => {
+        const rawCoins =
+          typeof parsed.coins === 'number' && parsed.coins >= 0 ? Math.floor(parsed.coins) : 0;
+        return DEV_UNLIMITED_COINS ? Math.max(999999, rawCoins) : rawCoins;
+      })(),
       xp: cleanXp,
       streakDays: cleanStreakDays,
       lastVisitDate: cleanDateStr(parsed.lastVisitDate),
@@ -757,11 +1368,11 @@ export function loadProfile(): PlayerProfile | null {
   const accounts = loadAccounts();
   if (accounts.length === 0) return null;
   const activeId = getActiveAccountId();
-  if (activeId) {
-    const found = accounts.find((acc) => acc.id === activeId);
-    if (found) return found;
-  }
-  return accounts[0];
+  const selected =
+    (activeId ? accounts.find((acc) => acc.id === activeId) : undefined) || accounts[0];
+  return DEV_UNLIMITED_COINS
+    ? { ...selected, coins: Math.max(999999, selected.coins) }
+    : selected;
 }
 
 export function saveProfile(profile: PlayerProfile): void {

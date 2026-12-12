@@ -23,14 +23,30 @@ export type GenderRestriction = 'boy' | 'girl' | 'both';
 export type ShopCategory = 'outfit' | 'hat' | 'bag' | 'accessory';
 
 export type ShopItemId =
-  // Boy outfits
+  // Boy outfits (existing 3 + new 8 = 11 boy-only)
   | 'white_shirt_tie'
   | 'school_vest'
   | 'formal_blazer'
-  // Girl outfits
+  | 'boy_beqasam_yaktak'
+  | 'boy_adras_vest'
+  | 'boy_zardozi_kamzul'
+  | 'boy_classic_cardigan'
+  | 'boy_bordo_academy'
+  | 'boy_green_academy'
+  | 'boy_navruz_royal'
+  | 'boy_lab_coat'
+  // Girl outfits (existing 3 + new 8 = 11 girl-only)
   | 'girl_blouse_skirt'
   | 'girl_vest_skirt'
   | 'girl_apron_uniform'
+  | 'girl_xon_atlas'
+  | 'girl_adras_vest'
+  | 'girl_zardozi_kamzul'
+  | 'girl_classic_cardigan'
+  | 'girl_navruz_royal'
+  | 'girl_bordo_academy'
+  | 'girl_spring_sarafan'
+  | 'girl_lab_coat'
   // Universal student outfits (both boy & girl)
   | 'sport_uniform'
   | 'ceremonial_uniform'
@@ -39,16 +55,60 @@ export type ShopItemId =
   | 'girl_white_bows'
   | 'iroqi_doppi'
   | 'scholar_cap'
+  | 'margilon_atlas_doppi'
+  | 'zardozi_bukhara_doppi'
+  | 'poshsho_doppi'
+  | 'girl_atlas_bows'
+  | 'school_sport_cap'
+  | 'classic_beret'
+  | 'winter_knit_hat'
+  | 'olympiad_crown'
+  | 'tech_visor_headband'
   // Bags
   | 'basic_backpack'
   | 'classic_satchel'
   | 'gold_backpack'
+  | 'eco_green_backpack'
+  | 'floral_pink_backpack'
+  | 'sport_gym_bag'
+  | 'xon_atlas_backpack'
+  | 'adras_blue_backpack'
+  | 'math_cube_backpack'
+  | 'cosmos_star_backpack'
+  | 'chess_logic_satchel'
+  | 'velvet_zardozi_bag'
+  | 'emerald_gem_bag'
+  | 'rainbow_holo_bag'
+  | 'shimmering_gold_gradient_bag'
   // Accessories
   | 'school_watch'
+  | 'digital_sport_watch'
+  | 'silver_national_watch'
+  | 'gold_academic_watch'
+  | 'smart_student_watch'
   | 'honor_medal'
-  | 'scholar_book';
+  | 'bronze_effort_medal'
+  | 'silver_olympiad_medal'
+  | 'diamond_honor_order'
+  | 'scholar_book'
+  | 'encyclopedia_book'
+  | 'navoiy_literature_book'
+  | 'english_dictionary_book'
+  | 'math_drawing_folder'
+  | 'student_tablet'
+  | 'champion_gold_trophy'
+  | 'junior_silver_trophy'
+  | 'scholar_glasses';
 
-export type AccessorySlot = 'outfit' | 'hat' | 'bag' | 'watch' | 'medal' | 'book';
+export type AccessorySlot =
+  | 'outfit'
+  | 'hat'
+  | 'bag'
+  | 'watch'
+  | 'medal'
+  | 'book'
+  | 'trophy'
+  | 'glasses';
 
 export interface ShopItem {
   id: ShopItemId;
@@ -67,16 +127,77 @@ export interface EquippedAccessories {
     | 'white_shirt_tie'
     | 'school_vest'
     | 'formal_blazer'
+    | 'boy_beqasam_yaktak'
+    | 'boy_adras_vest'
+    | 'boy_zardozi_kamzul'
+    | 'boy_classic_cardigan'
+    | 'boy_bordo_academy'
+    | 'boy_green_academy'
+    | 'boy_navruz_royal'
+    | 'boy_lab_coat'
     | 'girl_blouse_skirt'
     | 'girl_vest_skirt'
     | 'girl_apron_uniform'
+    | 'girl_xon_atlas'
+    | 'girl_adras_vest'
+    | 'girl_zardozi_kamzul'
+    | 'girl_classic_cardigan'
+    | 'girl_navruz_royal'
+    | 'girl_bordo_academy'
+    | 'girl_spring_sarafan'
+    | 'girl_lab_coat'
     | 'sport_uniform'
     | 'ceremonial_uniform';
-  hat?: 'chust_doppi' | 'girl_white_bows' | 'iroqi_doppi' | 'scholar_cap';
-  bag?: 'basic_backpack' | 'classic_satchel' | 'gold_backpack';
-  watch?: 'school_watch';
-  medal?: 'honor_medal';
-  book?: 'scholar_book';
+  hat?:
+    | 'chust_doppi'
+    | 'girl_white_bows'
+    | 'iroqi_doppi'
+    | 'scholar_cap'
+    | 'margilon_atlas_doppi'
+    | 'zardozi_bukhara_doppi'
+    | 'poshsho_doppi'
+    | 'girl_atlas_bows'
+    | 'school_sport_cap'
+    | 'classic_beret'
+    | 'winter_knit_hat'
+    | 'olympiad_crown'
+    | 'tech_visor_headband';
+  bag?:
+    | 'basic_backpack'
+    | 'classic_satchel'
+    | 'gold_backpack'
+    | 'eco_green_backpack'
+    | 'floral_pink_backpack'
+    | 'sport_gym_bag'
+    | 'xon_atlas_backpack'
+    | 'adras_blue_backpack'
+    | 'math_cube_backpack'
+    | 'cosmos_star_backpack'
+    | 'chess_logic_satchel'
+    | 'velvet_zardozi_bag'
+    | 'emerald_gem_bag'
+    | 'rainbow_holo_bag'
+    | 'shimmering_gold_gradient_bag';
+  watch?:
+    | 'school_watch'
+    | 'digital_sport_watch'
+    | 'silver_national_watch'
+    | 'gold_academic_watch'
+    | 'smart_student_watch';
+  medal?:
+    | 'honor_medal'
+    | 'bronze_effort_medal'
+    | 'silver_olympiad_medal'
+    | 'diamond_honor_order';
+  book?:
+    | 'scholar_book'
+    | 'encyclopedia_book'
+    | 'navoiy_literature_book'
+    | 'english_dictionary_book'
+    | 'math_drawing_folder'
+    | 'student_tablet';
+  trophy?: 'champion_gold_trophy' | 'junior_silver_trophy';
+  glasses?: 'scholar_glasses';
 }
 
 export type AwardCategoryId = 'cleanliness' | 'greeting' | 'math' | 'language' | 'sport';
