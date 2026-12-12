@@ -1,8 +1,10 @@
 export type SubjectId =
   | 'alifbe'
   | 'ona_tili'
+  | 'oqish'
   | 'math'
   | 'english'
+  | 'rus_tili'
   | 'pe'
   | 'tarbiya'
   | 'art'

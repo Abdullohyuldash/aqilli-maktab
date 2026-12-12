@@ -108,25 +108,148 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
   const sweetMax = snapshot?.timingSweetMax ?? 65;
   const timingVal = Math.max(0, Math.min(100, snapshot?.timingValue ?? 50));
 
-  return (
-    <div className="fixed inset-0 pointer-events-none flex flex-col justify-between p-3 sm:p-4 z-30 select-none">
-      {/* TOP BAR & USTOZ RUSTAM LIVE COMMAND STRIP */}
-      <div className="flex flex-col gap-2.5 items-center w-full">
-        {/* Top Header Bar */}
+  const hasContextualHud = Boolean(
+    (snapshot?.shashkaActive && !completed) ||
+      (snapshot?.timingActive && !completed) ||
+      (snapshot?.actionPrompt && !completed) ||
+      completed
+  );
+
+  const contextualGymHudNode = hasContextualHud ? (
+    <>
+      {/* 3D Shashka Board Active Banner */}
+      {snapshot?.shashkaActive && !completed && (
         <div
           {...hudGuardProps}
-          className="w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/88 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl shadow-xl pointer-events-auto border border-sky-500/35"
+          className="pointer-events-auto w-full bg-slate-900/95 border-2 border-amber-400 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-white shadow-xl flex items-center justify-between gap-2.5 sm:gap-3"
         >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center shrink-0">
-              <Activity className="w-5 h-5" />
+          <div className="min-w-0">
+            <div className="text-[10px] sm:text-[11px] font-bold text-amber-300 uppercase">
+              3D Shashka Doskasi
+            </div>
+            <div className="text-xs sm:text-sm font-display font-bold truncate">
+              {snapshot.shashkaTurnHint || 'Oq donani va yashil katakni bosing'}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onActionTrigger}
+            className="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            Turish (E)
+          </button>
+        </div>
+      )}
+
+      {/* Timing / Power / Aim Bar for Apparatus, Long Jump & Ball Throw */}
+      {snapshot?.timingActive && !completed && (
+        <div
+          {...hudGuardProps}
+          className="pointer-events-auto w-full bg-slate-900/95 border-2 border-sky-400 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-3 text-white shadow-xl space-y-1.5 sm:space-y-2"
+        >
+          <div className="flex items-center justify-between text-xs font-bold gap-2">
+            <span className="text-sky-300 truncate">{snapshot.timingLabel}</span>
+            <span className="font-mono-num text-emerald-300 shrink-0">{timingVal}%</span>
+          </div>
+          <div className="relative h-4 sm:h-5 rounded-full bg-slate-800 border border-slate-600 overflow-hidden">
+            {/* Green Sweet Spot Zone */}
+            <div
+              className="absolute top-0 bottom-0 bg-emerald-500/55 border-x-2 border-emerald-300"
+              style={{
+                left: `${sweetMin}%`,
+                width: `${Math.max(4, sweetMax - sweetMin)}%`,
+              }}
+            />
+            {/* Moving Needle */}
+            <div
+              className="absolute top-0 bottom-0 w-2 -ml-1 bg-amber-300 rounded-full shadow-[0_0_8px_#fcd34d]"
+              style={{ left: `${timingVal}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Contextual Action Prompt Pill */}
+      {snapshot?.actionPrompt && !completed && (
+        <div {...hudGuardProps} className="pointer-events-auto max-w-full">
+          <button
+            type="button"
+            onClick={() => {
+              if (snapshot.actionPrompt?.startsWith('E')) {
+                onActionTrigger();
+              } else {
+                onSpaceTapTrigger();
+              }
+            }}
+            className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-emerald-300 flex items-center gap-2 cursor-pointer transition max-w-full"
+          >
+            <Zap className="w-4 h-4 text-amber-300 shrink-0" />
+            <span className="truncate">{snapshot.actionPrompt}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Lesson Completed Celebration Card */}
+      {completed && (
+        <div
+          {...hudGuardProps}
+          className="pointer-events-auto w-full bg-emerald-950/95 border-2 border-emerald-400 rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3.5 text-center text-white shadow-2xl space-y-2"
+        >
+          <div className="font-display font-black text-sm sm:text-lg text-emerald-300 flex items-center justify-center gap-2">
+            <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 shrink-0" />
+            <span>Barakalla! +25 tanga olindi!</span>
+          </div>
+          <div className="flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playEquip();
+                const nextIdx = (activePeLessonIndex + 1) % PE_GRADE_1_LESSONS.length;
+                onSelectLesson(nextIdx);
+              }}
+              className="px-3.5 py-2 sm:px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <span>Keyingi dars</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </button>
+            <button
+              type="button"
+              onClick={onExitGym}
+              className="px-3 py-2 sm:px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition cursor-pointer"
+            >
+              Zaldan chiqish
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  ) : null;
+
+  return (
+    <div className="fixed inset-0 pointer-events-none flex flex-col justify-between p-2.5 sm:p-3 lg:p-4 z-30 select-none">
+      {/* TOP BAR & USTOZ RUSTAM LIVE COMMAND STRIP */}
+      <div className="flex flex-col gap-1.5 sm:gap-2 items-center w-full">
+        {/* Top Header Bar (strictly single-row on all mobile/tablet sizes) */}
+        <div
+          {...hudGuardProps}
+          className="w-full flex flex-nowrap items-center justify-between gap-2 bg-slate-900/95 text-white px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-2xl shadow-xl pointer-events-auto border border-sky-500/35"
+        >
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center shrink-0">
+              <Activity className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-sky-300 font-bold">
-                <span>3D Sport Zali · 1-Sinf</span>
+              <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] uppercase tracking-wider text-sky-300 font-bold whitespace-nowrap">
+                <span className="sm:hidden">Sport Zali</span>
+                <span className="hidden sm:inline">3D Sport Zali · 1-Sinf</span>
                 <span className="text-slate-500">•</span>
                 <span className="text-emerald-300 font-mono-num">
-                  Bosqich: {Math.min(step + (completed ? 0 : 1), totalSteps)}/{totalSteps}
+                  <span className="sm:hidden">
+                    {Math.min(step + (completed ? 0 : 1), totalSteps)}/{totalSteps}
+                  </span>
+                  <span className="hidden sm:inline">
+                    Bosqich: {Math.min(step + (completed ? 0 : 1), totalSteps)}/{totalSteps}
+                  </span>
                 </span>
                 {snapshot?.timerSec !== null && snapshot?.timerSec !== undefined && (
                   <>
@@ -136,43 +259,44 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                         snapshot.timerSec <= 3 ? 'text-rose-400 font-extrabold' : 'text-amber-300'
                       }`}
                     >
-                      <Clock className="w-3.5 h-3.5 shrink-0" />
+                      <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                       {Math.ceil(snapshot.timerSec)}s
                     </span>
                   </>
                 )}
               </div>
-              <div className="text-sm font-display font-extrabold text-white truncate">
+              <div className="text-xs sm:text-sm font-display font-extrabold text-white truncate">
                 {lessonPlan.topicTitle}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
                 soundEngine.playEquip();
                 setShowSelector((prev) => !prev);
               }}
-              className="h-9 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md cursor-pointer"
+              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap"
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Dars tanlash (1–34)</span>
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">Darslar</span>
+              <span className="hidden sm:inline">Dars tanlash (1–34)</span>
             </button>
 
             <div
-              className="h-9 px-3 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-mono-num font-bold border border-amber-500/35 flex items-center gap-1.5"
+              className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-mono-num font-bold border border-amber-500/35 flex items-center gap-1 sm:gap-1.5 whitespace-nowrap"
               title="Tangalar"
             >
-              <Coins className="w-3.5 h-3.5 text-amber-400" />
+              <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <span>{profile.coins}</span>
             </div>
 
             <button
               type="button"
               onClick={onToggleMute}
-              className="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition cursor-pointer"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition cursor-pointer shrink-0"
               title={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
               aria-label={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
             >
@@ -182,36 +306,40 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <button
               type="button"
               onClick={onExitGym}
-              className="h-9 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-md flex items-center gap-1.5 cursor-pointer"
+              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-md flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              title="Zaldan chiqish"
             >
-              <DoorOpen className="w-3.5 h-3.5" />
-              <span>Zaldan chiqish</span>
+              <DoorOpen className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">Chiqish</span>
+              <span className="hidden sm:inline">Zaldan chiqish</span>
             </button>
           </div>
         </div>
 
-        {/* Ustoz Rustam Live Command Strip (compact, non-blocking) */}
+        {/* Ustoz Rustam Live Command Strip (ultra-slim on mobile, compact on tablet/desktop) */}
         <div
           {...hudGuardProps}
-          className="pointer-events-auto max-w-2xl w-full bg-white/94 backdrop-blur-md border-2 border-sky-400/70 rounded-2xl px-4 py-2.5 shadow-lg flex items-center justify-between gap-3"
+          className="pointer-events-auto max-w-2xl w-full bg-white/95 border-2 border-sky-400/70 rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 shadow-lg flex items-center justify-between gap-2 sm:gap-3"
         >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <GraduationCap className="w-5 h-5" />
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
+              <div className="font-display font-extrabold text-xs sm:text-sm md:text-base text-slate-900 truncate">
                 {commandText}
               </div>
-              <div className="text-xs font-medium text-slate-600 truncate">{subHintText}</div>
+              <div className="hidden md:block text-xs font-medium text-slate-600 truncate">
+                {subHintText}
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Lesson 19: KUN / TUN live badge */}
             {snapshot?.dayNightPhase && (
               <div
-                className={`px-3 py-1.5 rounded-xl font-display font-extrabold text-xs border-2 shadow-xs inline-flex items-center gap-1.5 ${
+                className={`px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl font-display font-extrabold text-[11px] sm:text-xs border-2 shadow-xs inline-flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
                   snapshot.dayNightPhase === 'kun'
                     ? 'bg-amber-100 border-amber-400 text-amber-900'
                     : 'bg-indigo-950 border-indigo-500 text-indigo-100 animate-pulse'
@@ -219,12 +347,12 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
               >
                 {snapshot.dayNightPhase === 'kun' ? (
                   <>
-                    <Sun className="w-4 h-4 text-amber-600 shrink-0" />
+                    <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" />
                     <span>KUN — YUGUR!</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-4 h-4 text-indigo-300 shrink-0" />
+                    <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-300 shrink-0" />
                     <span>TUN — QOTIB TUR!</span>
                   </>
                 )}
@@ -234,7 +362,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <button
               type="button"
               onClick={handleSpeakTeacher}
-              className="h-9 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold border border-sky-300 transition flex items-center gap-1.5 cursor-pointer"
+              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold border border-sky-300 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               title="Ustoz ko'rsatmasini tinglash"
             >
               <Volume2 className="w-4 h-4 shrink-0" />
@@ -248,7 +376,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
       {showSelector && (
         <div
           {...hudGuardProps}
-          className="fixed top-20 left-4 right-4 max-w-2xl mx-auto bg-slate-900/96 backdrop-blur-lg border border-sky-500/45 rounded-2xl p-4 shadow-2xl pointer-events-auto max-h-[68vh] overflow-y-auto z-40"
+          className="fixed top-14 sm:top-20 left-3 right-3 sm:left-4 sm:right-4 max-w-2xl mx-auto bg-slate-900/98 border border-sky-500/45 rounded-2xl p-3 sm:p-4 shadow-2xl pointer-events-auto max-h-[calc(100vh-80px)] overflow-y-auto z-40"
         >
           <div className="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
             <h3 className="text-white font-display font-bold text-sm">
@@ -293,34 +421,34 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
           key={ethicsFeedback.id}
           role="status"
           aria-live="polite"
-          className="pointer-events-none fixed top-32 left-1/2 -translate-x-1/2 z-40 px-3"
+          className="pointer-events-none fixed top-24 sm:top-28 left-1/2 -translate-x-1/2 z-40 px-3 max-w-[calc(100vw-24px)]"
         >
           <div
-            className={`rounded-2xl px-5 py-3 shadow-xl border-2 flex items-center gap-3 ${
+            className={`rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 shadow-xl border-2 flex items-center gap-3 ${
               ethicsFeedback.kind === 'reward'
                 ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
                 : 'bg-rose-50 border-rose-400 text-rose-950'
             }`}
           >
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center font-extrabold shrink-0 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center font-extrabold shrink-0 ${
                 ethicsFeedback.kind === 'reward'
                   ? 'bg-emerald-500 text-white'
                   : 'bg-rose-500 text-white'
               }`}
             >
               {ethicsFeedback.kind === 'reward' ? (
-                <Star className="w-5 h-5 fill-current" />
+                <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
               ) : (
-                <AlertTriangle className="w-5 h-5" />
+                <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5" />
               )}
             </div>
-            <div className="leading-tight max-w-md">
-              <div className="font-display font-extrabold text-sm">
+            <div className="leading-tight min-w-0 max-w-md">
+              <div className="font-display font-extrabold text-xs sm:text-sm truncate">
                 {ethicsFeedback.title}
               </div>
               <div
-                className={`text-xs font-semibold mt-0.5 ${
+                className={`text-[11px] sm:text-xs font-semibold mt-0.5 truncate ${
                   ethicsFeedback.kind === 'reward' ? 'text-emerald-700' : 'text-rose-700'
                 }`}
               >
@@ -332,177 +460,81 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
       )}
 
       {/* BOTTOM CONTROLS & CONTEXTUAL 3D MECHANIC BARS */}
-      <div className="flex items-end justify-between gap-3 w-full">
-        {/* Bottom-Left: Movement D-Pad */}
-        <div {...hudGuardProps} className="pointer-events-auto select-none shrink-0">
-          <div className="grid grid-cols-3 gap-1.5 bg-white/92 border border-slate-200 p-2 rounded-2xl shadow-md">
-            <div />
-            <button
-              type="button"
-              {...makeHoldHandlers('up')}
-              className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
-              aria-label="Oldinga yurish"
-            >
-              <ArrowUp className="w-5 h-5" />
-            </button>
-            <div />
-            <button
-              type="button"
-              {...makeHoldHandlers('left')}
-              className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
-              aria-label="Chapga yurish"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              {...makeHoldHandlers('down')}
-              className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
-              aria-label="Orqaga yurish"
-            >
-              <ArrowDown className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              {...makeHoldHandlers('right')}
-              className="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
-              aria-label="O'ngga yurish"
-            >
-              <ArrowRight className="w-5 h-5" />
-            </button>
+      <div className="flex flex-col gap-2 w-full">
+        {contextualGymHudNode && (
+          <div className="md:hidden w-full flex flex-col items-center gap-2 max-w-md mx-auto px-1">
+            {contextualGymHudNode}
           </div>
-        </div>
+        )}
 
-        {/* Bottom-Center: Pure 3D Contextual HUD (Timing Bar / Shashka Hint / Action Prompt / Completion) */}
-        <div className="flex-1 flex flex-col items-center gap-2 max-w-md mx-auto">
-          {/* 3D Shashka Board Active Banner */}
-          {snapshot?.shashkaActive && !completed && (
-            <div
-              {...hudGuardProps}
-              className="pointer-events-auto w-full bg-slate-900/92 border-2 border-amber-400 rounded-2xl px-4 py-2.5 text-white shadow-xl flex items-center justify-between gap-3"
-            >
-              <div>
-                <div className="text-[11px] font-bold text-amber-300 uppercase">
-                  3D Shashka Doskasi
-                </div>
-                <div className="text-sm font-display font-bold">
-                  {snapshot.shashkaTurnHint || 'Oq donani va yashil katakni bosing'}
-                </div>
-              </div>
+        <div className="flex items-end justify-between gap-2.5 sm:gap-3 w-full">
+          {/* Bottom-Left: Movement D-Pad */}
+          <div {...hudGuardProps} className="pointer-events-auto select-none shrink-0">
+            <div className="grid grid-cols-3 gap-1 sm:gap-1.5 bg-white/95 border border-slate-200 p-1.5 sm:p-2 rounded-2xl shadow-md">
+              <div />
+              <button
+                type="button"
+                {...makeHoldHandlers('up')}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                aria-label="Oldinga yurish"
+              >
+                <ArrowUp className="w-5 h-5" />
+              </button>
+              <div />
+              <button
+                type="button"
+                {...makeHoldHandlers('left')}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                aria-label="Chapga yurish"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                {...makeHoldHandlers('down')}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                aria-label="Orqaga yurish"
+              >
+                <ArrowDown className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                {...makeHoldHandlers('right')}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                aria-label="O'ngga yurish"
+              >
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom-Center (Tablet >= md & Desktop): Pure 3D Contextual HUD */}
+          <div className="hidden md:flex flex-1 flex-col items-center gap-2 max-w-md mx-auto min-w-0">
+            {contextualGymHudNode}
+          </div>
+
+          {/* Bottom-Right: [E] Harakat + Space Sakrash/Bajarish */}
+          <div
+            {...hudGuardProps}
+            className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2 select-none shrink-0"
+          >
+            {snapshot?.actionPrompt && !completed && (
               <button
                 type="button"
                 onClick={onActionTrigger}
-                className="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer shrink-0"
+                className="h-10 sm:h-11 px-3.5 sm:px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-display font-extrabold text-xs shadow-md border border-amber-500 cursor-pointer whitespace-nowrap"
               >
-                Turish (E)
+                Harakat (E)
               </button>
-            </div>
-          )}
-
-          {/* Timing / Power / Aim Bar for Apparatus, Long Jump & Ball Throw */}
-          {snapshot?.timingActive && !completed && (
-            <div
-              {...hudGuardProps}
-              className="pointer-events-auto w-full bg-slate-900/92 border-2 border-sky-400 rounded-2xl px-4 py-3 text-white shadow-xl space-y-2"
-            >
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-sky-300">{snapshot.timingLabel}</span>
-                <span className="font-mono-num text-emerald-300">{timingVal}%</span>
-              </div>
-              <div className="relative h-5 rounded-full bg-slate-800 border border-slate-600 overflow-hidden">
-                {/* Green Sweet Spot Zone */}
-                <div
-                  className="absolute top-0 bottom-0 bg-emerald-500/55 border-x-2 border-emerald-300"
-                  style={{
-                    left: `${sweetMin}%`,
-                    width: `${Math.max(4, sweetMax - sweetMin)}%`,
-                  }}
-                />
-                {/* Moving Needle */}
-                <div
-                  className="absolute top-0 bottom-0 w-2 -ml-1 bg-amber-300 rounded-full shadow-[0_0_8px_#fcd34d]"
-                  style={{ left: `${timingVal}%` }}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Contextual Action Prompt Pill */}
-          {snapshot?.actionPrompt && !completed && (
-            <div {...hudGuardProps} className="pointer-events-auto">
-              <button
-                type="button"
-                onClick={() => {
-                  if (snapshot.actionPrompt?.startsWith('E')) {
-                    onActionTrigger();
-                  } else {
-                    onSpaceTapTrigger();
-                  }
-                }}
-                className="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-emerald-300 flex items-center gap-2 cursor-pointer transition"
-              >
-                <Zap className="w-4 h-4 text-amber-300 shrink-0" />
-                <span>{snapshot.actionPrompt}</span>
-              </button>
-            </div>
-          )}
-
-          {/* Lesson Completed Celebration Card */}
-          {completed && (
-            <div
-              {...hudGuardProps}
-              className="pointer-events-auto w-full bg-emerald-950/95 border-2 border-emerald-400 rounded-2xl px-5 py-3.5 text-center text-white shadow-2xl space-y-2"
-            >
-              <div className="font-display font-black text-base sm:text-lg text-emerald-300 flex items-center justify-center gap-2">
-                <Trophy className="w-5 h-5 text-amber-300 shrink-0" />
-                <span>Barakalla! +25 tanga olindi!</span>
-              </div>
-              <div className="flex items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playEquip();
-                    const nextIdx = (activePeLessonIndex + 1) % PE_GRADE_1_LESSONS.length;
-                    onSelectLesson(nextIdx);
-                  }}
-                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer inline-flex items-center gap-1.5"
-                >
-                  <span>Keyingi dars</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onExitGym}
-                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition cursor-pointer"
-                >
-                  Zaldan chiqish
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Bottom-Right: [E] Harakat + Space Sakrash/Bajarish */}
-        <div
-          {...hudGuardProps}
-          className="pointer-events-auto flex flex-col items-end gap-2 select-none shrink-0"
-        >
-          {snapshot?.actionPrompt && !completed && (
+            )}
             <button
               type="button"
-              onClick={onActionTrigger}
-              className="h-11 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-display font-extrabold text-xs shadow-md border border-amber-500 cursor-pointer whitespace-nowrap"
+              {...makeHoldHandlers('jump')}
+              className="h-12 sm:h-14 px-4 sm:px-5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer touch-none whitespace-nowrap"
             >
-              Harakat (E)
+              Sakrash
             </button>
-          )}
-          <button
-            type="button"
-            {...makeHoldHandlers('jump')}
-            className="h-14 px-5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-display font-bold text-sm shadow-md transition-colors cursor-pointer touch-none whitespace-nowrap"
-          >
-            Sakrash
-          </button>
+          </div>
         </div>
       </div>
     </div>

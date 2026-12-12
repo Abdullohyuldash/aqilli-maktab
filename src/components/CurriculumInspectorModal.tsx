@@ -18,13 +18,18 @@ import {
   SUBJECT_META,
 } from '../data/curriculum';
 import { ALL_SUBJECTS } from '../utils/storage';
-import { speakEnglish, speakUzbek } from '../utils/sound';
+import { speakEnglish, speakRussian, speakUzbek } from '../utils/sound';
 import { LessonModal } from './LessonModal';
 import { CS_GAME_TITLES } from './CsGrade1MiniGames';
 import { ENGLISH_GAME_TITLES } from './EnglishGrade1MiniGames';
 import { ALIFBE_GAME_TITLES } from './AlifbeGrade1MiniGames';
 import { PE_GAME_TITLES } from './PeGrade1MiniGames';
 import { ART_GAME_TITLES } from './ArtGrade1MiniGames';
+import {
+  ONA_TILI_GAME_TITLES,
+  OQISH_GAME_TITLES,
+  RUS_TILI_GAME_TITLES,
+} from './Grade2LanguageMiniGames';
 
 interface CurriculumInspectorModalProps {
   onClose: () => void;
@@ -44,11 +49,15 @@ function getLessonGameTypeLabel(subject: SubjectId): string {
     case 'alifbe':
       return "Ovozli Alifbe: Harf topish, So'z yig'ish, Rasm juftlash";
     case 'ona_tili':
-      return "Imlo, so'z boyligi va gap tuzish viktorinasi";
+      return "Ona tili: Bo'g'in, Bosh harf, Kim/Nima, Sifat, Fe'l, Tinish belgilari";
+    case 'oqish':
+      return "O'qish savodxonligi: Maqollar, Ertak tartibi, She'r qofiyasi, Topishmoqlar";
     case 'math':
       return 'Harakatlanuvchi javob bloklari + Taymer';
     case 'english':
       return "So'zlarni juftlash va Bo'sh joyni to'ldirish";
+    case 'rus_tili':
+      return 'Rus tili (Ovozli): Salomlashish, Sonlar, Oila, Maktab buyumlari, Ranglar';
     case 'pe':
       return 'Sport zali: Saf, Estafeta, Gimnastika va Harakatli o‘yinlar';
     case 'tarbiya':
@@ -79,6 +88,9 @@ function getLessonRoundCount(lesson: LessonPlan): number {
     lesson.scienceRounds?.length ||
     lesson.peRounds?.length ||
     lesson.artRounds?.length ||
+    lesson.onaTiliRounds?.length ||
+    lesson.oqishRounds?.length ||
+    lesson.rusTiliRounds?.length ||
     0
   );
 }
@@ -161,6 +173,9 @@ export const CurriculumInspectorModal: React.FC<CurriculumInspectorModalProps> =
         ...(lesson.scienceRounds?.map((r) => `${r.statement} ${r.correctAnswer} ${r.fact}`) || []),
         ...(lesson.peRounds?.map((r) => `${r.prompt} ${r.correctAnswer} ${r.fact}`) || []),
         ...(lesson.artRounds?.map((r) => `${r.prompt} ${r.fact} ${r.teacherHint ?? ''}`) || []),
+        ...(lesson.onaTiliRounds?.map((r) => `${r.prompt} ${r.fact} ${r.teacherHint ?? ''}`) || []),
+        ...(lesson.oqishRounds?.map((r) => `${r.prompt} ${r.fact} ${r.teacherHint ?? ''}`) || []),
+        ...(lesson.rusTiliRounds?.map((r) => `${r.prompt} ${r.speakRu} ${r.fact}`) || []),
       ]
         .join(' ')
         .toLowerCase();
@@ -854,6 +869,82 @@ export const CurriculumInspectorModal: React.FC<CurriculumInspectorModalProps> =
                                   <strong>Ustoz Kamola maslahati:</strong> {round.teacherHint}
                                 </div>
                               )}
+                            </div>
+                            <div className="text-xs text-slate-600">
+                              <strong>Fakt:</strong> {round.fact}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {/* ONA TILI ROUNDS */}
+                    {activeLesson.onaTiliRounds && (
+                      <div className="space-y-3">
+                        {activeLesson.onaTiliRounds.map((round, i) => (
+                          <div
+                            key={i}
+                            className="rounded-2xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/50"
+                          >
+                            <div className="flex items-center justify-between text-xs text-slate-500">
+                              <span className="font-bold text-slate-700">Raund {i + 1}</span>
+                              <span>{ONA_TILI_GAME_TITLES[round.kind]}</span>
+                            </div>
+                            <div className="text-sm sm:text-base font-bold text-slate-900">
+                              {round.prompt}
+                            </div>
+                            <div className="text-xs text-slate-600">
+                              <strong>Fakt:</strong> {round.fact}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {/* OQISH ROUNDS */}
+                    {activeLesson.oqishRounds && (
+                      <div className="space-y-3">
+                        {activeLesson.oqishRounds.map((round, i) => (
+                          <div
+                            key={i}
+                            className="rounded-2xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/50"
+                          >
+                            <div className="flex items-center justify-between text-xs text-slate-500">
+                              <span className="font-bold text-slate-700">Raund {i + 1}</span>
+                              <span>{OQISH_GAME_TITLES[round.kind]}</span>
+                            </div>
+                            <div className="text-sm sm:text-base font-bold text-slate-900">
+                              {round.prompt}
+                            </div>
+                            <div className="text-xs text-slate-600">
+                              <strong>Fakt:</strong> {round.fact}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {/* RUS TILI ROUNDS */}
+                    {activeLesson.rusTiliRounds && (
+                      <div className="space-y-3">
+                        {activeLesson.rusTiliRounds.map((round, i) => (
+                          <div
+                            key={i}
+                            className="rounded-2xl border border-slate-200 p-4 space-y-2.5 bg-slate-50/50"
+                          >
+                            <div className="flex items-center justify-between text-xs text-slate-500">
+                              <span className="font-bold text-slate-700">Raund {i + 1}</span>
+                              <div className="flex items-center gap-2">
+                                <span>{RUS_TILI_GAME_TITLES[round.kind]}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => speakRussian(round.speakRu)}
+                                  className="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Volume2 className="w-3.5 h-3.5" />
+                                  <span>Русский</span>
+                                </button>
+                              </div>
+                            </div>
+                            <div className="text-sm sm:text-base font-bold text-slate-900">
+                              {round.prompt}
                             </div>
                             <div className="text-xs text-slate-600">
                               <strong>Fakt:</strong> {round.fact}

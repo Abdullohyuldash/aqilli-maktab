@@ -77,10 +77,16 @@ const CLASSROOM_VISUALS: Record<SubjectId, ClassroomVisualMeta> = {
     boardOffsetX: -3.4,
   },
   ona_tili: {
-    subtitle: '2–11-SINF • ONA TILI VA ADABIYOT',
+    subtitle: '2–11-SINF • IMLO, SO‘Z VA GAP TUZISH',
     formula: 'Gap · Imlo · Ma’no',
     boardLabel: 'ONA TILI',
     boardOffsetX: -3.4,
+  },
+  oqish: {
+    subtitle: '2–4-SINF • MAQOL, ERTAK VA SHE’RIYAT',
+    formula: 'Kitob — bilim bulog‘i',
+    boardLabel: 'O‘QISH SAVODXONLIGI',
+    boardOffsetX: -3.3,
   },
   math: {
     subtitle: '1–11-SINF • HISOBLASH VA MANTIQLAR',
@@ -94,11 +100,17 @@ const CLASSROOM_VISUALS: Record<SubjectId, ClassroomVisualMeta> = {
     boardLabel: 'ENGLISH CLASS',
     boardOffsetX: -3.4,
   },
+  rus_tili: {
+    subtitle: '2–11-SINF • ПРИВЕТ! РУССКИЙ ЯЗЫК',
+    formula: 'Привет · Как дела?',
+    boardLabel: 'RUS TILI',
+    boardOffsetX: -3.3,
+  },
   pe: {
     subtitle: '1–11-SINF • HARAKAT, GIMNASTIKA VA O‘YINLAR',
     formula: 'SPORT • KUCH • CHAQQONLIK',
     boardLabel: 'SPORT ZALI',
-    boardOffsetX: -3.1,
+    boardOffsetX: 3.1,
   },
   tarbiya: {
     subtitle: '1–11-SINF • ODOB, AXLOQ VA QADRIYATLAR',
@@ -838,6 +850,7 @@ export function buildSchoolWorld(
               title: 'TILLAR VA MADANIYAT',
               sub: [
                 'Ingliz tili',
+                activeSet.has('rus_tili') ? 'Rus tili' : null,
                 'Tarbiya',
                 activeSet.has('art') ? 'Tasviriy san’at' : null,
               ]
@@ -852,6 +865,14 @@ export function buildSchoolWorld(
                   title: 'TARIX VA MEROS',
                   sub: 'Vatan va Jahon tarixi',
                   accent: '#B45309',
+                  bg: '#FFFBEB',
+                }
+              : activeSet.has('oqish')
+              ? {
+                  x: 8.0,
+                  title: 'KITOBXONLIK VA SPORT',
+                  sub: "O'qish savodxonligi • Sport zali",
+                  accent: '#D97706',
                   bg: '#FFFBEB',
                 }
               : {

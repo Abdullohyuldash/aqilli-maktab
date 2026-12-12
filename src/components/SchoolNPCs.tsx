@@ -67,6 +67,27 @@ const GIRL_DRESS_PALETTE: { dress: string; ribbon: string; hair: string }[] = [
   { dress: '#F59E0B', ribbon: '#EC4899', hair: '#2C1B12' }, // Sariq + pushti bantik
 ];
 
+const TEACHER_VISUALS: Record<
+  SubjectId,
+  { outfitColor: string; hairColor: string; accentColor: string }
+> = {
+  alifbe: { outfitColor: '#9F1239', hairColor: '#3B2314', accentColor: '#FECDD3' },
+  ona_tili: { outfitColor: '#0F766E', hairColor: '#4A2C16', accentColor: '#BAE6FD' },
+  oqish: { outfitColor: '#9A3412', hairColor: '#2C1B12', accentColor: '#FDE68A' },
+  math: { outfitColor: '#1E3A8A', hairColor: '#1E1612', accentColor: '#BFDBFE' },
+  english: { outfitColor: '#065F46', hairColor: '#5C3317', accentColor: '#A7F3D0' },
+  rus_tili: { outfitColor: '#3730A3', hairColor: '#7C4D2B', accentColor: '#C7D2FE' },
+  pe: { outfitColor: '#0369A1', hairColor: '#1E293B', accentColor: '#BAE6FD' },
+  tarbiya: { outfitColor: '#9D174D', hairColor: '#3B2314', accentColor: '#FBCFE8' },
+  art: { outfitColor: '#6B21A8', hairColor: '#2C1B12', accentColor: '#F5D0FE' },
+  tarix: { outfitColor: '#44403C', hairColor: '#1E293B', accentColor: '#FDE68A' },
+  cs: { outfitColor: '#1E293B', hairColor: '#1E293B', accentColor: '#DDD6FE' },
+  science: { outfitColor: '#1E3A5F', hairColor: '#2C221E', accentColor: '#FED7AA' },
+  technology: { outfitColor: '#334155', hairColor: '#1E293B', accentColor: '#FEF08A' },
+  fizika: { outfitColor: '#0F172A', hairColor: '#1E293B', accentColor: '#BAE6FD' },
+  kimyo: { outfitColor: '#047857', hairColor: '#1E1612', accentColor: '#A7F3D0' },
+};
+
 function zoneToDoorWaypoint(zone: { id: string; x: number; z: number }): DoorWaypoint {
   const isWest = zone.x < 0;
   return {
@@ -205,13 +226,13 @@ function createNameTagTexture(
   isTeacher = false
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 280;
+  canvas.width = isTeacher ? 360 : 280;
   canvas.height = 76;
   const ctx = canvas.getContext('2d')!;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  drawRoundedRect(ctx, 14, 10, 252, 56, 24);
+  drawRoundedRect(ctx, 14, 10, canvas.width - 28, 56, 24);
   ctx.fillStyle = isTeacher ? 'rgba(30, 41, 59, 0.94)' : 'rgba(15, 23, 42, 0.84)';
   ctx.fill();
   ctx.lineWidth = isTeacher ? 4 : 3;
@@ -227,7 +248,7 @@ function createNameTagTexture(
     // Crisp golden star emblem on teacher badge
     ctx.fillStyle = '#F59E0B';
     ctx.beginPath();
-    ctx.arc(48, 38, 10, 0, Math.PI * 2);
+    ctx.arc(46, 38, 10, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -235,7 +256,7 @@ function createNameTagTexture(
   ctx.font = '800 28px Outfit, "Plus Jakarta Sans", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(name, 150, 39);
+  ctx.fillText(name, isTeacher ? 198 : 150, 39, canvas.width - 88);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -387,7 +408,7 @@ function createNameSprite(
   });
   materials.push(mat);
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(isTeacher ? 2.15 : 2.05, isTeacher ? 0.6 : 0.56, 1);
+  sprite.scale.set(isTeacher ? 2.65 : 2.05, isTeacher ? 0.6 : 0.56, 1);
   sprite.position.set(0, 3.06, 0);
   return sprite;
 }
@@ -820,7 +841,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
     };
 
     // =========================================================================
-    // FORMAL TEACHER NPC ("👨‍🏫 Ustoz") — ONLY VISIBLE ON ACTIVE LESSON'S FLOOR
+    // FORMAL TEACHER NPC ("Ustoz") — ONLY VISIBLE ON ACTIVE LESSON'S FLOOR
     // =========================================================================
     const teacherRig = createRobloxAvatar('#1E293B', {}, castShadow, {
       gender: 'boy',
@@ -873,6 +894,28 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
 
     const teacherTag = createNameSprite('Ustoz', '#F59E0B', extraTextures, extraMaterials, true);
     teacherRig.root.add(teacherTag);
+
+    const teacherTagTextures = ALL_SUBJECTS.reduce((acc, subj) => {
+      const tex = createNameTagTexture(SUBJECT_META[subj].teacherName, '#F59E0B', true);
+      extraTextures.push(tex);
+      acc[subj] = tex;
+      return acc;
+    }, {} as Record<SubjectId, THREE.CanvasTexture>);
+
+    let appliedTeacherSubject: SubjectId | null = null;
+    const applyTeacherAppearance = (subj: SubjectId) => {
+      if (appliedTeacherSubject === subj) return;
+      appliedTeacherSubject = subj;
+      const meta = SUBJECT_META[subj];
+      const visual = TEACHER_VISUALS[subj];
+      teacherRig.setGender(meta.teacherGender);
+      teacherRig.setShirtColor(visual.outfitColor);
+      teacherRig.setHairColor(visual.hairColor);
+      teacherRig.setAccentColor(visual.accentColor);
+      const tagMat = teacherTag.material as THREE.SpriteMaterial;
+      tagMat.map = teacherTagTextures[subj];
+      tagMat.needsUpdate = true;
+    };
 
     const teacherBubbleTextures = TEACHER_LINES.map((text) => {
       const t = createSpeechBubbleTexture(text, '#F59E0B', '#B45309');
@@ -1254,7 +1297,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
         }
       }
 
-      // --- 3. Formal Teacher NPC ("👨‍🏫 Ustoz"): ONLY present on activeSubject's floor! ---
+      // --- 3. Formal Teacher NPC ("Ustoz"): ONLY present on activeSubject's floor! ---
       const activeLessonFloor = SUBJECT_META[activeSubject].floor;
       const teacherShouldBeHere = activeLessonFloor === fl;
 
@@ -1300,6 +1343,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
       }
 
       const activeTeacherSubj = teacherState.targetSubject!;
+      applyTeacherAppearance(activeTeacherSubj);
       const teacherSpot = getTeacherSpotForSubject(activeTeacherSubj);
       const teacherDoor = getDoorForSubject(activeTeacherSubj);
       const activeTeacherMeta = SUBJECT_META[activeTeacherSubj];

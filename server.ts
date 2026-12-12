@@ -148,7 +148,7 @@ function setCachedAudio(key: string, buffer: Buffer): void {
   }
 }
 
-function sanitizeTtsText(raw: string, lang: 'uz' | 'en'): string {
+function sanitizeTtsText(raw: string, lang: 'uz' | 'en' | 'ru'): string {
   let cleaned = raw
     .replace(EMOJI_AND_DECOR_RE, ' ')
     .replace(/[—–]/g, ', ')
@@ -171,6 +171,12 @@ function sanitizeTtsText(raw: string, lang: 'uz' | 'en'): string {
       .replace(/\b[A-Z]{2,}(?:ʻ[A-Z]+)*\b/g, (word) => word.toLowerCase())
       .replace(/\s+/g, ' ')
       .trim();
+  } else if (lang === 'ru') {
+    cleaned = cleaned
+      .replace(/\b([A-ZА-ЯЁ]{2,})\b/g, (word) => word.toLowerCase())
+      .replace(/\s+([,!?.])/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim();
   } else {
     cleaned = cleaned
       // Lowercase ALL-CAPS English words (like "RED", "ONE", "BOOK") while keeping pronoun "I"
@@ -183,13 +189,21 @@ function sanitizeTtsText(raw: string, lang: 'uz' | 'en'): string {
   return cleaned.slice(0, MAX_TEXT_LENGTH);
 }
 
-function buildSpeechConfig(lang: 'uz' | 'en', styleHint: 'default' | 'letter') {
+function buildSpeechConfig(lang: 'uz' | 'en' | 'ru', styleHint: 'default' | 'letter') {
   if (lang === 'uz') {
     const style =
       styleHint === 'letter'
         ? "Warm, cheerful, crystal-clear native Uzbek Grade 1 primary school teacher pronouncing an Uzbek alphabet letter, syllable, or example word slowly and accurately in standard literary Uzbek (O'zbek adabiy tili) for a 6-year-old child. Read EVERY word completely without skipping anything. Always use authentic Uzbek pronunciation for Uzbek letters, never English letter names."
         : "Warm, cheerful, crystal-clear native Uzbek Grade 1 primary school teacher speaking standard literary Uzbek (O'zbek adabiy tili) clearly, naturally, and expressively at a gentle pace for a 6-year-old child. CRITICAL RULE: Read EVERY SINGLE WORD in the text completely from start to finish — NEVER skip, omit, or drop any word, translation in parentheses, or quoted phrase. Whenever English words or phrases appear inside quotes or alongside Uzbek (for example \"Hello!\", \"Goodbye!\", \"My name is...\", \"Book\", \"Red\"), pronounce those English words seamlessly with crisp, natural native English pronunciation inside the warm Uzbek sentence.";
     return { voiceName: 'Kore', style };
+  }
+
+  if (lang === 'ru') {
+    return {
+      voiceName: 'Aoede',
+      style:
+        'Warm, friendly, crystal-clear native Russian primary school teacher pronouncing EVERY Russian word and short dialogue phrase completely, naturally, clearly, and cheerfully at a gentle pace for an 8-year-old Grade 2 learner. Never skip any word.',
+    };
   }
 
   return {
@@ -206,7 +220,7 @@ function sleep(ms: number): Promise<void> {
 async function synthesizeWithGemini(
   ai: GoogleGenAI,
   text: string,
-  lang: 'uz' | 'en',
+  lang: 'uz' | 'en' | 'ru',
   styleHint: 'default' | 'letter'
 ): Promise<Buffer> {
   const { voiceName, style } = buildSpeechConfig(lang, styleHint);
@@ -293,7 +307,8 @@ async function startServer() {
 
     const body = req.body as Record<string, unknown> | null;
     const rawText = typeof body?.text === 'string' ? body.text : '';
-    const lang: 'uz' | 'en' = body?.lang === 'en' ? 'en' : 'uz';
+    const lang: 'uz' | 'en' | 'ru' =
+      body?.lang === 'en' ? 'en' : body?.lang === 'ru' ? 'ru' : 'uz';
     const styleHint: 'default' | 'letter' = body?.styleHint === 'letter' ? 'letter' : 'default';
 
     const cleanedText = sanitizeTtsText(rawText, lang);

@@ -36,6 +36,465 @@ export const ART_GAME_TITLES: Record<ArtGameType, string> = {
   symmetry_mirror: 'Ko‘zgu (Monotipiya) taxtasi',
 };
 
+export interface CheckpointPoint {
+  x: number;
+  y: number;
+}
+
+export interface SunSectorCheckpoints {
+  circleSectors: CheckpointPoint[][]; // 8 sectors around circle perimeter
+  rays: CheckpointPoint[][]; // 10 rays radiating from circle
+}
+
+export interface DrawingMatchOptions {
+  mode: 'contour' | 'splatter';
+  corridorRadiusPx?: number;
+  minPixels?: number;
+  minCoveragePct?: number;
+  minOnTargetPct?: number;
+  minCenterPct?: number;
+  checkpoints?: CheckpointPoint[];
+  sunCheckpoints?: SunSectorCheckpoints;
+  minCircleSectors?: number;
+  minRays?: number;
+  usedColorCount?: number;
+  strokeCount?: number;
+  targetStrokes?: number;
+}
+
+export interface DrawingMatchResult {
+  drawnPixels: number;
+  coveragePct: number;
+  onTargetPct: number;
+  centerPct: number;
+  circleSectorsHit: number;
+  circleSectorsTotal: number;
+  raysHit: number;
+  raysTotal: number;
+  readinessPct: number;
+  isReady: boolean;
+}
+
+const EMPTY_DRAWING_MATCH: DrawingMatchResult = {
+  drawnPixels: 0,
+  coveragePct: 0,
+  onTargetPct: 0,
+  centerPct: 0,
+  circleSectorsHit: 0,
+  circleSectorsTotal: 0,
+  raysHit: 0,
+  raysTotal: 0,
+  readinessPct: 0,
+  isReady: false,
+};
+
+function hasDrawnPixelNear(
+  drawData: Uint8ClampedArray,
+  w: number,
+  h: number,
+  cx: number,
+  cy: number,
+  radius: number
+): boolean {
+  const rCeil = Math.ceil(radius);
+  const rSq = radius * radius;
+  const x0 = Math.max(0, Math.floor(cx - rCeil));
+  const x1 = Math.min(w - 1, Math.ceil(cx + rCeil));
+  const y0 = Math.max(0, Math.floor(cy - rCeil));
+  const y1 = Math.min(h - 1, Math.ceil(cy + rCeil));
+
+  for (let y = y0; y <= y1; y++) {
+    const dy = y - cy;
+    const dySq = dy * dy;
+    const rowOffset = y * w;
+    for (let x = x0; x <= x1; x++) {
+      const dx = x - cx;
+      if (dx * dx + dySq <= rSq && drawData[(rowOffset + x) * 4 + 3] > 20) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Evaluates a child's drawing against a clean template mask canvas (without dot grids or fold axes)
+ * using a ~15px soft corridor and distributed contour checkpoints / sectors.
+ */
+export function evaluateDrawingMatch(
+  drawCanvas: HTMLCanvasElement | null,
+  maskCanvas: HTMLCanvasElement | null,
+  options: DrawingMatchOptions
+): DrawingMatchResult {
+  if (!drawCanvas || !maskCanvas) return EMPTY_DRAWING_MATCH;
+  const drawCtx = drawCanvas.getContext('2d');
+  const maskCtx = maskCanvas.getContext('2d');
+  if (!drawCtx || !maskCtx) return EMPTY_DRAWING_MATCH;
+
+  const w = drawCanvas.width;
+  const h = drawCanvas.height;
+  if (w === 0 || h === 0) return EMPTY_DRAWING_MATCH;
+
+  const corridorRadiusPx = options.corridorRadiusPx ?? 15;
+  const cellSize = 3;
+  const softRadiusCells = Math.max(1, Math.round(corridorRadiusPx / cellSize));
+  const minPixels = options.minPixels ?? (options.mode === 'splatter' ? 450 : 350);
+  const minCoveragePct = options.minCoveragePct ?? 65;
+  const minOnTargetPct = options.minOnTargetPct ?? 58;
+  const minCenterPct = options.minCenterPct ?? 40;
+  const minCircleSectors = options.minCircleSectors ?? 6;
+  const minRays = options.minRays ?? 5;
+
+  const cols = Math.ceil(w / cellSize);
+  const rows = Math.ceil(h / cellSize);
+  const totalCells = cols * rows;
+
+  const maskData = maskCtx.getImageData(0, 0, w, h).data;
+  const drawData = drawCtx.getImageData(0, 0, w, h).data;
+
+  const maskCells = new Uint8Array(totalCells);
+  const softZoneCells = new Uint8Array(totalCells);
+
+  // 1. Scan clean mask canvas (pure template contour pixels only)
+  if (options.mode === 'contour') {
+    for (let y = 0; y < h; y++) {
+      const gy = Math.floor(y / cellSize);
+      const rowOffset = y * w;
+      for (let x = 0; x < w; x++) {
+        if (maskData[(rowOffset + x) * 4 + 3] > 20) {
+          maskCells[gy * cols + Math.floor(x / cellSize)] = 1;
+        }
+      }
+    }
+
+    // 2. Dilate mask into a ~15px Euclidean soft corridor
+    const maxDistSq = softRadiusCells * softRadiusCells;
+    for (let gy = 0; gy < rows; gy++) {
+      for (let gx = 0; gx < cols; gx++) {
+        if (maskCells[gy * cols + gx] === 0) continue;
+        for (let dy = -softRadiusCells; dy <= softRadiusCells; dy++) {
+          const ny = gy + dy;
+          if (ny < 0 || ny >= rows) continue;
+          for (let dx = -softRadiusCells; dx <= softRadiusCells; dx++) {
+            const nx = gx + dx;
+            if (nx < 0 || nx >= cols) continue;
+            if (dx * dx + dy * dy <= maxDistSq) {
+              softZoneCells[ny * cols + nx] = 1;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Scan user-drawn pixels
+  const minCx = w * 0.14;
+  const maxCx = w * 0.86;
+  const minCy = h * 0.12;
+  const maxCy = h * 0.88;
+
+  let drawnPixels = 0;
+  let onTargetPixels = 0;
+  let centerPixels = 0;
+
+  for (let y = 0; y < h; y++) {
+    const gy = Math.floor(y / cellSize);
+    const rowOffset = y * w;
+    const inCy = y >= minCy && y <= maxCy;
+    for (let x = 0; x < w; x++) {
+      if (drawData[(rowOffset + x) * 4 + 3] <= 20) continue;
+
+      drawnPixels++;
+      const cIdx = gy * cols + Math.floor(x / cellSize);
+      if (softZoneCells[cIdx] === 1) {
+        onTargetPixels++;
+      }
+      if (inCy && x >= minCx && x <= maxCx) {
+        centerPixels++;
+      }
+    }
+  }
+
+  const centerPct = drawnPixels > 0 ? Math.round((centerPixels / drawnPixels) * 100) : 0;
+
+  if (options.mode === 'splatter') {
+    const usedColorCount = options.usedColorCount ?? 0;
+    const strokeCount = options.strokeCount ?? 0;
+    const targetStrokes = options.targetStrokes ?? 5;
+    const enoughColorsOrDrops = usedColorCount >= 2 || strokeCount >= targetStrokes;
+    const isReady =
+      drawnPixels >= minPixels && centerPct >= minCenterPct && enoughColorsOrDrops;
+
+    const pxProgress = Math.min(1, drawnPixels / minPixels);
+    const varietyProgress = Math.min(
+      1,
+      Math.max(usedColorCount / 2, strokeCount / Math.max(1, targetStrokes))
+    );
+    const rawReadiness = Math.round((pxProgress * 0.55 + varietyProgress * 0.45) * 100);
+    const readinessPct =
+      drawnPixels === 0
+        ? 0
+        : centerPct < minCenterPct && drawnPixels >= 150
+        ? Math.min(40, rawReadiness)
+        : isReady
+        ? Math.max(80, Math.min(100, rawReadiness))
+        : Math.min(75, rawReadiness);
+
+    return {
+      drawnPixels,
+      coveragePct: centerPct,
+      onTargetPct: centerPct,
+      centerPct,
+      circleSectorsHit: 0,
+      circleSectorsTotal: 0,
+      raysHit: 0,
+      raysTotal: 0,
+      readinessPct,
+      isReady,
+    };
+  }
+
+  const onTargetPct = drawnPixels > 0 ? Math.round((onTargetPixels / drawnPixels) * 100) : 0;
+  const isOnTarget = drawnPixels < 120 || onTargetPct >= minOnTargetPct;
+
+  // 4A. Sun sector + ray checkpoint evaluation
+  if (options.sunCheckpoints) {
+    const { circleSectors, rays } = options.sunCheckpoints;
+    let circleSectorsHit = 0;
+    for (const sectorPts of circleSectors) {
+      let ptsHit = 0;
+      for (const pt of sectorPts) {
+        if (hasDrawnPixelNear(drawData, w, h, pt.x, pt.y, corridorRadiusPx)) {
+          ptsHit++;
+        }
+      }
+      if (ptsHit >= 2) circleSectorsHit++;
+    }
+
+    let raysHit = 0;
+    for (const rayPts of rays) {
+      let allHit = true;
+      for (const pt of rayPts) {
+        if (!hasDrawnPixelNear(drawData, w, h, pt.x, pt.y, corridorRadiusPx)) {
+          allHit = false;
+          break;
+        }
+      }
+      if (allHit) raysHit++;
+    }
+
+    const totalParts = circleSectors.length + rays.length;
+    const coveragePct =
+      totalParts > 0 ? Math.round(((circleSectorsHit + raysHit) / totalParts) * 100) : 0;
+
+    const isReady =
+      drawnPixels >= minPixels &&
+      onTargetPct >= minOnTargetPct &&
+      circleSectorsHit >= minCircleSectors &&
+      raysHit >= minRays;
+
+    const sectorProg = Math.min(1, circleSectorsHit / minCircleSectors);
+    const rayProg = Math.min(1, raysHit / minRays);
+    const pxProg = Math.min(1, drawnPixels / minPixels);
+    const rawReadiness = Math.round((sectorProg * 0.45 + rayProg * 0.45 + pxProg * 0.1) * 100);
+    const readinessPct =
+      drawnPixels === 0
+        ? 0
+        : !isOnTarget
+        ? Math.min(55, rawReadiness)
+        : isReady
+        ? 100
+        : Math.min(95, rawReadiness);
+
+    return {
+      drawnPixels,
+      coveragePct,
+      onTargetPct,
+      centerPct,
+      circleSectorsHit,
+      circleSectorsTotal: circleSectors.length,
+      raysHit,
+      raysTotal: rays.length,
+      readinessPct,
+      isReady,
+    };
+  }
+
+  // 4B. General contour checkpoint evaluation (waves, butterfly, rocket)
+  const checkpoints = options.checkpoints ?? [];
+  let coveredCheckpoints = 0;
+  for (const pt of checkpoints) {
+    if (hasDrawnPixelNear(drawData, w, h, pt.x, pt.y, corridorRadiusPx)) {
+      coveredCheckpoints++;
+    }
+  }
+
+  const coveragePct =
+    checkpoints.length > 0 ? Math.round((coveredCheckpoints / checkpoints.length) * 100) : 100;
+
+  const isReady =
+    drawnPixels >= minPixels &&
+    coveragePct >= minCoveragePct &&
+    onTargetPct >= minOnTargetPct;
+
+  const covProg = Math.min(1, coveragePct / minCoveragePct);
+  const pxProg = Math.min(1, drawnPixels / minPixels);
+  const rawReadiness = Math.round((covProg * 0.9 + pxProg * 0.1) * 100);
+  const readinessPct =
+    drawnPixels === 0
+      ? 0
+      : !isOnTarget
+      ? Math.min(55, rawReadiness)
+      : isReady
+      ? 100
+      : Math.min(95, rawReadiness);
+
+  return {
+    drawnPixels,
+    coveragePct,
+    onTargetPct,
+    centerPct,
+    circleSectorsHit: 0,
+    circleSectorsTotal: 0,
+    raysHit: 0,
+    raysTotal: 0,
+    readinessPct,
+    isReady,
+  };
+}
+
+function buildSunCheckpoints(w: number, h: number): SunSectorCheckpoints {
+  const cx = w / 2;
+  const cy = h / 2;
+  const r = 56;
+
+  const circleSectors: CheckpointPoint[][] = [];
+  for (let s = 0; s < 8; s++) {
+    const startAng = (s / 8) * Math.PI * 2;
+    const step = (Math.PI * 2) / 8;
+    circleSectors.push([
+      { x: cx + Math.cos(startAng + step * 0.25) * r, y: cy + Math.sin(startAng + step * 0.25) * r },
+      { x: cx + Math.cos(startAng + step * 0.5) * r, y: cy + Math.sin(startAng + step * 0.5) * r },
+      { x: cx + Math.cos(startAng + step * 0.75) * r, y: cy + Math.sin(startAng + step * 0.75) * r },
+    ]);
+  }
+
+  const rays: CheckpointPoint[][] = [];
+  for (let i = 0; i < 10; i++) {
+    const ang = (i / 10) * Math.PI * 2;
+    rays.push([
+      { x: cx + Math.cos(ang) * (r + 20), y: cy + Math.sin(ang) * (r + 20) },
+      { x: cx + Math.cos(ang) * (r + 38), y: cy + Math.sin(ang) * (r + 38) },
+    ]);
+  }
+
+  return { circleSectors, rays };
+}
+
+function buildWaveCheckpoints(w: number): CheckpointPoint[] {
+  const pts: CheckpointPoint[] = [];
+  const xStart = 48;
+  const xEnd = w - 48;
+  const samples = 18;
+
+  [95, 145, 195].forEach((yBase) => {
+    for (let i = 0; i < samples; i++) {
+      const x = xStart + ((xEnd - xStart) * i) / (samples - 1);
+      const y = yBase + Math.sin((x - 40) * 0.045) * 18;
+      pts.push({ x, y });
+    }
+  });
+
+  const arcSamples = 14;
+  for (let i = 0; i < arcSamples; i++) {
+    const ang = Math.PI + (Math.PI * i) / (arcSamples - 1);
+    pts.push({
+      x: w / 2 + Math.cos(ang) * 105,
+      y: 130 + Math.sin(ang) * 105,
+    });
+  }
+
+  return pts;
+}
+
+function buildSymmetryCheckpoints(mode: 'butterfly' | 'rocket', w: number, h: number): CheckpointPoint[] {
+  const pts: CheckpointPoint[] = [];
+
+  if (mode === 'butterfly') {
+    // Body ellipse perimeter
+    for (let i = 0; i < 10; i++) {
+      const t = (i / 10) * Math.PI * 2;
+      pts.push({ x: w / 2 + Math.cos(t) * 8, y: h / 2 + 4 + Math.sin(t) * 48 });
+    }
+    // Left & right wings (rotated ellipses)
+    [-1, 1].forEach((dir) => {
+      const uCx = w / 2 + dir * 68;
+      const uCy = h / 2 - 28;
+      const uRot = dir * -0.25;
+      for (let i = 0; i < 16; i++) {
+        const t = (i / 16) * Math.PI * 2;
+        const lx = Math.cos(t) * 54;
+        const ly = Math.sin(t) * 42;
+        pts.push({
+          x: uCx + lx * Math.cos(uRot) - ly * Math.sin(uRot),
+          y: uCy + lx * Math.sin(uRot) + ly * Math.cos(uRot),
+        });
+      }
+
+      const lCx = w / 2 + dir * 50;
+      const lCy = h / 2 + 42;
+      const lRot = dir * 0.2;
+      for (let i = 0; i < 12; i++) {
+        const t = (i / 12) * Math.PI * 2;
+        const lx = Math.cos(t) * 36;
+        const ly = Math.sin(t) * 30;
+        pts.push({
+          x: lCx + lx * Math.cos(lRot) - ly * Math.sin(lRot),
+          y: lCy + lx * Math.sin(lRot) + ly * Math.cos(lRot),
+        });
+      }
+    });
+    return pts;
+  }
+
+  // Rocket checkpoints (both mirrored sides + center window)
+  [-1, 1].forEach((dir) => {
+    const p0 = { x: w / 2, y: 28 };
+    const p1 = { x: w / 2 + dir * 48, y: 95 };
+    const p2 = { x: w / 2 + dir * 36, y: 178 };
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12;
+      const mt = 1 - t;
+      pts.push({
+        x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+        y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y,
+      });
+    }
+    // Bottom hull line
+    for (let i = 1; i <= 3; i++) {
+      const t = i / 4;
+      pts.push({ x: w / 2 + dir * 36 * (1 - t), y: 178 });
+    }
+    // Fin triangle edges
+    const f0 = { x: w / 2 + dir * 36, y: 142 };
+    const f1 = { x: w / 2 + dir * 66, y: 188 };
+    const f2 = { x: w / 2 + dir * 36, y: 178 };
+    for (let i = 0; i < 4; i++) {
+      const t = (i + 0.5) / 4;
+      pts.push({ x: f0.x + (f1.x - f0.x) * t, y: f0.y + (f1.y - f0.y) * t });
+      pts.push({ x: f1.x + (f2.x - f1.x) * t, y: f1.y + (f2.y - f1.y) * t });
+    }
+  });
+
+  // Center window
+  for (let i = 0; i < 8; i++) {
+    const t = (i / 8) * Math.PI * 2;
+    pts.push({ x: w / 2 + Math.cos(t) * 16, y: 108 + Math.sin(t) * 16 });
+  }
+
+  return pts;
+}
+
 // =========================================================================
 // 1. CANVAS DRAW & SPLATTER ART (1-dars & 2-dars)
 // =========================================================================
@@ -58,109 +517,175 @@ export const CanvasDrawStage: React.FC<ArtGrade1StageProps> = ({
   };
 
   const guideCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
   const lastPtRef = useRef<{ x: number; y: number } | null>(null);
+  const usedColorsRef = useRef<Set<string>>(new Set());
+  const strokeCountRef = useRef(0);
+  const lastEvalTimeRef = useRef(0);
+  const notifiedReadyRef = useRef(false);
 
   const [selectedColor, setSelectedColor] = useState(data.defaultColor);
   const [brushRadius, setBrushRadius] = useState<number>(8);
   const [splatterMode, setSplatterMode] = useState(data.mode === 'splatter_art');
-  const [strokeCount, setStrokeCount] = useState(0);
+  const [matchState, setMatchState] = useState<DrawingMatchResult>(EMPTY_DRAWING_MATCH);
 
   const W = 520;
   const H = 270;
 
-  // Draw dashed guide on bottom canvas
+  const sunCheckpoints = useMemo(
+    () => (data.mode === 'trace_sun' ? buildSunCheckpoints(W, H) : undefined),
+    [data.mode]
+  );
+  const waveCheckpoints = useMemo(
+    () => (data.mode === 'trace_waves' ? buildWaveCheckpoints(W) : undefined),
+    [data.mode]
+  );
+
+  const getEvalOptions = useCallback(
+    (): DrawingMatchOptions => ({
+      mode: data.mode === 'splatter_art' ? 'splatter' : 'contour',
+      corridorRadiusPx: 15,
+      minCoveragePct: 65,
+      minOnTargetPct: 58,
+      sunCheckpoints,
+      checkpoints: waveCheckpoints,
+      minCircleSectors: 6,
+      minRays: 5,
+      usedColorCount: usedColorsRef.current.size,
+      strokeCount: strokeCountRef.current,
+      targetStrokes: data.targetStrokes,
+    }),
+    [data.mode, data.targetStrokes, sunCheckpoints, waveCheckpoints]
+  );
+
+  const runEvaluation = useCallback(
+    (force = false) => {
+      const now = performance.now();
+      if (!force && now - lastEvalTimeRef.current < 110) return;
+      lastEvalTimeRef.current = now;
+
+      const result = evaluateDrawingMatch(
+        drawCanvasRef.current,
+        maskCanvasRef.current,
+        getEvalOptions()
+      );
+      setMatchState(result);
+
+      if (result.isReady && !notifiedReadyRef.current) {
+        notifiedReadyRef.current = true;
+        onStepSuccess?.("Ajoyib! Endi rasmni tugatish uchun «Tayyor!» tugmasini bosing.");
+      }
+    },
+    [getEvalOptions, onStepSuccess]
+  );
+
+  // Reset drawing state when round changes
+  useEffect(() => {
+    setSelectedColor(data.defaultColor);
+    setSplatterMode(data.mode === 'splatter_art');
+    usedColorsRef.current = new Set();
+    strokeCountRef.current = 0;
+    notifiedReadyRef.current = false;
+    setMatchState(EMPTY_DRAWING_MATCH);
+    drawCanvasRef.current?.getContext('2d')?.clearRect(0, 0, W, H);
+  }, [round, data.defaultColor, data.mode]);
+
+  // Draw dashed guide on visual canvas AND solid pure contour onto separate maskCanvas
   useEffect(() => {
     const canvas = guideCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    if (!maskCanvasRef.current) {
+      const m = document.createElement('canvas');
+      m.width = W;
+      m.height = H;
+      maskCanvasRef.current = m;
+    }
+    const maskCtx = maskCanvasRef.current.getContext('2d');
+
     ctx.clearRect(0, 0, W, H);
+    maskCtx?.clearRect(0, 0, W, H);
 
-    // Subtle sketchbook paper grid dots
-    ctx.fillStyle = '#E2E8F0';
-    for (let x = 24; x < W; x += 28) {
-      for (let y = 24; y < H; y += 28) {
-        ctx.beginPath();
-        ctx.arc(x, y, 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+    const drawTemplate = (targetCtx: CanvasRenderingContext2D, isMask: boolean) => {
+      targetCtx.save();
+      targetCtx.setLineDash(isMask ? [] : [7, 7]);
+      targetCtx.lineWidth = isMask ? 4 : 3;
+      targetCtx.strokeStyle = isMask ? '#000000' : '#94A3B8';
 
-    ctx.save();
-    ctx.setLineDash([7, 7]);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#94A3B8';
+      if (data.mode === 'trace_sun') {
+        const cx = W / 2;
+        const cy = H / 2;
+        const r = 56;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        targetCtx.stroke();
 
-    if (data.mode === 'trace_sun') {
-      const cx = W / 2;
-      const cy = H / 2;
-      const r = 56;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      for (let i = 0; i < 10; i++) {
-        const ang = (i / 10) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(ang) * (r + 12), cy + Math.sin(ang) * (r + 12));
-        ctx.lineTo(cx + Math.cos(ang) * (r + 48), cy + Math.sin(ang) * (r + 48));
-        ctx.stroke();
-      }
-      // Cute faint smile guide
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#CBD5E1';
-      ctx.beginPath();
-      ctx.arc(cx - 18, cy - 10, 4, 0, Math.PI * 2);
-      ctx.arc(cx + 18, cy - 10, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(cx, cy + 4, 22, 0.2, Math.PI - 0.2);
-      ctx.strokeStyle = '#CBD5E1';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-    } else if (data.mode === 'trace_waves') {
-      // Three gentle wave paths + rainbow arch
-      [95, 145, 195].forEach((yBase) => {
-        ctx.beginPath();
-        for (let x = 40; x <= W - 40; x += 4) {
-          const y = yBase + Math.sin((x - 40) * 0.045) * 18;
-          if (x === 40) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        for (let i = 0; i < 10; i++) {
+          const ang = (i / 10) * Math.PI * 2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx + Math.cos(ang) * (r + 12), cy + Math.sin(ang) * (r + 12));
+          targetCtx.lineTo(cx + Math.cos(ang) * (r + 48), cy + Math.sin(ang) * (r + 48));
+          targetCtx.stroke();
         }
-        ctx.stroke();
-      });
-      // Soft rainbow arc above
-      ctx.strokeStyle = '#CBD5E1';
-      ctx.beginPath();
-      ctx.arc(W / 2, 130, 105, Math.PI, 0);
-      ctx.stroke();
-    } else {
-      // Splatter art: very light silhouette cue in center
-      ctx.strokeStyle = '#CBD5E1';
-      ctx.lineWidth = 2;
-      if (data.subjectHint === 'Qushcha') {
-        ctx.beginPath();
-        ctx.ellipse(W / 2, H / 2 + 10, 56, 38, -0.15, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(W / 2 + 52, H / 2 - 22, 22, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        // Flower silhouette
-        ctx.beginPath();
-        ctx.arc(W / 2, H / 2 - 12, 22, 0, Math.PI * 2);
-        ctx.stroke();
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.arc(W / 2 + Math.cos(a) * 44, H / 2 - 12 + Math.sin(a) * 44, 20, 0, Math.PI * 2);
-          ctx.stroke();
+
+        // Cute faint smile guide (included in soft corridor mask so tracing face doesn't count off-target)
+        targetCtx.setLineDash([]);
+        targetCtx.fillStyle = isMask ? '#000000' : '#CBD5E1';
+        targetCtx.beginPath();
+        targetCtx.arc(cx - 18, cy - 10, 4, 0, Math.PI * 2);
+        targetCtx.arc(cx + 18, cy - 10, 4, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy + 4, 22, 0.2, Math.PI - 0.2);
+        targetCtx.strokeStyle = isMask ? '#000000' : '#CBD5E1';
+        targetCtx.lineWidth = isMask ? 3.5 : 2.5;
+        targetCtx.stroke();
+      } else if (data.mode === 'trace_waves') {
+        [95, 145, 195].forEach((yBase) => {
+          targetCtx.beginPath();
+          for (let x = 40; x <= W - 40; x += 4) {
+            const y = yBase + Math.sin((x - 40) * 0.045) * 18;
+            if (x === 40) targetCtx.moveTo(x, y);
+            else targetCtx.lineTo(x, y);
+          }
+          targetCtx.stroke();
+        });
+        targetCtx.strokeStyle = isMask ? '#000000' : '#CBD5E1';
+        targetCtx.beginPath();
+        targetCtx.arc(W / 2, 130, 105, Math.PI, 0);
+        targetCtx.stroke();
+      } else if (!isMask) {
+        // Splatter art: visual silhouette cue only
+        targetCtx.strokeStyle = '#CBD5E1';
+        targetCtx.lineWidth = 2;
+        if (data.subjectHint === 'Qushcha') {
+          targetCtx.beginPath();
+          targetCtx.ellipse(W / 2, H / 2 + 10, 56, 38, -0.15, 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.arc(W / 2 + 52, H / 2 - 22, 22, 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else {
+          targetCtx.beginPath();
+          targetCtx.arc(W / 2, H / 2 - 12, 22, 0, Math.PI * 2);
+          targetCtx.stroke();
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            targetCtx.beginPath();
+            targetCtx.arc(W / 2 + Math.cos(a) * 44, H / 2 - 12 + Math.sin(a) * 44, 20, 0, Math.PI * 2);
+            targetCtx.stroke();
+          }
         }
       }
-    }
-    ctx.restore();
+      targetCtx.restore();
+    };
+
+    drawTemplate(ctx, false);
+    if (maskCtx) drawTemplate(maskCtx, true);
   }, [data.mode, data.subjectHint]);
 
   const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -205,6 +730,8 @@ export const CanvasDrawStage: React.FC<ArtGrade1StageProps> = ({
     const pt = getCanvasPoint(e);
     drawingRef.current = true;
     lastPtRef.current = pt;
+    usedColorsRef.current.add(selectedColor);
+    strokeCountRef.current += 1;
 
     if (splatterMode) {
       paintSplatter(ctx, pt.x, pt.y, selectedColor);
@@ -216,13 +743,7 @@ export const CanvasDrawStage: React.FC<ArtGrade1StageProps> = ({
       ctx.fill();
     }
 
-    setStrokeCount((c) => {
-      const next = c + 1;
-      if (next === data.targetStrokes) {
-        onStepSuccess?.("Ajoyib! Endi rasmni tugatish uchun «Tayyor!» tugmasini bosing.");
-      }
-      return next;
-    });
+    runEvaluation(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -247,14 +768,18 @@ export const CanvasDrawStage: React.FC<ArtGrade1StageProps> = ({
 
     if (splatterMode && Math.hypot(pt.x - prev.x, pt.y - prev.y) > 18) {
       paintSplatter(ctx, pt.x, pt.y, selectedColor);
+      strokeCountRef.current += 1;
     }
 
     lastPtRef.current = pt;
+    runEvaluation(false);
   };
 
   const handlePointerUp = () => {
+    if (!drawingRef.current) return;
     drawingRef.current = false;
     lastPtRef.current = null;
+    runEvaluation(true);
   };
 
   const handleClear = () => {
@@ -262,99 +787,198 @@ export const CanvasDrawStage: React.FC<ArtGrade1StageProps> = ({
     const ctx = canvas?.getContext('2d');
     if (!ctx) return;
     ctx.clearRect(0, 0, W, H);
-    setStrokeCount(0);
+    usedColorsRef.current = new Set();
+    strokeCountRef.current = 0;
+    notifiedReadyRef.current = false;
+    setMatchState(EMPTY_DRAWING_MATCH);
     soundEngine.playEquip();
   };
 
   const handleFinish = () => {
     if (solved) return;
-    if (strokeCount < data.targetStrokes) {
+    const result = evaluateDrawingMatch(
+      drawCanvasRef.current,
+      maskCanvasRef.current,
+      getEvalOptions()
+    );
+    setMatchState(result);
+
+    if (data.mode === 'splatter_art') {
+      if (result.drawnPixels < 450) {
+        soundEngine.playWrong();
+        onStepMistake?.("Rasm juda kichkina bo'lib qoldi, kontur bo'ylab ko'proq chizing!");
+        return;
+      }
+      if (result.centerPct < 40) {
+        soundEngine.playWrong();
+        onStepMistake?.(
+          "Bo'yoqlarni burchakka emas, markazdagi shakl atrofiga tushirib ko'ring!"
+        );
+        return;
+      }
+      if (usedColorsRef.current.size < 2 && strokeCountRef.current < data.targetStrokes) {
+        soundEngine.playWrong();
+        onStepMistake?.(
+          "Yana bir nechta bo'yoq tomchisi qo'shing yoki ikkinchi rangdan ham foydalaning!"
+        );
+        return;
+      }
+      onSolve();
+      return;
+    }
+
+    if (result.drawnPixels < 350) {
+      soundEngine.playWrong();
+      onStepMistake?.("Rasm juda kichkina bo'lib qoldi, kontur bo'ylab ko'proq chizing!");
+      return;
+    }
+    if (result.onTargetPct < 58) {
       soundEngine.playWrong();
       onStepMistake?.(
-        `Yana bir nechta chiziq yoki bo'yoq tomchisi qo'shing (${strokeCount}/${data.targetStrokes}).`
+        "Namuna tashqarisiga ortiqcha chiziqlar chizib yubordingiz. Ortiqchasini tozalab, kontur ustidan chizing!"
       );
       return;
     }
+    if (data.mode === 'trace_sun') {
+      if (result.circleSectorsHit < 6) {
+        soundEngine.playWrong();
+        onStepMistake?.(
+          `Quyosh doirasi to'liq chizilmadi (${result.circleSectorsHit}/8) — aylana bo'ylab chizib tugating!`
+        );
+        return;
+      }
+      if (result.raysHit < 5) {
+        soundEngine.playWrong();
+        onStepMistake?.(
+          `Quyosh nurlari kam chiqdi (${result.raysHit}/10) — kamida 5 ta nur ustidan chizing!`
+        );
+        return;
+      }
+    } else if (result.coveragePct < 65) {
+      soundEngine.playWrong();
+      onStepMistake?.(
+        "Rasmingiz chala qoldi — shablonning qolgan qismlarini ham chizib tugating!"
+      );
+      return;
+    }
+
     onSolve();
   };
 
+  const isOffTarget =
+    data.mode !== 'splatter_art' &&
+    matchState.drawnPixels >= 120 &&
+    matchState.onTargetPct < 58;
+
   return (
     <div className="space-y-3">
-      {/* Toolbar: Palette + Brush Sizes + Clear */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
-        <div className="flex items-center gap-1.5">
-          {data.palette.map((c) => {
-            const active = selectedColor === c.hex;
-            return (
+      {/* Toolbar: Palette + Brush Sizes + Clear + Live Readiness Meter */}
+      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            {data.palette.map((c) => {
+              const active = selectedColor === c.hex;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedColor(c.hex);
+                    soundEngine.playEquip();
+                  }}
+                  title={c.label}
+                  aria-label={`${c.label} rang`}
+                  className={`w-9 h-9 rounded-xl border-2 transition-transform cursor-pointer flex items-center justify-center ${
+                    active ? 'border-slate-900 scale-105 shadow-sm' : 'border-white shadow-xs hover:scale-105'
+                  }`}
+                  style={{ backgroundColor: c.hex }}
+                >
+                  {active && <Check className="w-4 h-4 text-white drop-shadow" />}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {data.mode === 'splatter_art' && (
               <button
-                key={c.id}
                 type="button"
-                onClick={() => {
-                  setSelectedColor(c.hex);
-                  soundEngine.playEquip();
-                }}
-                title={c.label}
-                aria-label={`${c.label} rang`}
-                className={`w-9 h-9 rounded-xl border-2 transition-transform cursor-pointer flex items-center justify-center ${
-                  active ? 'border-slate-900 scale-105 shadow-sm' : 'border-white shadow-xs hover:scale-105'
+                onClick={() => setSplatterMode((m) => !m)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer flex items-center gap-1.5 transition-colors ${
+                  splatterMode
+                    ? 'bg-purple-600 border-purple-700 text-white'
+                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
-                style={{ backgroundColor: c.hex }}
               >
-                {active && <Check className="w-4 h-4 text-white drop-shadow" />}
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{splatterMode ? 'Tomchi rejimi' : 'Mo‘yqalam'}</span>
               </button>
-            );
-          })}
+            )}
+
+            {[
+              { size: 5, label: 'Ingichka' },
+              { size: 9, label: 'O‘rta' },
+              { size: 15, label: 'Qalin' },
+            ].map((b) => (
+              <button
+                key={b.size}
+                type="button"
+                onClick={() => setBrushRadius(b.size)}
+                className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                  brushRadius === b.size
+                    ? 'bg-slate-900 border-slate-900 text-white'
+                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {b.label}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={handleClear}
+              disabled={solved}
+              className="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Tozalash</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {data.mode === 'splatter_art' && (
-            <button
-              type="button"
-              onClick={() => setSplatterMode((m) => !m)}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer flex items-center gap-1.5 transition-colors ${
-                splatterMode
-                  ? 'bg-purple-600 border-purple-700 text-white'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+        {/* Soft Coverage Readiness Indicator */}
+        <div className="flex items-center gap-3 pt-1 border-t border-slate-200/80">
+          <span className="text-xs font-bold text-slate-700 shrink-0 font-mono-num tabular-nums">
+            {data.mode === 'splatter_art'
+              ? `Tayyorlik: ${matchState.readinessPct}%`
+              : data.mode === 'trace_sun'
+              ? `Doira: ${matchState.circleSectorsHit}/8 · Nurlar: ${matchState.raysHit}/10 · Tayyorlik: ${matchState.readinessPct}%`
+              : `Moslik: ${matchState.coveragePct}% · Tayyorlik: ${matchState.readinessPct}%`}
+          </span>
+          <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-200 ${
+                isOffTarget
+                  ? 'bg-amber-500'
+                  : matchState.isReady
+                  ? 'bg-emerald-500'
+                  : 'bg-purple-600'
               }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{splatterMode ? 'Tomchi rejimi' : 'Mo‘yqalam'}</span>
-            </button>
-          )}
-
-          {[
-            { size: 5, label: 'Ingichka' },
-            { size: 9, label: 'O‘rta' },
-            { size: 15, label: 'Qalin' },
-          ].map((b) => (
-            <button
-              key={b.size}
-              type="button"
-              onClick={() => setBrushRadius(b.size)}
-              className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
-                brushRadius === b.size
-                  ? 'bg-slate-900 border-slate-900 text-white'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              {b.label}
-            </button>
-          ))}
-
-          <button
-            type="button"
-            onClick={handleClear}
-            disabled={solved}
-            className="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Tozalash</span>
-          </button>
+              style={{ width: `${matchState.readinessPct}%` }}
+            />
+          </div>
         </div>
       </div>
 
       {/* Layered Canvas Paper */}
-      <div className="relative rounded-2xl border-2 border-purple-200 bg-white overflow-hidden shadow-inner">
+      <div
+        className="relative rounded-2xl border-2 border-purple-200 bg-white overflow-hidden shadow-inner"
+        style={{
+          backgroundImage: 'radial-gradient(#E2E8F0 1.25px, transparent 1.25px)',
+          backgroundSize: '28px 28px',
+          backgroundPosition: '10px 10px',
+        }}
+      >
         <canvas
           ref={guideCanvasRef}
           width={W}
@@ -375,8 +999,14 @@ export const CanvasDrawStage: React.FC<ArtGrade1StageProps> = ({
 
       {/* Action Footer */}
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-semibold text-slate-600 font-mono-num tabular-nums">
-          Chizmalar soni: {Math.min(strokeCount, data.targetStrokes)} / {data.targetStrokes}
+        <span className="text-xs font-semibold text-slate-600">
+          {matchState.isReady
+            ? 'Rasm tayyor! «Tayyor!» tugmasini bosing.'
+            : isOffTarget
+            ? 'Markazdagi uzuq chiziqlar ustidan chizing'
+            : data.mode === 'splatter_art'
+            ? 'Markazga rang-barang bo‘yoq tomchilari tushiring'
+            : 'Uzuq chiziqli namuna ustidan chizing'}
         </span>
 
         <button
@@ -384,7 +1014,7 @@ export const CanvasDrawStage: React.FC<ArtGrade1StageProps> = ({
           onClick={handleFinish}
           disabled={solved}
           className={`px-5 py-2.5 rounded-xl font-display font-bold text-sm transition-colors cursor-pointer flex items-center gap-2 ${
-            strokeCount >= data.targetStrokes
+            matchState.isReady
               ? 'bg-purple-600 hover:bg-purple-700 text-white shadow-sm'
               : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
           }`}
@@ -1544,31 +2174,82 @@ export const SymmetryMirrorStage: React.FC<ArtGrade1StageProps> = ({
   };
 
   const guideRef = useRef<HTMLCanvasElement | null>(null);
+  const maskRef = useRef<HTMLCanvasElement | null>(null);
   const drawRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
   const lastPtRef = useRef<{ x: number; y: number } | null>(null);
+  const lastEvalTimeRef = useRef(0);
+  const notifiedReadyRef = useRef(false);
 
   const [selectedColor, setSelectedColor] = useState(data.defaultColor);
-  const [strokeCount, setStrokeCount] = useState(0);
+  const [matchState, setMatchState] = useState<DrawingMatchResult>(EMPTY_DRAWING_MATCH);
 
   const W = 520;
   const H = 260;
 
+  const symmetryCheckpoints = useMemo(
+    () => buildSymmetryCheckpoints(data.mode, W, H),
+    [data.mode]
+  );
+
+  const getEvalOptions = useCallback(
+    (): DrawingMatchOptions => ({
+      mode: 'contour',
+      corridorRadiusPx: 15,
+      minCoveragePct: 65,
+      minOnTargetPct: 58,
+      checkpoints: symmetryCheckpoints,
+    }),
+    [symmetryCheckpoints]
+  );
+
+  const runEvaluation = useCallback(
+    (force = false) => {
+      const now = performance.now();
+      if (!force && now - lastEvalTimeRef.current < 110) return;
+      lastEvalTimeRef.current = now;
+
+      const result = evaluateDrawingMatch(
+        drawRef.current,
+        maskRef.current,
+        getEvalOptions()
+      );
+      setMatchState(result);
+
+      if (result.isReady && !notifiedReadyRef.current) {
+        notifiedReadyRef.current = true;
+        onStepSuccess?.("Ko'zgu rasmi tayyor bo'ldi! «Tayyor!» tugmasini bosing.");
+      }
+    },
+    [getEvalOptions, onStepSuccess]
+  );
+
   useEffect(() => {
     setSelectedColor(data.defaultColor);
-    setStrokeCount(0);
+    notifiedReadyRef.current = false;
+    setMatchState(EMPTY_DRAWING_MATCH);
     const dCtx = drawRef.current?.getContext('2d');
     dCtx?.clearRect(0, 0, W, H);
   }, [round, data.defaultColor]);
 
-  // Draw symmetry fold axis & half-guide on bottom canvas
+  // Draw symmetry fold axis & ghost guide on visual canvas + pure contours on maskRef
   useEffect(() => {
     const canvas = guideRef.current;
     const ctx = canvas?.getContext('2d');
     if (!ctx) return;
-    ctx.clearRect(0, 0, W, H);
 
-    // Center fold line
+    if (!maskRef.current) {
+      const m = document.createElement('canvas');
+      m.width = W;
+      m.height = H;
+      maskRef.current = m;
+    }
+    const maskCtx = maskRef.current.getContext('2d');
+
+    ctx.clearRect(0, 0, W, H);
+    maskCtx?.clearRect(0, 0, W, H);
+
+    // Visual-only center fold line
     ctx.save();
     ctx.setLineDash([6, 6]);
     ctx.strokeStyle = '#9333EA';
@@ -1577,50 +2258,57 @@ export const SymmetryMirrorStage: React.FC<ArtGrade1StageProps> = ({
     ctx.moveTo(W / 2, 14);
     ctx.lineTo(W / 2, H - 14);
     ctx.stroke();
-
-    // Soft symmetry ghost guide on both sides
-    ctx.strokeStyle = '#CBD5E1';
-    ctx.lineWidth = 2.5;
-    if (data.mode === 'butterfly') {
-      // Butterfly body on axis + left & right wing outlines
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#E2E8F0';
-      ctx.beginPath();
-      ctx.ellipse(W / 2, H / 2 + 4, 8, 48, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.setLineDash([6, 6]);
-      [-1, 1].forEach((dir) => {
-        // Upper wing
-        ctx.beginPath();
-        ctx.ellipse(W / 2 + dir * 68, H / 2 - 28, 54, 42, dir * -0.25, 0, Math.PI * 2);
-        ctx.stroke();
-        // Lower wing
-        ctx.beginPath();
-        ctx.ellipse(W / 2 + dir * 50, H / 2 + 42, 36, 30, dir * 0.2, 0, Math.PI * 2);
-        ctx.stroke();
-      });
-    } else {
-      // Rocket guide
-      [-1, 1].forEach((dir) => {
-        ctx.beginPath();
-        ctx.moveTo(W / 2, 28);
-        ctx.quadraticCurveTo(W / 2 + dir * 48, 95, W / 2 + dir * 36, 178);
-        ctx.lineTo(W / 2, 178);
-        ctx.stroke();
-        // Fin
-        ctx.beginPath();
-        ctx.moveTo(W / 2 + dir * 36, 142);
-        ctx.lineTo(W / 2 + dir * 66, 188);
-        ctx.lineTo(W / 2 + dir * 36, 178);
-        ctx.stroke();
-      });
-      // Center window
-      ctx.beginPath();
-      ctx.arc(W / 2, 108, 16, 0, Math.PI * 2);
-      ctx.stroke();
-    }
     ctx.restore();
+
+    const drawSymmetryContours = (targetCtx: CanvasRenderingContext2D, isMask: boolean) => {
+      targetCtx.save();
+      targetCtx.strokeStyle = isMask ? '#000000' : '#CBD5E1';
+      targetCtx.lineWidth = isMask ? 4 : 2.5;
+      if (data.mode === 'butterfly') {
+        targetCtx.setLineDash([]);
+        if (isMask) {
+          targetCtx.beginPath();
+          targetCtx.ellipse(W / 2, H / 2 + 4, 8, 48, 0, 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else {
+          targetCtx.fillStyle = '#E2E8F0';
+          targetCtx.beginPath();
+          targetCtx.ellipse(W / 2, H / 2 + 4, 8, 48, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+
+        targetCtx.setLineDash(isMask ? [] : [6, 6]);
+        [-1, 1].forEach((dir) => {
+          targetCtx.beginPath();
+          targetCtx.ellipse(W / 2 + dir * 68, H / 2 - 28, 54, 42, dir * -0.25, 0, Math.PI * 2);
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.ellipse(W / 2 + dir * 50, H / 2 + 42, 36, 30, dir * 0.2, 0, Math.PI * 2);
+          targetCtx.stroke();
+        });
+      } else {
+        targetCtx.setLineDash(isMask ? [] : [6, 6]);
+        [-1, 1].forEach((dir) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(W / 2, 28);
+          targetCtx.quadraticCurveTo(W / 2 + dir * 48, 95, W / 2 + dir * 36, 178);
+          targetCtx.lineTo(W / 2, 178);
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.moveTo(W / 2 + dir * 36, 142);
+          targetCtx.lineTo(W / 2 + dir * 66, 188);
+          targetCtx.lineTo(W / 2 + dir * 36, 178);
+          targetCtx.stroke();
+        });
+        targetCtx.beginPath();
+        targetCtx.arc(W / 2, 108, 16, 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    };
+
+    drawSymmetryContours(ctx, false);
+    if (maskCtx) drawSymmetryContours(maskCtx, true);
   }, [data.mode]);
 
   const getPt = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -1675,14 +2363,7 @@ export const SymmetryMirrorStage: React.FC<ArtGrade1StageProps> = ({
     drawingRef.current = true;
     lastPtRef.current = pt;
     drawMirroredDot(ctx, pt.x, pt.y);
-
-    setStrokeCount((c) => {
-      const next = c + 1;
-      if (next === data.targetStrokes) {
-        onStepSuccess?.("Ko'zgu rasmi tayyor bo'ldi! «Tayyor!» tugmasini bosing.");
-      }
-      return next;
-    });
+    runEvaluation(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -1693,67 +2374,115 @@ export const SymmetryMirrorStage: React.FC<ArtGrade1StageProps> = ({
     const prev = lastPtRef.current ?? pt;
     drawMirroredLine(ctx, prev, pt);
     lastPtRef.current = pt;
+    runEvaluation(false);
   };
 
   const handlePointerUp = () => {
+    if (!drawingRef.current) return;
     drawingRef.current = false;
     lastPtRef.current = null;
+    runEvaluation(true);
   };
 
   const handleFinish = () => {
     if (solved) return;
-    if (strokeCount < data.targetStrokes) {
+    const result = evaluateDrawingMatch(
+      drawRef.current,
+      maskRef.current,
+      getEvalOptions()
+    );
+    setMatchState(result);
+
+    if (result.drawnPixels < 350) {
+      soundEngine.playWrong();
+      onStepMistake?.("Rasm juda kichkina bo'lib qoldi, kontur bo'ylab ko'proq chizing!");
+      return;
+    }
+    if (result.onTargetPct < 58) {
       soundEngine.playWrong();
       onStepMistake?.(
-        `Chap tomondagi kontur ustidan kamida ${data.targetStrokes} ta chiziq chizing (${strokeCount}/${data.targetStrokes}).`
+        "Namuna tashqarisiga ortiqcha chiziqlar chizib yubordingiz. Ortiqchasini tozalab, kontur ustidan chizing!"
       );
       return;
     }
+    if (result.coveragePct < 65) {
+      soundEngine.playWrong();
+      onStepMistake?.(
+        "Rasmingiz chala qoldi — shablonning qolgan qismlarini ham chizib tugating!"
+      );
+      return;
+    }
+
     onSolve();
   };
 
+  const isOffTarget = matchState.drawnPixels >= 120 && matchState.onTargetPct < 58;
+
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
-        <div className="flex items-center gap-1.5">
-          {data.palette.map((c) => {
-            const active = selectedColor === c.hex;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => {
-                  setSelectedColor(c.hex);
-                  soundEngine.playEquip();
-                }}
-                aria-label={`${c.label} rang`}
-                className={`w-9 h-9 rounded-xl border-2 cursor-pointer flex items-center justify-center transition-transform ${
-                  active ? 'border-slate-900 scale-105 shadow-sm' : 'border-white shadow-xs hover:scale-105'
-                }`}
-                style={{ backgroundColor: c.hex }}
-              >
-                {active && <Check className="w-4 h-4 text-white drop-shadow" />}
-              </button>
-            );
-          })}
+      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            {data.palette.map((c) => {
+              const active = selectedColor === c.hex;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedColor(c.hex);
+                    soundEngine.playEquip();
+                  }}
+                  aria-label={`${c.label} rang`}
+                  className={`w-9 h-9 rounded-xl border-2 cursor-pointer flex items-center justify-center transition-transform ${
+                    active ? 'border-slate-900 scale-105 shadow-sm' : 'border-white shadow-xs hover:scale-105'
+                  }`}
+                  style={{ backgroundColor: c.hex }}
+                >
+                  {active && <Check className="w-4 h-4 text-white drop-shadow" />}
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="text-xs font-bold text-purple-800">
+            Bir tomonga chizing — narigi tomoni o‘zi chiziladi!
+          </span>
+
+          <button
+            type="button"
+            disabled={solved}
+            onClick={() => {
+              drawRef.current?.getContext('2d')?.clearRect(0, 0, W, H);
+              notifiedReadyRef.current = false;
+              setMatchState(EMPTY_DRAWING_MATCH);
+              soundEngine.playEquip();
+            }}
+            className="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Tozalash</span>
+          </button>
         </div>
 
-        <span className="text-xs font-bold text-purple-800">
-          Bir tomonga chizing — narigi tomoni o‘zi chiziladi!
-        </span>
-
-        <button
-          type="button"
-          disabled={solved}
-          onClick={() => {
-            drawRef.current?.getContext('2d')?.clearRect(0, 0, W, H);
-            setStrokeCount(0);
-          }}
-          className="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1 cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Tozalash</span>
-        </button>
+        {/* Soft Coverage Readiness Indicator */}
+        <div className="flex items-center gap-3 pt-1 border-t border-slate-200/80">
+          <span className="text-xs font-bold text-slate-700 shrink-0 font-mono-num tabular-nums">
+            Moslik: {matchState.coveragePct}% · Tayyorlik: {matchState.readinessPct}%
+          </span>
+          <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-200 ${
+                isOffTarget
+                  ? 'bg-amber-500'
+                  : matchState.isReady
+                  ? 'bg-emerald-500'
+                  : 'bg-purple-600'
+              }`}
+              style={{ width: `${matchState.readinessPct}%` }}
+            />
+          </div>
+        </div>
       </div>
 
       <div className="relative rounded-2xl border-2 border-purple-200 bg-white overflow-hidden shadow-inner">
@@ -1776,8 +2505,12 @@ export const SymmetryMirrorStage: React.FC<ArtGrade1StageProps> = ({
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-semibold text-slate-600 font-mono-num tabular-nums">
-          Chizmalar: {Math.min(strokeCount, data.targetStrokes)} / {data.targetStrokes}
+        <span className="text-xs font-semibold text-slate-600">
+          {matchState.isReady
+            ? 'Ko‘zgu rasmi tayyor! «Tayyor!» tugmasini bosing.'
+            : isOffTarget
+            ? 'Markazdagi uzuq chiziqlar ustidan chizing'
+            : 'Bir tomondagi kontur ustidan chizing'}
         </span>
 
         <button
@@ -1785,7 +2518,7 @@ export const SymmetryMirrorStage: React.FC<ArtGrade1StageProps> = ({
           onClick={handleFinish}
           disabled={solved}
           className={`px-5 py-2.5 rounded-xl font-display font-bold text-sm transition-colors cursor-pointer flex items-center gap-2 ${
-            strokeCount >= data.targetStrokes
+            matchState.isReady
               ? 'bg-purple-600 hover:bg-purple-700 text-white shadow-sm'
               : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
           }`}

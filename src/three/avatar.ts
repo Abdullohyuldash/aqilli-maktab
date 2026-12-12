@@ -33,6 +33,8 @@ export interface RobloxAvatarRig {
     scholarBook: THREE.Group;
   };
   setShirtColor: (hex: string) => void;
+  setHairColor: (hex: string) => void;
+  setAccentColor: (hex: string) => void;
   setGender: (gender: PlayerGender) => void;
   applyAccessories: (equipped: EquippedAccessories) => void;
   setHeldTrash: (kind: TrashKind | null) => void;
@@ -63,15 +65,20 @@ export function createRobloxAvatar(
   const isCoach = Boolean(options.coachTracksuit);
 
   let baseShirtHex = initialShirtColor;
+  let baseAccentHex = options.ribbonColor ?? '#FDE047';
   let currentEquipped: EquippedAccessories = { ...initialEquipped };
 
   const root = new THREE.Group();
   const bodyGroup = new THREE.Group();
   root.add(bodyGroup);
 
-  // Teacher stands 18% taller than students for clear visual hierarchy
+  // Teacher stands taller than students for clear visual hierarchy
   if (isTeacher) {
-    root.scale.set(1.14, 1.18, 1.14);
+    if (currentGender === 'girl') {
+      root.scale.set(1.06, 1.15, 1.06);
+    } else {
+      root.scale.set(1.14, 1.18, 1.14);
+    }
   }
 
   const geometries: THREE.BufferGeometry[] = [];
@@ -360,19 +367,106 @@ export function createRobloxAvatar(
   girlLowerGroup.add(girlSkirtGroup);
   bodyGroup.add(girlLowerGroup);
 
-  // Formal Teacher white shirt V-front & crimson tie
+  // Formal Teacher Outfits (male necktie suit vs female tailored blazer, blouse, silk scarf & midi skirt)
+  const maleTeacherOutfitGroup = new THREE.Group();
+  const femaleTeacherOutfitGroup = new THREE.Group();
+  const femaleTeacherLowerGroup = new THREE.Group();
   if (isTeacher) {
     const whiteShirtFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.32, 0.72, 0.04)), collarMat);
     whiteShirtFront.position.set(0, 1.46, 0.245);
-    bodyGroup.add(whiteShirtFront);
+    maleTeacherOutfitGroup.add(whiteShirtFront);
 
     const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.12, 0.11, 0.06)), crimsonClothMat);
     tieKnot.position.set(0, 1.74, 0.26);
-    bodyGroup.add(tieKnot);
+    maleTeacherOutfitGroup.add(tieKnot);
 
     const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.1, 0.5, 0.055)), crimsonClothMat);
     tieBlade.position.set(0, 1.44, 0.26);
-    bodyGroup.add(tieBlade);
+    maleTeacherOutfitGroup.add(tieBlade);
+    bodyGroup.add(maleTeacherOutfitGroup);
+
+    // Female teacher tailored blouse V-front, soft lapels, draped silk scarf + gold brooch & blazer buttons
+    const blouseFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.3, 0.7, 0.042)), crispWhiteMat);
+    blouseFront.position.set(0, 1.46, 0.244);
+    femaleTeacherOutfitGroup.add(blouseFront);
+
+    [-0.14, 0.14].forEach((cx) => {
+      const collarWing = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.22, 0.095, 0.055)), crispWhiteMat));
+      collarWing.position.set(cx, 1.81, 0.252);
+      collarWing.rotation.z = cx < 0 ? -0.18 : 0.18;
+      femaleTeacherOutfitGroup.add(collarWing);
+    });
+
+    [-0.2, 0.2].forEach((lx) => {
+      const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.46, 0.048)), skirtHemMat));
+      lapel.position.set(lx, 1.6, 0.256);
+      lapel.rotation.z = lx < 0 ? 0.18 : -0.18;
+      femaleTeacherOutfitGroup.add(lapel);
+    });
+
+    // Graceful draped silk neck scarf & gold pearl brooch (distinct from male necktie)
+    const scarfKnot = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.11, 0.065)), waistTrimMat));
+    scarfKnot.position.set(0, 1.72, 0.262);
+    femaleTeacherOutfitGroup.add(scarfKnot);
+
+    const scarfTailL = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.085, 0.22, 0.045)), waistTrimMat);
+    scarfTailL.position.set(-0.045, 1.57, 0.262);
+    scarfTailL.rotation.z = -0.14;
+    femaleTeacherOutfitGroup.add(scarfTailL);
+
+    const scarfTailR = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.075, 0.17, 0.042)), waistTrimMat);
+    scarfTailR.position.set(0.048, 1.59, 0.26);
+    scarfTailR.rotation.z = 0.18;
+    femaleTeacherOutfitGroup.add(scarfTailR);
+
+    const brooch = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.044, 0.044, 0.03, 12)), goldMetalMat);
+    brooch.rotation.x = Math.PI / 2;
+    brooch.position.set(0, 1.72, 0.285);
+    femaleTeacherOutfitGroup.add(brooch);
+
+    [1.26, 1.11].forEach((by) => {
+      const btn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.032, 0.032, 0.03, 12)), goldMetalMat);
+      btn.rotation.x = Math.PI / 2;
+      btn.position.set(0.11, by, 0.258);
+      femaleTeacherOutfitGroup.add(btn);
+    });
+    bodyGroup.add(femaleTeacherOutfitGroup);
+
+    // Female teacher dignified knee-length / midi tailored skirt & waist sash
+    const teacherBelt = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.085, 0.525)), waistTrimMat));
+    teacherBelt.position.set(0, 0.955, 0);
+    femaleTeacherLowerGroup.add(teacherBelt);
+
+    const teacherBuckle = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.095, 0.05)), goldMetalMat);
+    teacherBuckle.position.set(0, 0.955, 0.26);
+    femaleTeacherLowerGroup.add(teacherBuckle);
+
+    const midiSkirt = enableShadows(
+      new THREE.Mesh(createRectFrustumGeo(0.9, 0.51, 1.1, 0.72, 0.64), skirtMat)
+    );
+    midiSkirt.position.set(0, 0.63, 0);
+    femaleTeacherLowerGroup.add(midiSkirt);
+
+    const midiHem = new THREE.Mesh(
+      createRectFrustumGeo(1.08, 0.7, 1.112, 0.732, 0.045),
+      skirtHemMat
+    );
+    midiHem.position.set(0, 0.325, 0);
+    femaleTeacherLowerGroup.add(midiHem);
+
+    const midiSlopeAngle = Math.atan2(0.105, 0.64);
+    [-0.22, 0.22].forEach((px) => {
+      const frontFold = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.04, 0.59, 0.024)), skirtPleatMat);
+      frontFold.position.set(px, 0.63, 0.305);
+      frontFold.rotation.x = -midiSlopeAngle;
+      femaleTeacherLowerGroup.add(frontFold);
+
+      const backFold = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.04, 0.59, 0.024)), skirtPleatMat);
+      backFold.position.set(px, 0.63, -0.305);
+      backFold.rotation.x = midiSlopeAngle;
+      femaleTeacherLowerGroup.add(backFold);
+    });
+    bodyGroup.add(femaleTeacherLowerGroup);
   }
 
   // --- ARMS (Shoulder pivot at y = 1.80) ---
@@ -519,6 +613,49 @@ export function createRobloxAvatar(
   }
   headGroup.add(girlHairGroup);
 
+  // Female Adult Teacher Hair Group (sleek shoulder-length hair + classic low chignon bun + gold hairpin + soft side-parted bangs)
+  const femaleTeacherHairGroup = new THREE.Group();
+  if (isTeacher) {
+    const backCascade = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.74, 0.66, 0.2)), hairMat));
+    backCascade.position.set(0, 0.4, -0.29);
+    femaleTeacherHairGroup.add(backCascade);
+
+    const chignonBun = enableShadows(new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.19, 12, 10)), hairMat));
+    chignonBun.scale.set(1.12, 0.92, 0.88);
+    chignonBun.position.set(0, 0.34, -0.43);
+    femaleTeacherHairGroup.add(chignonBun);
+
+    const hairPinBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.04, 0.05)), goldMetalMat);
+    hairPinBar.position.set(0, 0.41, -0.5);
+    hairPinBar.rotation.z = 0.18;
+    femaleTeacherHairGroup.add(hairPinBar);
+
+    [-0.1, 0.1].forEach((px) => {
+      const pearl = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.036, 8, 8)), crispWhiteMat);
+      pearl.position.set(px, 0.41 + px * 0.18, -0.52);
+      femaleTeacherHairGroup.add(pearl);
+    });
+
+    // Soft side-parted bangs framing the forehead
+    const leftSweep = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.38, 0.13, 0.11)), hairMat));
+    leftSweep.position.set(-0.15, 0.65, 0.33);
+    leftSweep.rotation.z = 0.16;
+    femaleTeacherHairGroup.add(leftSweep);
+
+    const rightSweep = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.28, 0.11, 0.11)), hairMat));
+    rightSweep.position.set(0.19, 0.655, 0.33);
+    rightSweep.rotation.z = -0.14;
+    femaleTeacherHairGroup.add(rightSweep);
+
+    // Graceful side framing locks
+    [-1, 1].forEach((side) => {
+      const sideLock = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.13, 0.56, 0.3)), hairMat));
+      sideLock.position.set(side * 0.355, 0.38, -0.04);
+      femaleTeacherHairGroup.add(sideLock);
+    });
+  }
+  headGroup.add(femaleTeacherHairGroup);
+
   const makeEye = (xOffset: number) => {
     const white = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.13, 0.14, 0.04)), eyeWhiteMat);
     white.position.set(xOffset, 0.44, 0.33);
@@ -535,8 +672,31 @@ export function createRobloxAvatar(
   smile.position.set(0, 0.24, 0.33);
   headGroup.add(smile);
 
+  const femaleTeacherHeadAccents = new THREE.Group();
+  const glassesRimMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.65 }));
   if (isTeacher) {
-    const rimMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.65 }));
+    // Subtle outer eyelash accents, rosy cheek warmth & small pearl-gold earrings for female teachers
+    const cheekMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfda4af, roughness: 0.6, metalness: 0.02 }));
+    [-1, 1].forEach((side) => {
+      const lash = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.06, 0.028, 0.042)), darkFeatureMat);
+      lash.position.set(side * 0.215, 0.505, 0.335);
+      lash.rotation.z = side * 0.22;
+      femaleTeacherHeadAccents.add(lash);
+
+      const blush = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.042, 0.025)), cheekMat);
+      blush.position.set(side * 0.22, 0.305, 0.325);
+      femaleTeacherHeadAccents.add(blush);
+
+      const earStud = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.042, 8, 8)), goldMetalMat);
+      earStud.position.set(side * 0.355, 0.29, 0.05);
+      femaleTeacherHeadAccents.add(earStud);
+
+      const earPearl = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.048, 8, 8)), crispWhiteMat);
+      earPearl.position.set(side * 0.355, 0.225, 0.05);
+      femaleTeacherHeadAccents.add(earPearl);
+    });
+    headGroup.add(femaleTeacherHeadAccents);
+
     const clearLensMat = trackMat(
       new THREE.MeshPhysicalMaterial({
         color: 0xe0f2fe,
@@ -554,16 +714,16 @@ export function createRobloxAvatar(
       lens.position.set(gx, 0, 0);
       glassesGroup.add(lens);
 
-      const topRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.23, 0.03, 0.035)), rimMat);
+      const topRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.23, 0.03, 0.035)), glassesRimMat);
       topRim.position.set(gx, 0.07, 0);
       glassesGroup.add(topRim);
 
-      const botRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.23, 0.025, 0.035)), rimMat);
+      const botRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.23, 0.025, 0.035)), glassesRimMat);
       botRim.position.set(gx, -0.07, 0);
       glassesGroup.add(botRim);
     });
 
-    const bridge = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.12, 0.03, 0.035)), rimMat);
+    const bridge = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.12, 0.03, 0.035)), glassesRimMat);
     bridge.position.set(0, 0.02, 0);
     glassesGroup.add(bridge);
 
@@ -1474,7 +1634,17 @@ export function createRobloxAvatar(
   const syncAppearance = () => {
     const isGirl = currentGender === 'girl' && !isTeacher;
     const isBoy = currentGender === 'boy' && !isTeacher;
+    const isFemaleTeacher = isTeacher && currentGender === 'girl';
+    const isMaleTeacher = isTeacher && currentGender === 'boy';
     const eq = currentEquipped;
+
+    if (isTeacher) {
+      if (isFemaleTeacher) {
+        root.scale.set(1.06, 1.15, 1.06);
+      } else {
+        root.scale.set(1.14, 1.18, 1.14);
+      }
+    }
 
     // 1. Strict 3D Gender Safety Guard + Gym Sportswear override
     const isSportActive = gymWearActive || isCoach || (!isTeacher && eq.outfit === 'sport_uniform');
@@ -1490,6 +1660,14 @@ export function createRobloxAvatar(
     sportUniform.visible = isSportActive;
     ceremonialUniform.visible = !gymWearActive && !isTeacher && eq.outfit === 'ceremonial_uniform';
 
+    if (isTeacher) {
+      maleTeacherOutfitGroup.visible = isMaleTeacher && !isCoach;
+      femaleTeacherOutfitGroup.visible = isFemaleTeacher && !isCoach;
+      femaleTeacherLowerGroup.visible = isFemaleTeacher && !isCoach;
+      femaleTeacherHairGroup.visible = isFemaleTeacher;
+      femaleTeacherHeadAccents.visible = isFemaleTeacher;
+    }
+
     // 2. Toggle base boy/girl 3D hair & skirt/pants silhouettes
     const girlWearsSkirt = isGirl && !sportUniform.visible;
     boyLowerGroup.visible = isBoy && !sportUniform.visible;
@@ -1497,7 +1675,7 @@ export function createRobloxAvatar(
     girlSkirtGroup.visible = girlWearsSkirt;
     girlWaistRibbon.visible = girlWearsSkirt && !girlApronUniform.visible;
 
-    boyHairGroup.visible = !isGirl;
+    boyHairGroup.visible = !isGirl && !isFemaleTeacher;
     girlHairGroup.visible = isGirl;
 
     // Hide base shirt collar when custom stand-collar outfits are worn
@@ -1522,6 +1700,32 @@ export function createRobloxAvatar(
       sleeveMat.color.set('#0284C7');
       pantsMat.color.set('#0F172A');
       shoeMat.color.set('#F8FAFC');
+      smileMat.color.set('#7C2D12');
+      glassesRimMat.color.set('#0F172A');
+    } else if (isFemaleTeacher) {
+      shirtMat.color.set(baseShirtHex);
+      sleeveMat.color.set(baseShirtHex);
+      const skirtBase = new THREE.Color(baseShirtHex).lerp(new THREE.Color('#0F172A'), 0.42);
+      const skirtDark = new THREE.Color(baseShirtHex).lerp(new THREE.Color('#0F172A'), 0.58);
+      skirtMat.color.copy(skirtBase);
+      skirtPleatMat.color.copy(skirtDark);
+      skirtHemMat.color.copy(skirtDark);
+      waistTrimMat.color.set(baseAccentHex);
+      pantsMat.color.set('#334155');
+      shoeMat.color.set('#1E293B');
+      smileMat.color.set('#BE185D');
+      glassesRimMat.color.set('#9D174D');
+      leftArm.cuff.visible = false;
+      rightArm.cuff.visible = false;
+    } else {
+      shirtMat.color.set(baseShirtHex);
+      sleeveMat.color.set(baseShirtHex);
+      pantsMat.color.set('#0F172A');
+      shoeMat.color.set('#1E293B');
+      smileMat.color.set('#7C2D12');
+      glassesRimMat.color.set('#0F172A');
+      leftArm.cuff.visible = false;
+      rightArm.cuff.visible = false;
     }
 
     chustDoppi.visible = !gymWearActive && isBoy && eq.hat === 'chust_doppi';
@@ -1607,7 +1811,7 @@ export function createRobloxAvatar(
         skirtMat.color.copy(baseSkirt);
         skirtPleatMat.color.copy(pleatTone);
         skirtHemMat.color.copy(pleatTone);
-        waistTrimMat.color.set(options.ribbonColor ?? '#FDE047');
+        waistTrimMat.color.set(baseAccentHex);
         leftArm.cuff.visible = false;
         rightArm.cuff.visible = false;
       }
@@ -1672,7 +1876,11 @@ export function createRobloxAvatar(
 
     const isCarryingTrash = heldTrashKind !== null;
     const restRightArmX = isCarryingTrash ? -0.62 : scholarBook.visible ? -0.28 : 0;
-    const legSwingScale = girlSkirtGroup.visible ? 0.65 : 1.0;
+    const legSwingScale = girlSkirtGroup.visible
+      ? 0.65
+      : femaleTeacherLowerGroup.visible
+      ? 0.45
+      : 1.0;
 
     if (isAirborne) {
       leftArmPivot.rotation.x = THREE.MathUtils.damp(leftArmPivot.rotation.x, -2.1, 10, dt);
@@ -2030,6 +2238,15 @@ export function createRobloxAvatar(
     syncAppearance();
   };
 
+  const setHairColor = (hex: string) => {
+    hairMat.color.set(hex);
+  };
+
+  const setAccentColor = (hex: string) => {
+    baseAccentHex = hex;
+    syncAppearance();
+  };
+
   const setGender = (nextGender: PlayerGender) => {
     currentGender = nextGender;
     syncAppearance();
@@ -2077,6 +2294,8 @@ export function createRobloxAvatar(
       scholarBook,
     },
     setShirtColor,
+    setHairColor,
+    setAccentColor,
     setGender,
     applyAccessories,
     setHeldTrash,

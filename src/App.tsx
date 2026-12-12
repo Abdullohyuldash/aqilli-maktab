@@ -770,7 +770,9 @@ export default function App() {
       isGreat &&
       (finishedSubject === 'alifbe' ||
         finishedSubject === 'ona_tili' ||
+        finishedSubject === 'oqish' ||
         finishedSubject === 'english' ||
+        finishedSubject === 'rus_tili' ||
         finishedSubject === 'tarix');
     const countsForSport = isGreat && finishedSubject === 'pe';
     const gainedXp = 35 + (isPerfect ? 15 : 0);

@@ -2,9 +2,11 @@ export type SpeechMode =
   | 'static-webm'
   | 'studio-uz'
   | 'studio-en'
+  | 'studio-ru'
   | 'native-uz'
   | 'phonetic-uz'
   | 'native-en'
+  | 'native-ru'
   | 'retro-blip'
   | 'audio-buffer'
   | 'silent';
@@ -1032,6 +1034,7 @@ export const soundEngine = new SoundEngine();
 let cachedUzbekVoice: SpeechSynthesisVoice | null = null;
 let cachedPhoneticUzVoice: SpeechSynthesisVoice | null = null;
 let cachedEnglishVoice: SpeechSynthesisVoice | null = null;
+let cachedRussianVoice: SpeechSynthesisVoice | null = null;
 let voicesListenerBound = false;
 let speechSessionId = 0;
 let activeTimers: number[] = [];
@@ -1236,6 +1239,22 @@ function scoreEnglishVoice(v: SpeechSynthesisVoice): number {
   return score;
 }
 
+function scoreRussianVoice(v: SpeechSynthesisVoice): number {
+  const lang = v.lang.trim().toLowerCase();
+  const name = v.name.toLowerCase();
+  if (!/^ru([-_]|$)/.test(lang)) return -1;
+  if (NOVELTY_OR_ROBOTIC_VOICE_RE.test(name)) return -100;
+
+  let score = 40;
+  if (/natural|neural|online|premium|enhanced/.test(name)) score += 50;
+  if (/google русский|google russian|milena|irina|svetlana|dmitry|pavel|yuri/.test(name)) {
+    score += 40;
+  }
+  if (!v.localService) score += 8;
+  if (/compact/.test(name)) score -= 18;
+  return score;
+}
+
 function pickBestVoice(
   voices: SpeechSynthesisVoice[],
   scorer: (v: SpeechSynthesisVoice) => number
@@ -1256,27 +1275,32 @@ function refreshAvailableVoices(): {
   uzbek: SpeechSynthesisVoice | null;
   phoneticUz: SpeechSynthesisVoice | null;
   english: SpeechSynthesisVoice | null;
+  russian: SpeechSynthesisVoice | null;
 } {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     cachedUzbekVoice = null;
     cachedPhoneticUzVoice = null;
     cachedEnglishVoice = null;
-    return { uzbek: null, phoneticUz: null, english: null };
+    cachedRussianVoice = null;
+    return { uzbek: null, phoneticUz: null, english: null, russian: null };
   }
   try {
     const voices = window.speechSynthesis.getVoices();
     cachedUzbekVoice = pickBestVoice(voices, scoreUzbekVoice);
     cachedPhoneticUzVoice = pickBestVoice(voices, scorePhoneticTurkicVoice);
     cachedEnglishVoice = pickBestVoice(voices, scoreEnglishVoice);
+    cachedRussianVoice = pickBestVoice(voices, scoreRussianVoice);
   } catch {
     cachedUzbekVoice = null;
     cachedPhoneticUzVoice = null;
     cachedEnglishVoice = null;
+    cachedRussianVoice = null;
   }
   return {
     uzbek: cachedUzbekVoice,
     phoneticUz: cachedPhoneticUzVoice,
     english: cachedEnglishVoice,
+    russian: cachedRussianVoice,
   };
 }
 
@@ -1407,6 +1431,16 @@ function sanitizeEnglishForTts(raw: string): string {
     .replace(EMOJI_AND_DECOR_RE, ' ')
     .replace(/[—–]/g, ', ')
     .replace(/\b([A-Z]{2,})\b/g, (word) => word.toLowerCase())
+    .replace(/\s+([,!?.])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function sanitizeRussianForTts(raw: string): string {
+  return raw
+    .replace(EMOJI_AND_DECOR_RE, ' ')
+    .replace(/[—–]/g, ', ')
+    .replace(/\b([A-ZА-ЯЁ]{2,})\b/g, (word) => word.toLowerCase())
     .replace(/\s+([,!?.])/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
@@ -1616,7 +1650,7 @@ function setClientCachedTts(key: string, buffer: AudioBuffer): void {
 
 async function fetchStudioTtsBuffer(
   text: string,
-  lang: 'uz' | 'en',
+  lang: 'uz' | 'en' | 'ru',
   styleHint: 'default' | 'letter',
   ctx: AudioContext,
   signal: AbortSignal
@@ -2483,6 +2517,132 @@ export function speakEnglish(text: string, options: SpeakEnglishOptions = {}): v
   }
 
   speakEnglishWebSpeechFallback(cleaned, session, options);
+}
+
+// =========================================================================
+// RUSSIAN (ru-RU) PRONUNCIATION FOR GRADE 2+ RUS TILI MINI-GAMES
+// =========================================================================
+
+export interface SpeakRussianOptions {
+  /** Playback rate (default 0.92 for clear beginner pronunciation) */
+  rate?: number;
+  /** Pitch (default 1.0) */
+  pitch?: number;
+  /** Optional subtitle text to display while speaking */
+  subtitleText?: string;
+}
+
+function speakRussianWebSpeechFallback(
+  cleaned: string,
+  subtitleText: string,
+  session: number,
+  options: SpeakRussianOptions
+): void {
+  if (session !== speechSessionId || soundEngine.isMuted()) return;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    runRetroSpeechTypewriter(subtitleText || cleaned, session, 36, true);
+    return;
+  }
+
+  const synthBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+  try {
+    const { russian } = refreshAvailableVoices();
+    if (!russian) {
+      // Fallback gracefully with melodic chime + subtitle when ru-RU voice pack isn't installed
+      runRetroSpeechTypewriter(subtitleText || cleaned, session, 36, true);
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(cleaned);
+    utterance.voice = russian;
+    utterance.lang = russian.lang || 'ru-RU';
+    utterance.rate = options.rate ?? 0.92;
+    utterance.pitch = options.pitch ?? 1.0;
+
+    emitSpeechState({
+      sessionId: session,
+      isSpeaking: true,
+      fullText: subtitleText || currentSpeechState.fullText,
+      visibleLength: (subtitleText || currentSpeechState.fullText).length,
+      mode: 'native-ru',
+    });
+
+    utterance.onend = () => {
+      if (activeUtteranceRef === utterance) activeUtteranceRef = null;
+      if (session !== speechSessionId) return;
+      emitSpeechState({
+        sessionId: session,
+        isSpeaking: false,
+        fullText: subtitleText || currentSpeechState.fullText,
+        visibleLength: (subtitleText || currentSpeechState.fullText).length,
+        mode: 'native-ru',
+      });
+    };
+    utterance.onerror = () => {
+      if (activeUtteranceRef === utterance) activeUtteranceRef = null;
+      if (session !== speechSessionId) return;
+      runRetroSpeechTypewriter(subtitleText || cleaned, session, 36, true);
+    };
+
+    speakUtteranceSafely(utterance, session, synthBusy);
+  } catch {
+    runRetroSpeechTypewriter(subtitleText || cleaned, session, 36, true);
+  }
+}
+
+export function speakRussian(text: string, options: SpeakRussianOptions = {}): void {
+  const cleaned = sanitizeRussianForTts(text);
+  if (!cleaned) return;
+
+  initVoicesListener();
+  const ctx = soundEngine.unlockAudio();
+
+  stopSpeaking();
+  const session = speechSessionId;
+  const subtitleText = (options.subtitleText ?? '').trim();
+
+  if (soundEngine.isMuted()) {
+    if (subtitleText) {
+      runRetroSpeechTypewriter(subtitleText, session, 30, false);
+    }
+    return;
+  }
+
+  if (ctx && typeof fetch === 'function') {
+    const cacheKey = `ru:default:${cleaned}`;
+    const cachedBuffer = getClientCachedTts(cacheKey);
+    if (cachedBuffer) {
+      playDecodedStudioSpeech(ctx, cachedBuffer, session, 'studio-ru', subtitleText, 1.0);
+      return;
+    }
+
+    const controller = new AbortController();
+    activeTtsAbortController = controller;
+
+    emitSpeechState({
+      sessionId: session,
+      isSpeaking: true,
+      fullText: subtitleText || currentSpeechState.fullText,
+      visibleLength: (subtitleText || currentSpeechState.fullText).length,
+      mode: 'studio-ru',
+    });
+
+    void fetchStudioTtsBuffer(cleaned, 'ru', 'default', ctx, controller.signal).then((decoded) => {
+      if (activeTtsAbortController === controller) {
+        activeTtsAbortController = null;
+      }
+      if (session !== speechSessionId || controller.signal.aborted) return;
+
+      if (decoded) {
+        playDecodedStudioSpeech(ctx, decoded, session, 'studio-ru', subtitleText, 1.0);
+      } else {
+        speakRussianWebSpeechFallback(cleaned, subtitleText, session, options);
+      }
+    });
+    return;
+  }
+
+  speakRussianWebSpeechFallback(cleaned, subtitleText, session, options);
 }
 
 // =========================================================================

@@ -7,6 +7,9 @@ import { SCIENCE_GRADE_1_LESSONS } from './scienceGrade1';
 import { ALIFBE_GRADE_1_LESSONS } from './alifbeGrade1';
 import { PE_GRADE_1_LESSONS } from './peGrade1';
 import { ART_GRADE_1_LESSONS } from './artGrade1';
+import { ONA_TILI_GRADE_2_LESSONS } from './onaTiliGrade2';
+import { OQISH_GRADE_2_LESSONS } from './oqishGrade2';
+import { RUS_TILI_GRADE_2_LESSONS } from './rusTiliGrade2';
 import { EXTRA_SUBJECT_LESSONS } from './extraSubjects';
 
 export interface FloorMeta {
@@ -48,8 +51,8 @@ export const FLOOR_META: Record<FloorNumber, FloorMeta> = {
   2: {
     floor: 2,
     title: '2-qavat',
-    subtitle: 'Tillar, Sport, San’at va Ijtimoiy fanlar',
-    roomsSummary: 'Ingliz tili, Sport zali, Tarbiya, Tasviriy san’at, Tarix',
+    subtitle: 'Tillar, O‘qish, Sport va San’at',
+    roomsSummary: 'Ingliz tili, Rus tili, Sport zali, Tarbiya, Tasviriy san’at, O‘qish, Tarix',
     accentColor: '#059669',
     accentHexNum: 0x10b981,
     wallColorNum: 0xf6fbf8,
@@ -90,6 +93,7 @@ export interface SubjectMeta {
   roomName: string;
   teacherName: string;
   teacherTitle: string;
+  teacherGender: 'boy' | 'girl';
   color: string;
   bgTint: string;
   borderTint: string;
@@ -106,6 +110,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Alifbe xonasi',
     teacherName: 'Ustoz Dilnoza',
     teacherTitle: 'Alifbe o‘qituvchisi',
+    teacherGender: 'girl',
     color: '#E11D48',
     bgTint: '#FFF1F2',
     borderTint: '#FECDD3',
@@ -116,14 +121,30 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     floor: 1,
     minGrade: 2,
     maxGrade: 11,
-    name: "Ona tili va O'qish",
-    roomName: "Ona tili xonasi",
-    teacherName: 'Ustoz Madina',
-    teacherTitle: 'Ona tili va adabiyot o‘qituvchisi',
+    name: 'Ona tili',
+    roomName: 'Ona tili xonasi',
+    teacherName: 'Ustoz Nigora',
+    teacherTitle: 'Ona tili o‘qituvchisi',
+    teacherGender: 'girl',
     color: '#0891B2',
     bgTint: '#ECFEFF',
     borderTint: '#A5F3FC',
     notificationText: 'Hozir Ona tili darsi! Ona tili xonasiga kiring!',
+  },
+  oqish: {
+    id: 'oqish',
+    floor: 2,
+    minGrade: 2,
+    maxGrade: 4,
+    name: "O'qish savodxonligi",
+    roomName: "O'qish savodxonligi",
+    teacherName: 'Ustoz Malika',
+    teacherTitle: "O'qish savodxonligi o‘qituvchisi",
+    teacherGender: 'girl',
+    color: '#D97706',
+    bgTint: '#FFFBEB',
+    borderTint: '#FDE68A',
+    notificationText: "Hozir O'qish savodxonligi darsi! O'qish savodxonligi xonasiga kiring!",
   },
   math: {
     id: 'math',
@@ -134,6 +155,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Matematika xonasi',
     teacherName: 'Ustoz Aziza',
     teacherTitle: 'Matematika o‘qituvchisi',
+    teacherGender: 'girl',
     color: '#2563EB',
     bgTint: '#EFF6FF',
     borderTint: '#BFDBFE',
@@ -148,10 +170,26 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Ingliz tili xonasi',
     teacherName: 'Teacher Malika',
     teacherTitle: 'Ingliz tili o‘qituvchisi',
+    teacherGender: 'girl',
     color: '#16A34A',
     bgTint: '#F0FDF4',
     borderTint: '#BBF7D0',
     notificationText: 'Hozir Ingliz tili darsi! Ingliz tili xonasiga kiring!',
+  },
+  rus_tili: {
+    id: 'rus_tili',
+    floor: 2,
+    minGrade: 2,
+    maxGrade: 11,
+    name: 'Rus tili',
+    roomName: 'Rus tili xonasi',
+    teacherName: 'Ustoz Yelena',
+    teacherTitle: 'Rus tili o‘qituvchisi',
+    teacherGender: 'girl',
+    color: '#4F46E5',
+    bgTint: '#EEF2FF',
+    borderTint: '#C7D2FE',
+    notificationText: 'Hozir Rus tili darsi! Rus tili xonasiga kiring!',
   },
   pe: {
     id: 'pe',
@@ -162,6 +200,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Sport zali',
     teacherName: 'Ustoz Rustam',
     teacherTitle: 'Jismoniy tarbiya o‘qituvchisi',
+    teacherGender: 'boy',
     color: '#0284C7',
     bgTint: '#F0F9FF',
     borderTint: '#BAE6FD',
@@ -176,6 +215,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Tarbiya xonasi',
     teacherName: 'Ustoz Barno',
     teacherTitle: 'Tarbiya fani o‘qituvchisi',
+    teacherGender: 'girl',
     color: '#EC4899',
     bgTint: '#FDF2F8',
     borderTint: '#FBCFE8',
@@ -190,6 +230,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: "Tasviriy san'at xonasi",
     teacherName: 'Ustoz Kamola',
     teacherTitle: "Tasviriy san'at o'qituvchisi",
+    teacherGender: 'girl',
     color: '#9333EA',
     bgTint: '#FAF5FF',
     borderTint: '#E9D5FF',
@@ -204,6 +245,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Tarix xonasi',
     teacherName: 'Ustoz Javohir',
     teacherTitle: 'Tarix fani o‘qituvchisi',
+    teacherGender: 'boy',
     color: '#B45309',
     bgTint: '#FFFBEB',
     borderTint: '#FDE68A',
@@ -218,6 +260,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Informatika xonasi',
     teacherName: 'Ustoz Sardor',
     teacherTitle: 'Informatika o‘qituvchisi',
+    teacherGender: 'boy',
     color: '#7C3AED',
     bgTint: '#F5F3FF',
     borderTint: '#DDD6FE',
@@ -232,6 +275,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Tabiiy fanlar xonasi',
     teacherName: 'Ustoz Nodir',
     teacherTitle: 'Tabiiy fanlar o‘qituvchisi',
+    teacherGender: 'boy',
     color: '#EA580C',
     bgTint: '#FFF7ED',
     borderTint: '#FED7AA',
@@ -246,6 +290,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Texnologiya xonasi',
     teacherName: 'Ustoz Temur',
     teacherTitle: 'Texnologiya fani o‘qituvchisi',
+    teacherGender: 'boy',
     color: '#CA8A04',
     bgTint: '#FEFCE8',
     borderTint: '#FEF08A',
@@ -260,6 +305,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Fizika laboratoriyasi',
     teacherName: 'Ustoz Farrux',
     teacherTitle: 'Fizika o‘qituvchisi',
+    teacherGender: 'boy',
     color: '#0369A1',
     bgTint: '#F0F9FF',
     borderTint: '#BAE6FD',
@@ -274,6 +320,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     roomName: 'Kimyo/Biologiya laboratoriyasi',
     teacherName: 'Ustoz Nilufar',
     teacherTitle: 'Kimyo va biologiya o‘qituvchisi',
+    teacherGender: 'girl',
     color: '#059669',
     bgTint: '#ECFDF5',
     borderTint: '#A7F3D0',
@@ -326,7 +373,7 @@ export const WORLD_ZONES: WorldZone[] = [
     floor: 1,
     minGrade: 2,
     maxGrade: 11,
-    title: "Ona tili va O'qish xonasi",
+    title: 'Ona tili xonasi',
     shortTitle: 'Ona tili',
     color: '#0891B2',
     x: -14.8,
@@ -414,10 +461,25 @@ export const WORLD_ZONES: WorldZone[] = [
     shortTitle: 'Ingliz tili',
     color: '#16A34A',
     x: -14.8,
-    z: -5.4,
+    z: -6.8,
     triggerX: -12.0,
-    triggerZ: -5.4,
-    triggerRadius: 2.75,
+    triggerZ: -6.8,
+    triggerRadius: 2.55,
+    facingAngle: Math.PI / 2,
+  },
+  {
+    id: 'rus_tili',
+    floor: 2,
+    minGrade: 2,
+    maxGrade: 11,
+    title: 'Rus tili xonasi',
+    shortTitle: 'Rus tili',
+    color: '#4F46E5',
+    x: -14.8,
+    z: 0.0,
+    triggerX: -12.0,
+    triggerZ: 0.0,
+    triggerRadius: 2.55,
     facingAngle: Math.PI / 2,
   },
   {
@@ -429,10 +491,10 @@ export const WORLD_ZONES: WorldZone[] = [
     shortTitle: 'Sport zali',
     color: '#0284C7',
     x: -14.8,
-    z: 5.4,
+    z: 6.8,
     triggerX: -12.0,
-    triggerZ: 5.4,
-    triggerRadius: 2.75,
+    triggerZ: 6.8,
+    triggerRadius: 2.55,
     facingAngle: Math.PI / 2,
   },
   {
@@ -462,6 +524,21 @@ export const WORLD_ZONES: WorldZone[] = [
     z: 0.0,
     triggerX: 12.0,
     triggerZ: 0.0,
+    triggerRadius: 2.45,
+    facingAngle: -Math.PI / 2,
+  },
+  {
+    id: 'oqish',
+    floor: 2,
+    minGrade: 2,
+    maxGrade: 4,
+    title: "O'qish savodxonligi",
+    shortTitle: "O'qish",
+    color: '#D97706',
+    x: 14.8,
+    z: 6.8,
+    triggerX: 12.0,
+    triggerZ: 6.8,
     triggerRadius: 2.45,
     facingAngle: -Math.PI / 2,
   },
@@ -1590,6 +1667,137 @@ export interface ArtRound {
   mirrorData?: ArtSymmetryMirrorData;
 }
 
+export type OnaTiliGameType =
+  | 'syllable_split'
+  | 'capital_fix'
+  | 'basket_sort'
+  | 'adjective_pick'
+  | 'verb_tap'
+  | 'punctuation_end';
+
+export interface OnaTiliRound {
+  kind: OnaTiliGameType;
+  prompt: string;
+  fact: string;
+  teacherHint?: string;
+  syllableData?: {
+    mode: 'split' | 'classify';
+    word: string;
+    emoji?: string;
+    syllables?: string[];
+    targetToken?: string;
+    options?: string[];
+    correctAnswer?: string;
+  };
+  capitalData?: {
+    tokens: { text: string; shouldCapitalize: boolean }[];
+  };
+  basketData?: {
+    leftLabel: string;
+    rightLabel: string;
+    items: { word: string; emoji: string; bucket: 'left' | 'right' }[];
+  };
+  adjectiveData?: {
+    emoji: string;
+    noun: string;
+    options: string[];
+    correctAnswer: string;
+  };
+  verbData?: {
+    tokens: string[];
+    correctTokenIndex: number;
+  };
+  punctuationData?: {
+    sentenceWithoutMark: string;
+    correctMark: '.' | '?' | '!';
+  };
+}
+
+export type OqishGameType =
+  | 'proverb_match'
+  | 'story_order'
+  | 'poem_rhyme'
+  | 'comprehension'
+  | 'riddle_chest';
+
+export interface OqishRound {
+  kind: OqishGameType;
+  prompt: string;
+  fact: string;
+  teacherHint?: string;
+  proverbData?: {
+    firstHalf: string;
+    options: string[];
+    correctHalf: string;
+  };
+  storyOrderData?: {
+    storyExcerpt: string;
+    correctSteps: string[];
+  };
+  poemData?: {
+    stanzaLines: string[];
+    options: string[];
+    correctWord: string;
+  };
+  comprehensionData?: {
+    passage: string;
+    question: string;
+    options: string[];
+    correctAnswer: string;
+  };
+  riddleData?: {
+    riddleLines: string[];
+    options: { label: string; emoji: string }[];
+    correctLabel: string;
+  };
+}
+
+export type RusTiliGameType =
+  | 'dialogue_pair'
+  | 'count_numbers'
+  | 'picture_word_match'
+  | 'backpack_pack'
+  | 'color_animal_play';
+
+export interface RusTiliRound {
+  kind: RusTiliGameType;
+  prompt: string;
+  speakRu: string;
+  fact: string;
+  teacherHint?: string;
+  dialogueData?: {
+    mode: 'pair' | 'reply';
+    pairs?: { ru: string; uz: string }[];
+    incomingRu?: string;
+    incomingUz?: string;
+    options?: { ru: string; uz: string }[];
+    correctRu?: string;
+  };
+  countData?: {
+    emoji: string;
+    count: number;
+    itemLabelUz: string;
+    options: { ru: string; num: number }[];
+    correctRu: string;
+  };
+  familyData?: {
+    pairs: { ru: string; uz: string; emoji: string }[];
+  };
+  backpackData?: {
+    targetCategoryLabel: string;
+    items: { ru: string; uz: string; emoji: string; isSchoolItem: boolean }[];
+  };
+  colorAnimalData?: {
+    mode: 'pick' | 'match';
+    visualEmoji?: string;
+    swatchHex?: string;
+    clueUz?: string;
+    options?: { ru: string; uz: string; swatchHex?: string; emoji?: string }[];
+    correctRu?: string;
+    pairs?: { ru: string; uz: string; emoji: string; swatchHex?: string }[];
+  };
+}
+
 export interface LessonPlan {
   subject: SubjectId;
   tier: DifficultyTier;
@@ -1601,10 +1809,13 @@ export interface LessonPlan {
   alifbeGameType?: AlifbeGameType;
   peGameType?: PeGameType;
   artGameType?: ArtGameType;
+  onaTiliGameType?: OnaTiliGameType;
+  oqishGameType?: OqishGameType;
+  rusTiliGameType?: RusTiliGameType;
   topicTitle: string;
   ruleTitle: string;
   explanation: string;
-  /** Clean English audio summary for Web Speech API */
+  /** Clean English/Russian audio summary for Web Speech API */
   speakText?: string;
   /** Clean Uzbek phonetic audio summary for speakUzbek */
   speakUzbek?: string;
@@ -1619,6 +1830,9 @@ export interface LessonPlan {
   scienceRounds?: ScienceRound[];
   peRounds?: PeRound[];
   artRounds?: ArtRound[];
+  onaTiliRounds?: OnaTiliRound[];
+  oqishRounds?: OqishRound[];
+  rusTiliRounds?: RusTiliRound[];
 }
 
 const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
@@ -2361,6 +2575,337 @@ const LESSONS: Record<SubjectId, Record<DifficultyTier, LessonPlan[]>> = {
     ],
   },
   ...EXTRA_SUBJECT_LESSONS,
+  ona_tili: {
+    elementary: [...ONA_TILI_GRADE_2_LESSONS, ...EXTRA_SUBJECT_LESSONS.ona_tili.elementary],
+    middle: [...EXTRA_SUBJECT_LESSONS.ona_tili.middle],
+    high: [...EXTRA_SUBJECT_LESSONS.ona_tili.high],
+  },
+  oqish: {
+    elementary: [
+      ...OQISH_GRADE_2_LESSONS,
+      {
+        subject: 'oqish',
+        tier: 'elementary',
+        oqishGameType: 'comprehension',
+        topicTitle: "Ifodali O'qish, Maqol va Hikoyalar",
+        ruleTitle: 'Matn mazmuni va asosiy g‘oya',
+        explanation:
+          "Boshlang'ich sinfda hikoya, ertak va she'rlarni ifodali o'qib, bosh qahramonlarning xatti-harakatidan to'g'ri xulosa chiqaramiz.",
+        formulaOrRule: 'O‘qish -> Tushunish -> Xulosa va Odob',
+        exampleProblem: '«Kitob — bilim bulog‘i» hikmati nimani anglatadi?',
+        exampleSolution: 'Ko‘p kitob o‘qigan inson bilimli va dono bo‘ladi.',
+        oqishRounds: [
+          {
+            kind: 'proverb_match',
+            prompt: 'Maqolni to‘g‘ri yakunlang:',
+            fact: 'Kitob — insonning eng sadoqatli do‘sti va bilim manbai.',
+            proverbData: {
+              firstHalf: 'Kitob — bilim ...',
+              options: ['bulog‘i.', 'toshidir.', 'soyasi.', 'eshigi.'],
+              correctHalf: 'bulog‘i.',
+            },
+          },
+          {
+            kind: 'comprehension',
+            prompt: 'Matnni o‘qib savolga javob bering:',
+            fact: 'Tabiatga g‘amxo‘rlik qilish har bir o‘quvchining burchidir.',
+            comprehensionData: {
+              passage:
+                'Bahorda sinfdoshlar maktab hovlisiga 10 tup mevali ko‘chat ekishdi va har kuni navbat bilan sug‘orishdi.',
+              question: 'Bolalar ko‘chatlarni nima uchun sug‘orishdi?',
+              options: [
+                'Daraxtlar ko‘karib, soya va meva berishi uchun',
+                'Yo‘lakni ho‘llash uchun',
+                'Qor eritish uchun',
+                'Darsdan chiqish uchun',
+              ],
+              correctAnswer: 'Daraxtlar ko‘karib, soya va meva berishi uchun',
+            },
+          },
+          {
+            kind: 'poem_rhyme',
+            prompt: 'She’rga mos qofiyadosh so‘zni tanlang:',
+            fact: '«kuladi» va «to‘ladi» so‘zlari misralarni ohangdor qiladi.',
+            poemData: {
+              stanzaLines: [
+                'Yurtim uzra tong otib kuladi,',
+                'Qalbimiz quvonchga ___.',
+              ],
+              options: ['to‘ladi', 'qoladi', 'ketadi', 'tugaydi'],
+              correctWord: 'to‘ladi',
+            },
+          },
+          {
+            kind: 'riddle_chest',
+            prompt: 'Xalq topishmog‘ini toping:',
+            fact: 'Qalam — oq qog‘ozga iz qoldirib yozish va chizish vositasi.',
+            riddleData: {
+              riddleLines: ['O‘zi kichik, izi chiziq,', 'Oq dalada yurar qiziq.'],
+              options: [
+                { label: 'Qalam', emoji: '✏️' },
+                { label: 'Olma', emoji: '🍎' },
+                { label: 'Koptok', emoji: '⚽' },
+                { label: 'Soat', emoji: '⏰' },
+              ],
+              correctLabel: 'Qalam',
+            },
+          },
+        ],
+      },
+    ],
+    middle: [],
+    high: [],
+  },
+  rus_tili: {
+    elementary: [
+      ...RUS_TILI_GRADE_2_LESSONS,
+      {
+        subject: 'rus_tili',
+        tier: 'elementary',
+        rusTiliGameType: 'dialogue_pair',
+        topicTitle: 'Повседневный русский язык (Kundalik muloqot)',
+        ruleTitle: 'Salomlashish, fasllar va maktab so‘zlari',
+        explanation:
+          '3–4-sinflarda rus tilida kundalik suhbat, fasllar (Весна, Лето, Осень, Зима) va maktab haqida qisqa gaplar tuzishni mashq qilamiz.',
+        speakText: 'Доброе утро! Я люблю читать книги.',
+        formulaOrRule: 'Доброе утро = Xayrli tong | Я учусь в школе = Men maktabda o‘qiyman',
+        exampleProblem: '«Xayrli tong!» ruscha qanday aytiladi?',
+        exampleSolution: 'Доброе утро!',
+        rusTiliRounds: [
+          {
+            kind: 'dialogue_pair',
+            prompt: 'Kundalik iboralarni juftlang:',
+            speakRu: 'Доброе утро! Спасибо! Пожалуйста!',
+            fact: '«Пожалуйста» — «Marhamat / Arzimaydi» degani.',
+            dialogueData: {
+              mode: 'pair',
+              pairs: [
+                { ru: 'Доброе утро!', uz: 'Xayrli tong!' },
+                { ru: 'Спасибо!', uz: 'Rahmat!' },
+                { ru: 'Пожалуйста!', uz: 'Marhamat!' },
+                { ru: 'Спокойной ночи!', uz: 'Xayrli tun!' },
+              ],
+            },
+          },
+          {
+            kind: 'color_animal_play',
+            prompt: 'Fasllarni ruscha nomlari bilan juftlang:',
+            speakRu: 'Весна, Лето, Осень, Зима',
+            fact: 'Весна — bahor, Лето — yoz, Осень — kuz, Зима — qish.',
+            colorAnimalData: {
+              mode: 'match',
+              pairs: [
+                { ru: 'Весна', uz: 'Bahor', emoji: '🌸' },
+                { ru: 'Лето', uz: 'Yoz', emoji: '☀️' },
+                { ru: 'Осень', uz: 'Kuz', emoji: '🍂' },
+                { ru: 'Зима', uz: 'Qish', emoji: '❄️' },
+              ],
+            },
+          },
+          {
+            kind: 'count_numbers',
+            prompt: 'Yulduzchalarni sanab ruscha sonni tanlang:',
+            speakRu: 'Шесть',
+            fact: '6 — Шесть (Shest).',
+            countData: {
+              emoji: '🌟',
+              count: 6,
+              itemLabelUz: 'yulduzcha',
+              options: [
+                { ru: 'Пять', num: 5 },
+                { ru: 'Шесть', num: 6 },
+                { ru: 'Семь', num: 7 },
+                { ru: 'Восемь', num: 8 },
+              ],
+              correctRu: 'Шесть',
+            },
+          },
+          {
+            kind: 'dialogue_pair',
+            prompt: 'Savolga to‘g‘ri javob bering: «Где ты учишься?» (Qayerda o‘qiysan?)',
+            speakRu: 'Я учусь в школе.',
+            fact: '«Я учусь в школе» — «Men maktabda o‘qiyman».',
+            dialogueData: {
+              mode: 'reply',
+              incomingRu: 'Где ты учишься?',
+              incomingUz: 'Qayerda o‘qiysan?',
+              options: [
+                { ru: 'Я учусь в школе.', uz: 'Men maktabda o‘qiyman.' },
+                { ru: 'Это красный мяч.', uz: 'Bu qizil koptok.' },
+                { ru: 'Спокойной ночи!', uz: 'Xayrli tun!' },
+                { ru: 'У меня есть кот.', uz: 'Mening mushugim bor.' },
+              ],
+              correctRu: 'Я учусь в школе.',
+            },
+          },
+        ],
+      },
+    ],
+    middle: [
+      {
+        subject: 'rus_tili',
+        tier: 'middle',
+        rusTiliGameType: 'dialogue_pair',
+        topicTitle: 'Грамматика и диалоги (Ot jinslari va muloqot)',
+        ruleTitle: 'Мужской, женский va средний род',
+        explanation:
+          "5–8-sinflarda rus tilida otlarning jinsi (он — мой, она — моя, оно — моё) va kundalik muloqot iboralari o'rganiladi.",
+        speakText: 'Мой друг, моя школа, моё окно.',
+        formulaOrRule: 'мой (м.р.) · моя (ж.р.) · моё (ср.р.)',
+        exampleProblem: '«Mening maktabim» ruscha qanday bo‘ladi?',
+        exampleSolution: 'Моя школа (школа — женский род).',
+        rusTiliRounds: [
+          {
+            kind: 'dialogue_pair',
+            prompt: 'So‘z birikmalarini tarjimasi bilan juftlang:',
+            speakRu: 'Мой город, моя страна, моё письмо',
+            fact: '«Город» (м.р.) -> мой, «Страна» (ж.р.) -> моя, «Письмо» (ср.р.) -> моё.',
+            dialogueData: {
+              mode: 'pair',
+              pairs: [
+                { ru: 'Мой город', uz: 'Mening shahrim' },
+                { ru: 'Моя страна', uz: 'Mening mamlakatim' },
+                { ru: 'Моё письмо', uz: 'Mening xatim' },
+                { ru: 'Наши друзья', uz: 'Bizning do‘stlarimiz' },
+              ],
+            },
+          },
+          {
+            kind: 'dialogue_pair',
+            prompt: '«Какой твой любимый предмет?» savoliga mos javobni tanlang:',
+            speakRu: 'Мой любимый предмет — математика.',
+            fact: '«Любимый предмет» — «Sevimli fan».',
+            dialogueData: {
+              mode: 'reply',
+              incomingRu: 'Какой твой любимый предмет?',
+              incomingUz: 'Sevimli faning qaysi?',
+              options: [
+                { ru: 'Мой любимый предмет — математика.', uz: 'Mening sevimli fanim — matematika.' },
+                { ru: 'Сегодня солнечная погода.', uz: 'Bugun quyoshli ob-havo.' },
+                { ru: 'Я живу в Ташкенте.', uz: 'Men Toshkentda yashayman.' },
+                { ru: 'До завтра!', uz: 'Ertagacha!' },
+              ],
+              correctRu: 'Мой любимый предмет — математика.',
+            },
+          },
+          {
+            kind: 'picture_word_match',
+            prompt: 'Maktab va fan atamalarini juftlang:',
+            speakRu: 'Библиотека, Учитель, Урок, Знание',
+            fact: 'Знание — bilim, Библиотека — kutubxona.',
+            familyData: {
+              pairs: [
+                { ru: 'Библиотека', uz: 'Kutubxona', emoji: '🏛️' },
+                { ru: 'Учитель', uz: 'O‘qituvchi', emoji: '👨‍🏫' },
+                { ru: 'Урок', uz: 'Dars', emoji: '📝' },
+                { ru: 'Знание', uz: 'Bilim', emoji: '💡' },
+              ],
+            },
+          },
+          {
+            kind: 'dialogue_pair',
+            prompt: '«Откуда ты приехал?» savoliga mos javob:',
+            speakRu: 'Я из Узбекистана.',
+            fact: '«Я из Узбекистана» — «Men O‘zbekistondanman».',
+            dialogueData: {
+              mode: 'reply',
+              incomingRu: 'Откуда ты?',
+              incomingUz: 'Qayerdansan?',
+              options: [
+                { ru: 'Я из Узбекистана.', uz: 'Men O‘zbekistondanman.' },
+                { ru: 'Это зелёное дерево.', uz: 'Bu yashil daraxt.' },
+                { ru: 'Один, два, три.', uz: 'Bir, ikki, uch.' },
+                { ru: 'Спасибо за помощь!', uz: 'Yordam uchun rahmat!' },
+              ],
+              correctRu: 'Я из Узбекистана.',
+            },
+          },
+        ],
+      },
+    ],
+    high: [
+      {
+        subject: 'rus_tili',
+        tier: 'high',
+        rusTiliGameType: 'dialogue_pair',
+        topicTitle: 'Культура речи и стилистика (Nutq madaniyati)',
+        ruleTitle: 'Akademik va rasmiy muloqot uslubi',
+        explanation:
+          "9–11-sinflarda rus tilida rasmiy-ishbilarmonlik iboralari, murakkab gaplar va ma'naviy-madaniy atamalar mukammallashtiriladi.",
+        speakText: 'Образование открывает путь к успеху и науке.',
+        formulaOrRule: 'Успех (Muvaffaqiyat) · Наука (Fan) · Будущее (Kelajak)',
+        exampleProblem: '«Ilm muvaffaqiyatga yo‘l ochadi» ruscha qanday bo‘ladi?',
+        exampleSolution: 'Знание открывает путь к успеху.',
+        rusTiliRounds: [
+          {
+            kind: 'dialogue_pair',
+            prompt: 'Akademik va madaniy atamalarni juftlang:',
+            speakRu: 'Образование, Искусство, Достижение, Успех',
+            fact: 'Образование — ta’lim, Искусство — san’at, Достижение — yutuq, Успех — muvaffaqiyat.',
+            dialogueData: {
+              mode: 'pair',
+              pairs: [
+                { ru: 'Образование', uz: 'Ta’lim' },
+                { ru: 'Искусство', uz: 'San’at' },
+                { ru: 'Достижение', uz: 'Yutuq' },
+                { ru: 'Успех', uz: 'Muvaffaqiyat' },
+              ],
+            },
+          },
+          {
+            kind: 'dialogue_pair',
+            prompt: 'Rasmiy minnatdorchilik va murojaat javobini tanlang:',
+            speakRu: 'Благодарю вас за внимание!',
+            fact: '«Благодарю вас за внимание!» — rasmiy chiqishlar yakunida aytiladigan hurmat iborasi.',
+            dialogueData: {
+              mode: 'reply',
+              incomingRu: 'Вы отлично выступили с проектом!',
+              incomingUz: 'Loyihani a’lo darajada taqdim etdingiz!',
+              options: [
+                { ru: 'Благодарю вас за внимание и поддержку!', uz: 'E’tiboringiz va qo‘llab-quvvatlashingiz uchun tashakkur!' },
+                { ru: 'У меня есть красный карандаш.', uz: 'Menda qizil qalam bor.' },
+                { ru: 'Сегодня зима.', uz: 'Bugun qish.' },
+                { ru: 'Привет, друг!', uz: 'Salom, do‘st!' },
+              ],
+              correctRu: 'Благодарю вас за внимание и поддержку!',
+            },
+          },
+          {
+            kind: 'picture_word_match',
+            prompt: 'Kasblar va kelajak tushunchalarini juftlang:',
+            speakRu: 'Профессия, Исследование, Технология, Будущее',
+            fact: 'Исследование — tadqiqot, Будущее — kelajak.',
+            familyData: {
+              pairs: [
+                { ru: 'Профессия', uz: 'Kasb', emoji: '💼' },
+                { ru: 'Исследование', uz: 'Tadqiqot', emoji: '🔬' },
+                { ru: 'Технология', uz: 'Texnologiya', emoji: '💻' },
+                { ru: 'Будущее', uz: 'Kelajak', emoji: '🚀' },
+              ],
+            },
+          },
+          {
+            kind: 'dialogue_pair',
+            prompt: '«Какие цели вы ставите на будущее?» savoliga mantiqiy javob:',
+            speakRu: 'Я хочу стать программистом и приносить пользу обществу.',
+            fact: '«Приносить пользу обществу» — «Jamiyatga foyda keltirish».',
+            dialogueData: {
+              mode: 'reply',
+              incomingRu: 'Какие цели вы ставите на будущее?',
+              incomingUz: 'Kelajakda qanday maqsadlaringiz bor?',
+              options: [
+                { ru: 'Я хочу освоить науку и приносить пользу стране.', uz: 'Ilm egallab, yurtga foyda keltirmoqchiman.' },
+                { ru: 'Моя тетрадь на столе.', uz: 'Daftarim stol ustida.' },
+                { ru: 'В саду растут яблоки.', uz: 'Bog‘da olmalar o‘sadi.' },
+                { ru: 'Спокойной ночи!', uz: 'Xayrli tun!' },
+              ],
+              correctRu: 'Я хочу освоить науку и приносить пользу стране.',
+            },
+          },
+        ],
+      },
+    ],
+  },
   art: {
     elementary: [...ART_GRADE_1_LESSONS, ...EXTRA_SUBJECT_LESSONS.art.elementary],
     middle: [...EXTRA_SUBJECT_LESSONS.art.middle],

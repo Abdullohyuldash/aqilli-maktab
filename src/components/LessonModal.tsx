@@ -50,6 +50,7 @@ import {
   soundEngine,
   SpeechState,
   speakEnglish,
+  speakRussian,
   speakUzbek,
   speakUzbekLetter,
   stopSpeaking,
@@ -144,6 +145,11 @@ import {
   StampCollageStage,
   SymmetryMirrorStage,
 } from './ArtGrade1MiniGames';
+import {
+  OnaTiliMiniGame,
+  OqishMiniGame,
+  RusTiliMiniGame,
+} from './Grade2LanguageMiniGames';
 
 interface LessonModalProps {
   lesson: LessonPlan;
@@ -158,27 +164,71 @@ interface LessonModalProps {
 const POINTS_PER_CORRECT = 20;
 const COMPLETION_BONUS = 30;
 
-const BlockyTeacherAvatar: React.FC<{ color: string; speaking?: boolean }> = ({
-  color,
-  speaking = false,
-}) => (
-  <svg viewBox="0 0 80 80" className="w-16 h-16 shrink-0" aria-hidden="true">
-    <rect x="24" y="8" width="32" height="10" rx="3" fill="#2C221E" />
-    <rect x="24" y="14" width="32" height="28" rx="4" fill="#FCD2A2" />
-    <rect x="30" y="24" width="6" height="6" rx="1" fill="#0F172A" />
-    <rect x="44" y="24" width="6" height="6" rx="1" fill="#0F172A" />
-    <rect x="28" y="22" width="10" height="10" rx="2" fill="none" stroke="#1E293B" strokeWidth="2" />
-    <rect x="42" y="22" width="10" height="10" rx="2" fill="none" stroke="#1E293B" strokeWidth="2" />
-    <line x1="38" y1="27" x2="42" y2="27" stroke="#1E293B" strokeWidth="2" />
-    {speaking ? (
-      <rect x="35" y="34" width="10" height="5.5" rx="2.5" fill="#7C2D12" />
-    ) : (
-      <rect x="34" y="35" width="12" height="3" rx="1.5" fill="#7C2D12" />
-    )}
-    <rect x="16" y="45" width="48" height="30" rx="6" fill={color} />
-    <polygon points="40,45 34,55 46,55" fill="#FFFFFF" />
-  </svg>
-);
+const BlockyTeacherAvatar: React.FC<{
+  color: string;
+  speaking?: boolean;
+  gender?: 'boy' | 'girl';
+}> = ({ color, speaking = false, gender = 'boy' }) => {
+  const isFemale = gender === 'girl';
+  return (
+    <svg viewBox="0 0 80 80" className="w-16 h-16 shrink-0" aria-hidden="true">
+      {isFemale ? (
+        <>
+          {/* Back hair & classic teacher chignon bun */}
+          <circle cx="40" cy="11" r="8" fill="#3B2314" />
+          <rect x="33" y="5" width="14" height="3" rx="1.5" fill="#F59E0B" />
+          <rect x="20" y="13" width="40" height="32" rx="7" fill="#3B2314" />
+          {/* Head & soft parted bangs */}
+          <rect x="24" y="14" width="32" height="28" rx="5" fill="#FCD2A2" />
+          <path d="M23 14 Q36 22 44 13 Q52 21 57 14 L57 10 L23 10 Z" fill="#3B2314" />
+          {/* Delicate pearl earrings */}
+          <circle cx="22.5" cy="31" r="2.5" fill="#F59E0B" />
+          <circle cx="57.5" cy="31" r="2.5" fill="#F59E0B" />
+          {/* Eyes + subtle lashes + warm rosy cheeks */}
+          <rect x="30" y="24" width="5.5" height="5.5" rx="1.2" fill="#0F172A" />
+          <rect x="44.5" y="24" width="5.5" height="5.5" rx="1.2" fill="#0F172A" />
+          <line x1="28.5" y1="23.5" x2="31" y2="25" stroke="#0F172A" strokeWidth="1.4" strokeLinecap="round" />
+          <line x1="51.5" y1="23.5" x2="49" y2="25" stroke="#0F172A" strokeWidth="1.4" strokeLinecap="round" />
+          <ellipse cx="29" cy="33" rx="2.8" ry="1.5" fill="#FDA4AF" opacity="0.75" />
+          <ellipse cx="51" cy="33" rx="2.8" ry="1.5" fill="#FDA4AF" opacity="0.75" />
+          {/* Slim rose-burgundy glasses */}
+          <rect x="28" y="22" width="10" height="9.5" rx="2.5" fill="none" stroke="#9D174D" strokeWidth="1.8" />
+          <rect x="42" y="22" width="10" height="9.5" rx="2.5" fill="none" stroke="#9D174D" strokeWidth="1.8" />
+          <line x1="38" y1="26.5" x2="42" y2="26.5" stroke="#9D174D" strokeWidth="1.8" />
+          {/* Warm rose smile */}
+          {speaking ? (
+            <rect x="35" y="34" width="10" height="5.5" rx="2.5" fill="#BE185D" />
+          ) : (
+            <rect x="34" y="35.5" width="12" height="3" rx="1.5" fill="#BE185D" />
+          )}
+          {/* Blazer + cream blouse V-neck + silk scarf & gold brooch */}
+          <rect x="16" y="45" width="48" height="30" rx="7" fill={color} />
+          <polygon points="40,45 31,58 49,58" fill="#FFFFFF" />
+          <polygon points="40,56 35,48 45,48" fill="#FBCFE8" />
+          <circle cx="40" cy="51" r="2.2" fill="#F59E0B" />
+        </>
+      ) : (
+        <>
+          <rect x="24" y="8" width="32" height="10" rx="3" fill="#2C221E" />
+          <rect x="24" y="14" width="32" height="28" rx="4" fill="#FCD2A2" />
+          <rect x="30" y="24" width="6" height="6" rx="1" fill="#0F172A" />
+          <rect x="44" y="24" width="6" height="6" rx="1" fill="#0F172A" />
+          <rect x="28" y="22" width="10" height="10" rx="2" fill="none" stroke="#1E293B" strokeWidth="2" />
+          <rect x="42" y="22" width="10" height="10" rx="2" fill="none" stroke="#1E293B" strokeWidth="2" />
+          <line x1="38" y1="27" x2="42" y2="27" stroke="#1E293B" strokeWidth="2" />
+          {speaking ? (
+            <rect x="35" y="34" width="10" height="5.5" rx="2.5" fill="#7C2D12" />
+          ) : (
+            <rect x="34" y="35" width="12" height="3" rx="1.5" fill="#7C2D12" />
+          )}
+          <rect x="16" y="45" width="48" height="30" rx="6" fill={color} />
+          <polygon points="40,45 34,55 46,55" fill="#FFFFFF" />
+          <polygon points="40,54 38,47 42,47" fill="#DC2626" />
+        </>
+      )}
+    </svg>
+  );
+};
 
 const KaraokeSubtitleText: React.FC<{
   text: string;
@@ -4017,12 +4067,16 @@ export const LessonModal: React.FC<LessonModalProps> = ({
       ? "Aniq o'zbekcha ovoz"
       : speech.mode === 'studio-en'
       ? 'Aniq inglizcha ovoz'
+      : speech.mode === 'studio-ru'
+      ? 'Aniq ruscha ovoz'
       : speech.mode === 'native-uz'
       ? "O'zbekcha ovoz"
       : speech.mode === 'phonetic-uz'
       ? "Aniq o'zbekcha talaffuz"
       : speech.mode === 'native-en'
       ? 'Inglizcha talaffuz'
+      : speech.mode === 'native-ru'
+      ? 'Ruscha talaffuz'
       : speech.mode === 'audio-buffer'
       ? 'Jonli audio'
       : 'Ovozli subtitr';
@@ -4035,6 +4089,9 @@ export const LessonModal: React.FC<LessonModalProps> = ({
     lesson.scienceRounds?.length ??
     lesson.peRounds?.length ??
     lesson.artRounds?.length ??
+    lesson.onaTiliRounds?.length ??
+    lesson.oqishRounds?.length ??
+    lesson.rusTiliRounds?.length ??
     4;
   const isPerfectScore = correctCount >= totalRounds;
   const earnedFromAnswers = correctCount * POINTS_PER_CORRECT;
@@ -4080,7 +4137,11 @@ export const LessonModal: React.FC<LessonModalProps> = ({
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-4 min-w-0">
-                    <BlockyTeacherAvatar color={meta.color} speaking={speech.isSpeaking} />
+                    <BlockyTeacherAvatar
+                      color={meta.color}
+                      speaking={speech.isSpeaking}
+                      gender={meta.teacherGender}
+                    />
                     <div className="min-w-0">
                       <div className="text-base font-display font-bold text-slate-900">
                         {meta.teacherName}
@@ -4107,6 +4168,18 @@ export const LessonModal: React.FC<LessonModalProps> = ({
                       >
                         <Volume2 className="w-4 h-4" />
                         <span>English</span>
+                      </button>
+                    )}
+
+                    {lesson.subject === 'rus_tili' && lesson.speakText && (
+                      <button
+                        type="button"
+                        onClick={() => speakRussian(lesson.speakText!)}
+                        className="px-3.5 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 active:scale-95 text-white font-display font-extrabold text-sm shadow-md border-b-4 border-indigo-700 flex items-center gap-1.5 cursor-pointer transition-transform"
+                        title="Ruscha talaffuzni eshitish"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                        <span>Русский</span>
                       </button>
                     )}
 
@@ -4323,6 +4396,27 @@ export const LessonModal: React.FC<LessonModalProps> = ({
                   <ArtMiniGame
                     rounds={lesson.artRounds}
                     artGameType={lesson.artGameType}
+                    onFinish={handleGameFinish}
+                  />
+                )}
+                {lesson.subject === 'ona_tili' && lesson.onaTiliRounds && (
+                  <OnaTiliMiniGame
+                    rounds={lesson.onaTiliRounds}
+                    accentColor={meta.color}
+                    onFinish={handleGameFinish}
+                  />
+                )}
+                {lesson.subject === 'oqish' && lesson.oqishRounds && (
+                  <OqishMiniGame
+                    rounds={lesson.oqishRounds}
+                    accentColor={meta.color}
+                    onFinish={handleGameFinish}
+                  />
+                )}
+                {lesson.subject === 'rus_tili' && lesson.rusTiliRounds && (
+                  <RusTiliMiniGame
+                    rounds={lesson.rusTiliRounds}
+                    accentColor={meta.color}
                     onFinish={handleGameFinish}
                   />
                 )}

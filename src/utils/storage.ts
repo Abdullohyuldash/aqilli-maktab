@@ -21,8 +21,10 @@ import {
 export const ALL_SUBJECTS: SubjectId[] = [
   'alifbe',
   'ona_tili',
+  'oqish',
   'math',
   'english',
+  'rus_tili',
   'tarbiya',
   'art',
   'tarix',
@@ -37,8 +39,10 @@ export const ALL_SUBJECTS: SubjectId[] = [
 const SUBJECT_GRADE_BOUNDS: Record<SubjectId, [number, number]> = {
   alifbe: [1, 1],
   ona_tili: [2, 11],
+  oqish: [2, 4],
   math: [1, 11],
   english: [1, 11],
+  rus_tili: [2, 11],
   tarbiya: [1, 11],
   art: [1, 7],
   tarix: [5, 11],
