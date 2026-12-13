@@ -345,7 +345,8 @@ export type ZoneId =
   | 'courtyard'
   | 'exit_courtyard'
   | 'library'
-  | 'exit_library';
+  | 'exit_library'
+  | 'cafeteria';
 
 export type TrafficLightPhase = 'red' | 'yellow' | 'green';
 
@@ -473,5 +474,15 @@ export interface LibraryPromptState {
   shelvedCount: number;
   totalBooks: number;
   carryingBook: boolean;
+}
+
+export interface ActiveFoodBuff {
+  id: 'apple' | 'milk' | 'tea_bread' | 'walnut_honey';
+  label: string;
+  emoji: string;
+  speedMultiplier: number;
+  xpMultiplier: number;
+  coinMultiplier: number;
+  expiresAt: number;
 }
 

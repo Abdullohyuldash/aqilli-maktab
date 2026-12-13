@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, ArrowUpDown, Sparkles, Target } from 'lucide-react';
 import {
+  ActiveFoodBuff,
   AvatarEmote,
   AwardDefinition,
   BookHuntHudState,
@@ -57,6 +58,7 @@ import type { TeacherGreetingOutcome } from './components/SchoolNPCs';
 import type { BreakRewardResult } from './components/BreakGamesModal';
 import type { DayStatsSummary } from './components/EndOfDayModal';
 import type { LibraryStory } from './data/libraryStories';
+import type { CafeteriaSnackOption } from './components/CafeteriaModal';
 import { HudOverlay } from './components/HudOverlay';
 import { ConfettiCanvas } from './components/ConfettiCanvas';
 
@@ -116,6 +118,9 @@ const EndOfDayModal = lazy(() =>
 const LibraryBookModal = lazy(() =>
   import('./components/LibraryBookModal').then((m) => ({ default: m.LibraryBookModal }))
 );
+const CafeteriaModal = lazy(() =>
+  import('./components/CafeteriaModal').then((m) => ({ default: m.CafeteriaModal }))
+);
 
 function SchoolLoadingFallback() {
   return (
@@ -167,6 +172,7 @@ export default function App() {
     | { type: 'break_games' }
     | { type: 'end_of_day' }
     | { type: 'library_books' }
+    | { type: 'cafeteria' }
   >({ type: 'none' });
   const [startInspectorOpen, setStartInspectorOpen] = useState(false);
 
@@ -181,6 +187,10 @@ export default function App() {
   const [courtyardTraffic, setCourtyardTraffic] = useState<CourtyardTrafficState | null>(null);
   const [courtyardActionToken, setCourtyardActionToken] = useState(0);
   const [dayStats, setDayStats] = useState<DayStatsSummary>({ lessons: 0, coins: 0, xp: 0 });
+  const [activeBuff, setActiveBuff] = useState<ActiveFoodBuff | null>(null);
+  const [nearHandwashingSink, setNearHandwashingSink] = useState(false);
+  const [sinkTriggerToken, setSinkTriggerToken] = useState(0);
+  const lastHandWashAtRef = useRef<number>(0);
   const lastCrosswalkRewardAtRef = useRef<number>(0);
   const lastLibraryQuestRewardAtRef = useRef<number>(0);
   const [gymFreeMode, setGymFreeMode] = useState(false);
@@ -253,6 +263,20 @@ export default function App() {
       if (gymConfettiTimerRef.current !== null) window.clearTimeout(gymConfettiTimerRef.current);
     };
   }, []);
+
+  // Automatically clear timed healthy food buff once it expires
+  useEffect(() => {
+    if (!activeBuff) return;
+    const remaining = activeBuff.expiresAt - Date.now();
+    if (remaining <= 0) {
+      setActiveBuff(null);
+      return;
+    }
+    const timerId = window.setTimeout(() => {
+      setActiveBuff(null);
+    }, remaining + 50);
+    return () => window.clearTimeout(timerId);
+  }, [activeBuff]);
 
   const showGamificationToast = useCallback(
     (toast: { title: string; subtitle: string; tone: 'level' | 'quest' }) => {
@@ -609,6 +633,9 @@ export default function App() {
         enterLibrary();
       } else if (zone === 'exit_library') {
         exitLibrary();
+      } else if (zone === 'cafeteria') {
+        soundEngine.playEquip();
+        setActiveModal({ type: 'cafeteria' });
       } else if (zone in SUBJECT_META) {
         soundEngine.playEquip();
         setActiveModal({ type: 'lesson', subject: zone as SubjectId });
@@ -741,7 +768,12 @@ export default function App() {
     setLibraryActionToken((t) => t + 1);
   }, [isPaused, inLibrary]);
 
-  // Press 'E' keyboard shortcut for 3D Gym, courtyard svetofor, Kutubxona actions, Ustoz salom, trash, book pickup, or Wall Poster
+  const handleTriggerWashHands = useCallback(() => {
+    if (isPaused || inGym || inCourtyard || inLibrary || !nearHandwashingSink) return;
+    setSinkTriggerToken((t) => t + 1);
+  }, [isPaused, inGym, inCourtyard, inLibrary, nearHandwashingSink]);
+
+  // Press 'E' keyboard shortcut for 3D Gym, courtyard svetofor, Kutubxona actions, Ustoz salom, trash, book pickup, sink, or Wall Poster
   useEffect(() => {
     const canRequestTraffic = Boolean(
       inCourtyard && courtyardTraffic?.nearRequestPost && courtyardTraffic?.canRequestGreen
@@ -757,6 +789,7 @@ export default function App() {
         !teacherGreetingPrompt &&
         !canTriggerTrashAction &&
         !canCollectBook &&
+        !nearHandwashingSink &&
         !nearbyPosterSubject)
     ) {
       return;
@@ -789,6 +822,8 @@ export default function App() {
         handlePickupTrash();
       } else if (canCollectBook) {
         handleCollectBook();
+      } else if (nearHandwashingSink) {
+        handleTriggerWashHands();
       } else if (nearbyPosterSubject) {
         handleOpenInspectPoster(nearbyPosterSubject);
       }
@@ -807,12 +842,14 @@ export default function App() {
     teacherGreetingPrompt,
     canTriggerTrashAction,
     canCollectBook,
+    nearHandwashingSink,
     nearbyPosterSubject,
     handleTriggerLibraryAction,
     handleRequestCourtyardGreen,
     handleGreetTeacher,
     handlePickupTrash,
     handleCollectBook,
+    handleTriggerWashHands,
     handleOpenInspectPoster,
     handleCloseInspectPoster,
   ]);
@@ -1057,8 +1094,11 @@ export default function App() {
   const handleCompleteLesson = useCallback(
     (subject: SubjectId, earnedCoins: number, correctSteps = 1, totalSteps = 1) => {
       let completedQuestTitle: string | null = null;
-      const gainedXp = subject === 'pe' ? 40 : 35;
-      addDayStats({ lessons: 1, coins: earnedCoins, xp: gainedXp });
+      const baseXp = subject === 'pe' ? 40 : 35;
+      const liveBuff = activeBuff && Date.now() < activeBuff.expiresAt ? activeBuff : null;
+      const finalCoins = liveBuff ? Math.round(earnedCoins * liveBuff.coinMultiplier) : earnedCoins;
+      const gainedXp = liveBuff ? Math.round(baseXp * liveBuff.xpMultiplier) : baseXp;
+      addDayStats({ lessons: 1, coins: finalCoins, xp: gainedXp });
       const safeTotal = Math.max(1, Math.floor(totalSteps));
       const safeCorrect = Math.max(0, Math.min(safeTotal, Math.floor(correctSteps)));
 
@@ -1104,7 +1144,7 @@ export default function App() {
         const bonusCoins = newlyEarned.reduce((sum, a) => sum + a.rewardCoins, 0);
         const updated: PlayerProfile = {
           ...synced,
-          coins: synced.coins + earnedCoins + bonusCoins,
+          coins: synced.coins + finalCoins + bonusCoins,
           xp: synced.xp + gainedXp,
           dailyQuests: nextQuests,
           completedLessons: synced.completedLessons + 1,
@@ -1114,7 +1154,7 @@ export default function App() {
             lessons: 1,
             correct: safeCorrect,
             wrong: Math.max(0, safeTotal - safeCorrect),
-            coinsEarned: earnedCoins + bonusCoins,
+            coinsEarned: finalCoins + bonusCoins,
           }),
           stats: nextStats,
           unlockedAwards:
@@ -1134,7 +1174,7 @@ export default function App() {
         });
       }
     },
-    [addDayStats, showGamificationToast]
+    [activeBuff, addDayStats, showGamificationToast]
   );
 
   const handleLockerAttemptSchoolUniform = useCallback(() => {
@@ -1544,8 +1584,11 @@ export default function App() {
         finishedSubject === 'rus_tili' ||
         finishedSubject === 'tarix');
     const countsForSport = isGreat && finishedSubject === 'pe';
-    const gainedXp = 35 + (isPerfect ? 15 : 0);
-    addDayStats({ lessons: 1, coins: earnedCoins, xp: gainedXp });
+    const baseXp = 35 + (isPerfect ? 15 : 0);
+    const liveBuff = activeBuff && Date.now() < activeBuff.expiresAt ? activeBuff : null;
+    const finalCoins = liveBuff ? Math.round(earnedCoins * liveBuff.coinMultiplier) : earnedCoins;
+    const gainedXp = liveBuff ? Math.round(baseXp * liveBuff.xpMultiplier) : baseXp;
+    addDayStats({ lessons: 1, coins: finalCoins, xp: gainedXp });
 
     let completedQuestTitle: string | null = null;
     setProfile((prev) => {
@@ -1576,7 +1619,7 @@ export default function App() {
 
       const updated: PlayerProfile = {
         ...synced,
-        coins: synced.coins + earnedCoins + bonusCoins,
+        coins: synced.coins + finalCoins + bonusCoins,
         xp: synced.xp + gainedXp,
         dailyQuests: nextQuests,
         completedLessons: synced.completedLessons + 1,
@@ -1596,7 +1639,7 @@ export default function App() {
           lessons: 1,
           correct: safeCorrect,
           wrong: Math.max(0, safeTotal - safeCorrect),
-          coinsEarned: earnedCoins + bonusCoins,
+          coinsEarned: finalCoins + bonusCoins,
         }),
         activeSubjectIndex: finishedWasActive
           ? (synced.activeSubjectIndex + 1) % getSubjectOrderForGrade(synced.grade).length
@@ -1715,6 +1758,75 @@ export default function App() {
       };
     });
   };
+
+  const handleWashHands = useCallback(() => {
+    const now = Date.now();
+    if (now - lastHandWashAtRef.current < 120_000) {
+      soundEngine.playEquip();
+      showEthicsToast({
+        kind: 'reward',
+        deltaCoins: 0,
+        title: "🧼 Qo'llaringiz allaqachon toza!",
+        subtitle: "Birozdan so'ng yana yuvib tozalik bonusi olishingiz mumkin.",
+      });
+      return;
+    }
+    lastHandWashAtRef.current = now;
+    soundEngine.playTrashCollect();
+    addDayStats({ coins: 5, xp: 5 });
+    setProfile((prev) => {
+      const synced = syncProfileDailyState(prev);
+      const updated: PlayerProfile = {
+        ...synced,
+        coins: synced.coins + 5,
+        xp: synced.xp + 5,
+        dailyHistory: recordDailyHistory(synced.dailyHistory, { coinsEarned: 5 }),
+      };
+      saveProfile(updated);
+      return updated;
+    });
+    showEthicsToast({
+      kind: 'reward',
+      deltaCoins: 5,
+      title: "+5 tanga · +5 XP · Qo'llar yuvildi!",
+      subtitle: "🧼 Barakalla! Toza qo'llar — sog'liq garovi!",
+    });
+  }, [addDayStats, showEthicsToast]);
+
+  const handlePurchaseSnack = useCallback(
+    (snack: CafeteriaSnackOption) => {
+      if (!DEV_UNLIMITED_COINS && profile.coins < snack.price) {
+        soundEngine.playGreetingWarning();
+        return;
+      }
+      soundEngine.playPurchase();
+      setProfile((prev) => {
+        const updated: PlayerProfile = {
+          ...prev,
+          coins: DEV_UNLIMITED_COINS ? Math.max(999999, prev.coins) : prev.coins - snack.price,
+        };
+        saveProfile(updated);
+        return updated;
+      });
+      setActiveBuff({
+        id: snack.id,
+        label: snack.shortHudLabel,
+        emoji: snack.emoji,
+        speedMultiplier: snack.speedMultiplier,
+        xpMultiplier: snack.xpMultiplier,
+        coinMultiplier: snack.coinMultiplier,
+        expiresAt: Date.now() + snack.durationMinutes * 60_000,
+      });
+      closeModalAndNudge();
+      showEthicsToast({
+        kind: 'reward',
+        deltaCoins: 0,
+        title: `😋 Yoqimli ishtaha! ${snack.emoji} ${snack.name}`,
+        subtitle: `${snack.buffLabel} (${snack.durationMinutes} daqiqa faol)`,
+      });
+    },
+    [profile.coins, closeModalAndNudge, showEthicsToast]
+  );
 
   const handleToggleEquip = (item: ShopItem) => {
     const genderAllowed =
@@ -1851,6 +1963,10 @@ export default function App() {
           }}
           onLibraryShelveComplete={handleLibraryShelveComplete}
           onLibraryQuietViolation={handleLibraryQuietViolation}
+          speedMultiplier={activeBuff && activeBuff.expiresAt > Date.now() ? activeBuff.speedMultiplier : 1}
+          sinkTriggerToken={sinkTriggerToken}
+          onSinkPromptChange={setNearHandwashingSink}
+          onWashHands={handleWashHands}
           onGymSnapshot={handleGymSnapshot}
           onGymPlayerEmote={(emote, dur) => setActiveEmote(dur ? emote : null)}
           onEmoteEnded={() => {
@@ -1914,6 +2030,8 @@ export default function App() {
           inLibrary={inLibrary}
           libraryPrompt={isPaused ? null : libraryPrompt}
           gameDay={Math.max(1, profile.gameDay ?? 1)}
+          activeBuff={activeBuff}
+          nearHandwashingSink={isPaused ? false : nearHandwashingSink}
           virtualControlsRef={virtualControlsRef}
           onToggleMute={handleToggleMute}
           onOpenSchedule={() => {
@@ -1985,6 +2103,7 @@ export default function App() {
             soundEngine.playEquip();
             setActiveModal({ type: 'library_books' });
           }}
+          onWashHands={handleTriggerWashHands}
         />
       )}
 
@@ -2208,6 +2327,8 @@ export default function App() {
               setInCourtyard(false);
               setInLibrary(false);
               setLibraryPrompt(null);
+              setNearHandwashingSink(false);
+              setActiveBuff(null);
               setCourtyardStreetSpawn(false);
               setCourtyardTraffic(null);
               setGymFreeMode(false);
@@ -2223,6 +2344,18 @@ export default function App() {
               setScreen('start');
             }}
             onClose={() => setActiveModal({ type: 'none' })}
+          />
+        </Suspense>
+      )}
+
+      {/* Maktab Bufeti (Healthy Cafeteria Menu) Modal */}
+      {activeModal.type === 'cafeteria' && (
+        <Suspense fallback={<ModalLoadingFallback />}>
+          <CafeteriaModal
+            coins={profile.coins}
+            activeBuff={activeBuff}
+            onPurchase={handlePurchaseSnack}
+            onClose={closeModalAndNudge}
           />
         </Suspense>
       )}

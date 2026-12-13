@@ -13,6 +13,7 @@ import {
   CalendarDays,
   Coins,
   DoorOpen,
+  Droplets,
   Eye,
   Flame,
   Gamepad2,
@@ -38,6 +39,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  ActiveFoodBuff,
   AvatarEmote,
   BookHuntHudState,
   CourtyardTrafficState,
@@ -93,6 +95,8 @@ interface HudOverlayProps {
   inLibrary?: boolean;
   libraryPrompt?: LibraryPromptState | null;
   gameDay?: number;
+  activeBuff?: ActiveFoodBuff | null;
+  nearHandwashingSink?: boolean;
   virtualControlsRef: React.MutableRefObject<VirtualControlsState>;
   onToggleMute: () => void;
   onOpenSchedule: () => void;
@@ -118,6 +122,7 @@ interface HudOverlayProps {
   onExitLibrary?: () => void;
   onLibraryAction?: () => void;
   onOpenLibraryBooks?: () => void;
+  onWashHands?: () => void;
 }
 
 export const HudOverlay: React.FC<HudOverlayProps> = ({
@@ -142,6 +147,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   inLibrary = false,
   libraryPrompt = null,
   gameDay = 1,
+  activeBuff = null,
+  nearHandwashingSink = false,
   virtualControlsRef,
   onToggleMute,
   onOpenSchedule,
@@ -167,14 +174,25 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   onExitLibrary,
   onLibraryAction,
   onOpenLibraryBooks,
+  onWashHands,
 }) => {
   const [emotesOpen, setEmotesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileHovered, setProfileHovered] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [buffNowMs, setBuffNowMs] = useState(() => Date.now());
   const emoteMenuRef = useRef<HTMLDivElement | null>(null);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const quickMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!activeBuff) return;
+    setBuffNowMs(Date.now());
+    const id = window.setInterval(() => setBuffNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [activeBuff]);
+
+  const buffRemainingMs = activeBuff ? Math.max(0, activeBuff.expiresAt - buffNowMs) : 0;
 
   useEffect(() => {
     if (isPaused) {
@@ -575,6 +593,31 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           <div className="font-display font-bold text-white truncate">{nearbyComingSoon.title}</div>
           <div className="text-amber-200 font-medium">Bu xona tez orada ochiladi!</div>
         </div>
+      </div>
+    ) : nearHandwashingSink && !isPaused ? (
+      <div
+        {...hudGuardProps}
+        role="dialog"
+        aria-label="Qo'lni yuvish"
+        className="pointer-events-auto mx-auto bg-white border-2 border-sky-500 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center justify-between gap-2.5 sm:gap-3 w-full max-w-sm sm:max-w-md"
+      >
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-sky-700 flex items-center gap-1.5">
+            <Droplets className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Qo&apos;l yuvish chashmasi</span>
+          </div>
+          <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
+            E — Qo&apos;lni yuvish (Tozalik bonusi)
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onWashHands}
+          className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+        >
+          <Droplets className="w-4 h-4 shrink-0" />
+          <span>Yuvish (E)</span>
+        </button>
       </div>
     ) : nearbyPoster ? (
       <div
@@ -1334,6 +1377,23 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             </div>
           )}
         </div>
+
+        {/* Active Healthy Food Buff Live Countdown Pill */}
+        {activeBuff && buffRemainingMs > 0 && (
+          <div
+            {...hudGuardProps}
+            role="status"
+            aria-live="polite"
+            className="pointer-events-auto bg-orange-950/90 border border-orange-400 text-white rounded-full px-3.5 py-1.5 shadow-lg flex items-center gap-2 text-xs font-display font-bold"
+          >
+            <span className="text-sm leading-none">{activeBuff.emoji}</span>
+            <span className="whitespace-nowrap">{activeBuff.label}</span>
+            <span className="text-orange-300/80">·</span>
+            <span className="font-mono-num text-amber-200 whitespace-nowrap">
+              {formatCooldownMmSs(buffRemainingMs)}
+            </span>
+          </div>
+        )}
 
         {/* Active 3D Book Hunt Live Timer & Counter Pill */}
         {bookHuntState.active && (

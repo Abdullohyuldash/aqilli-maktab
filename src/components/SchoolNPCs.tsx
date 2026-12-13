@@ -111,7 +111,8 @@ function getFloorDoors(fl: FloorNumber, gr: number): DoorWaypoint[] {
         z.id !== 'schedule' &&
         z.id !== 'leaderboard' &&
         z.id !== 'courtyard' &&
-        z.id !== 'library'
+        z.id !== 'library' &&
+        z.id !== 'cafeteria'
     )
     .map((z) => zoneToDoorWaypoint(z));
 }

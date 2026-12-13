@@ -65,6 +65,7 @@ export interface SchoolWorldHandle {
   colliders: ColliderBox[];
   trashBins: TrashBinHandle[];
   posters: SchoolWallPosterHandle[];
+  handwashingSink?: { triggerX: number; triggerZ: number; triggerRadius: number };
   getActiveTrash: () => ActiveFloorTrash | null;
   spawnRandomTrash: (playerPos?: { x: number; z: number }) => ActiveFloorTrash;
   clearActiveTrash: () => void;
@@ -1211,6 +1212,425 @@ export function buildSchoolWorld(
     group.add(libraryDisc);
   }
 
+  // =========================================================================
+  // FLOOR 1 EAST-SOUTH MAKTAB BUFETI & QO'L YUVISH CHASHMASI
+  // =========================================================================
+  let cafeteriaRing: THREE.Mesh | null = null;
+  let cafeteriaDisc: THREE.Mesh | null = null;
+  let cafeteriaWaveArm: THREE.Group | null = null;
+  let sinkRing: THREE.Mesh | null = null;
+  let sinkDisc: THREE.Mesh | null = null;
+  let handwashingSink: { triggerX: number; triggerZ: number; triggerRadius: number } | undefined;
+
+  if (floor === 1) {
+    const cafeteriaZone = floorZones.find((z) => z.id === 'cafeteria');
+    const cCenterZ = cafeteriaZone?.z ?? 6.8;
+    const cTriggerX = cafeteriaZone?.triggerX ?? 11.8;
+    const cTriggerZ = cafeteriaZone?.triggerZ ?? 6.8;
+
+    const cafeGroup = new THREE.Group();
+    cafeGroup.position.set(HALL_W / 2 - 1.0, 0, cCenterZ);
+    cafeGroup.rotation.y = -Math.PI / 2;
+    group.add(cafeGroup);
+
+    const cafeWoodMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.48, metalness: 0.06 })
+    );
+    const cafeOrangeMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.36, metalness: 0.12 })
+    );
+    const cafeWarmWoodMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.44, metalness: 0.1 })
+    );
+    const cafeChromeMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.78 })
+    );
+    const cafeGlassMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0xe0f2fe,
+        roughness: 0.12,
+        metalness: 0.15,
+        transparent: true,
+        opacity: 0.36,
+      })
+    );
+
+    // Base counter & front decorative slats
+    const cafeCounterBase = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(4.2, 1.14, 1.32)),
+      cafeWoodMat
+    );
+    cafeCounterBase.position.set(0, 0.57, 0.25);
+    cafeCounterBase.castShadow = castShadow;
+    cafeCounterBase.receiveShadow = true;
+    cafeGroup.add(cafeCounterBase);
+
+    const cafeFrontApron = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(4.0, 0.22, 0.08)),
+      cafeOrangeMat
+    );
+    cafeFrontApron.position.set(0, 0.94, 0.92);
+    cafeGroup.add(cafeFrontApron);
+
+    const cafeCounterTop = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(4.42, 0.14, 1.54)),
+      cafeWarmWoodMat
+    );
+    cafeCounterTop.position.set(0, 1.2, 0.26);
+    cafeCounterTop.castShadow = castShadow;
+    cafeGroup.add(cafeCounterTop);
+
+    // Side pillars & top canopy
+    [-1.95, 1.95].forEach((px) => {
+      const pillar = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(0.24, 3.65, 0.24)),
+        cafeWarmWoodMat
+      );
+      pillar.position.set(px, 1.82, 0.78);
+      pillar.castShadow = castShadow;
+      cafeGroup.add(pillar);
+    });
+
+    const cafeCanopy = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(4.6, 0.24, 2.0)),
+      cafeOrangeMat
+    );
+    cafeCanopy.position.set(0, 3.65, 0.35);
+    cafeCanopy.rotation.x = 0.16;
+    cafeCanopy.castShadow = castShadow;
+    cafeGroup.add(cafeCanopy);
+
+    const cafeSignTex = trackTex(
+      createSignboardTexture('MAKTAB BUFETI', '', '#EA580C', maxAnisotropy)
+    );
+    const cafeSign = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(4.2, 1.02, 0.2)),
+      trackMat(new THREE.MeshStandardMaterial({ map: cafeSignTex, roughness: 0.34, metalness: 0.06 }))
+    );
+    cafeSign.position.set(0, 4.35, 0.45);
+    cafeSign.castShadow = castShadow;
+    cafeGroup.add(cafeSign);
+
+    // Glass display case on the counter filled with healthy food 3D props
+    const vitrineFrameMat = cafeChromeMat;
+    const vitrineBox = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(2.36, 0.72, 0.86)),
+      cafeGlassMat
+    );
+    vitrineBox.position.set(0.65, 1.63, 0.34);
+    cafeGroup.add(vitrineBox);
+
+    [-0.5, 1.8].forEach((vx) => {
+      [-0.08, 0.76].forEach((vz) => {
+        const post = new THREE.Mesh(
+          trackGeo(new THREE.BoxGeometry(0.05, 0.74, 0.05)),
+          vitrineFrameMat
+        );
+        post.position.set(vx, 1.63, vz);
+        cafeGroup.add(post);
+      });
+    });
+
+    // 3D Healthy Apples (left side of vitrine)
+    const appleRedMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.32 }));
+    const stemMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 }));
+    const leafMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 }));
+    const plateMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }));
+
+    const applePlate = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.32, 0.26, 0.04, 16)), plateMat);
+    applePlate.position.set(-0.08, 1.29, 0.36);
+    cafeGroup.add(applePlate);
+
+    [
+      [-0.16, 1.39, 0.32],
+      [-0.01, 1.39, 0.42],
+      [-0.08, 1.48, 0.35],
+    ].forEach(([ax, ay, az]) => {
+      const apple = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.085, 10, 10)), appleRedMat);
+      apple.position.set(ax, ay, az);
+      cafeGroup.add(apple);
+      const stem = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 6)), stemMat);
+      stem.position.set(ax, ay + 0.09, az);
+      cafeGroup.add(stem);
+      const leaf = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.05, 0.015, 0.03)), leafMat);
+      leaf.position.set(ax + 0.03, ay + 0.1, az);
+      leaf.rotation.z = 0.3;
+      cafeGroup.add(leaf);
+    });
+
+    // 3D Milk Cartons (center of vitrine)
+    const milkWhiteMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
+    const milkBlueMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 }));
+    [-0.12, 0.12].forEach((offset) => {
+      const mx = 0.58 + offset;
+      const carton = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.16, 0.28, 0.16)), milkWhiteMat);
+      carton.position.set(mx, 1.41, 0.36);
+      cafeGroup.add(carton);
+      const band = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.166, 0.1, 0.166)), milkBlueMat);
+      band.position.set(mx, 1.41, 0.36);
+      cafeGroup.add(band);
+      const top = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.11, 0.08, 4)), milkBlueMat);
+      top.rotation.y = Math.PI / 4;
+      top.position.set(mx, 1.59, 0.36);
+      cafeGroup.add(top);
+    });
+
+    // 3D Honey Jar & Bread/Teapot tray (right side of vitrine + counter)
+    const honeyMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.18, metalness: 0.1 })
+    );
+    const honeyJar = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.24, 12)), honeyMat);
+    honeyJar.position.set(1.16, 1.4, 0.34);
+    cafeGroup.add(honeyJar);
+    const jarLid = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.115, 0.115, 0.05, 12)), cafeWoodMat);
+    jarLid.position.set(1.16, 1.54, 0.34);
+    cafeGroup.add(jarLid);
+
+    const teaTray = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, 0.04, 0.52)), cafeWarmWoodMat);
+    teaTray.position.set(-1.15, 1.29, 0.36);
+    cafeGroup.add(teaTray);
+    const teapotMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.25 }));
+    const teapot = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.14, 12, 10)), teapotMat);
+    teapot.position.set(-1.26, 1.42, 0.34);
+    cafeGroup.add(teapot);
+    const breadMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.72 }));
+    const bread = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 14)), breadMat);
+    bread.position.set(-0.96, 1.34, 0.4);
+    cafeGroup.add(bread);
+
+    // Friendly Buffet Lady / Chef NPC behind the counter
+    const chefNpc = new THREE.Group();
+    chefNpc.position.set(-0.15, 0.12, -0.56);
+    const chefSkinMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfcd2a2, roughness: 0.55 }));
+    const chefCoatMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.52 }));
+    const chefApronMat = cafeOrangeMat;
+    const chefHairMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.72 }));
+
+    const chefTorso = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.82, 0.94, 0.46)), chefCoatMat);
+    chefTorso.position.y = 1.38;
+    chefNpc.add(chefTorso);
+
+    const chefApron = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.7, 0.78, 0.06)), chefApronMat);
+    chefApron.position.set(0, 1.32, 0.25);
+    chefNpc.add(chefApron);
+
+    const chefHead = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.64, 0.62, 0.62)), chefSkinMat);
+    chefHead.position.y = 2.2;
+    chefNpc.add(chefHead);
+
+    const chefHair = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.68, 0.26, 0.66)), chefHairMat);
+    chefHair.position.set(0, 2.42, -0.05);
+    chefNpc.add(chefHair);
+
+    const chefHatBrim = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.36, 0.36, 0.16, 14)),
+      chefCoatMat
+    );
+    chefHatBrim.position.y = 2.58;
+    chefNpc.add(chefHatBrim);
+
+    const chefHatPuff = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.38, 12, 10)), chefCoatMat);
+    chefHatPuff.position.y = 2.74;
+    cafeGroup.add(chefNpc);
+    chefNpc.add(chefHatPuff);
+
+    const chefLeftArm = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.26, 0.72, 0.26)), chefCoatMat);
+    chefLeftArm.position.set(-0.56, 1.42, 0);
+    chefNpc.add(chefLeftArm);
+
+    cafeteriaWaveArm = new THREE.Group();
+    cafeteriaWaveArm.position.set(0.56, 1.76, 0);
+    const chefRightArmMesh = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.26, 0.74, 0.26)),
+      chefCoatMat
+    );
+    chefRightArmMesh.position.y = -0.32;
+    cafeteriaWaveArm.add(chefRightArmMesh);
+    chefNpc.add(cafeteriaWaveArm);
+
+    // Cafeteria trigger ring & glow disc
+    cafeteriaRing = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.75, 0.12, 12, 42)),
+      trackMat(
+        new THREE.MeshStandardMaterial({
+          color: 0xea580c,
+          emissive: 0xea580c,
+          emissiveIntensity: 0.45,
+          roughness: 0.25,
+          metalness: 0.25,
+        })
+      )
+    );
+    cafeteriaRing.rotation.x = Math.PI / 2;
+    cafeteriaRing.position.set(cTriggerX, 0.085, cTriggerZ);
+    group.add(cafeteriaRing);
+
+    cafeteriaDisc = new THREE.Mesh(
+      trackGeo(new THREE.CircleGeometry(1.68, 36)),
+      trackMat(
+        new THREE.MeshBasicMaterial({
+          color: 0xf97316,
+          transparent: true,
+          opacity: 0.16,
+          depthWrite: false,
+        })
+      )
+    );
+    cafeteriaDisc.rotation.x = -Math.PI / 2;
+    cafeteriaDisc.position.set(cTriggerX, 0.03, cTriggerZ);
+    group.add(cafeteriaDisc);
+
+    colliders.push({
+      minX: 12.9,
+      maxX: 15.0,
+      minZ: cCenterZ - 2.3,
+      maxZ: cCenterZ + 2.2,
+    });
+
+    // =========================================================================
+    // 3D HANDWASHING SINK ("Qo'l yuvish chashmasi") BESIDE THE CAFETERIA
+    // =========================================================================
+    const sinkZ = 9.85;
+    const sinkGroup = new THREE.Group();
+    sinkGroup.position.set(HALL_W / 2 - 0.65, 0, sinkZ);
+    sinkGroup.rotation.y = -Math.PI / 2;
+    group.add(sinkGroup);
+
+    const sinkCeramicMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0.08 })
+    );
+    const sinkTileMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.32, metalness: 0.08 })
+    );
+    const sinkWaterMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.22,
+        roughness: 0.12,
+        transparent: true,
+        opacity: 0.8,
+      })
+    );
+    const sinkSoapMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.3 })
+    );
+
+    const sinkCabinet = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(1.18, 0.86, 0.78)),
+      sinkTileMat
+    );
+    sinkCabinet.position.set(0, 0.43, 0);
+    sinkCabinet.castShadow = castShadow;
+    sinkCabinet.receiveShadow = true;
+    sinkGroup.add(sinkCabinet);
+
+    const sinkBacksplash = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(1.22, 0.62, 0.12)),
+      sinkTileMat
+    );
+    sinkBacksplash.position.set(0, 1.18, -0.34);
+    sinkGroup.add(sinkBacksplash);
+
+    const sinkBasinRim = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(1.26, 0.14, 0.86)),
+      sinkCeramicMat
+    );
+    sinkBasinRim.position.set(0, 0.92, 0.02);
+    sinkBasinRim.castShadow = castShadow;
+    sinkGroup.add(sinkBasinRim);
+
+    const sinkWaterPool = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.86, 0.04, 0.52)),
+      sinkWaterMat
+    );
+    sinkWaterPool.position.set(0, 0.985, 0.05);
+    sinkGroup.add(sinkWaterPool);
+
+    // Chrome faucet neck & spout
+    const faucetStem = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.04, 0.045, 0.34, 10)),
+      cafeChromeMat
+    );
+    faucetStem.position.set(0, 1.14, -0.22);
+    sinkGroup.add(faucetStem);
+
+    const faucetSpout = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.06, 0.06, 0.24)),
+      cafeChromeMat
+    );
+    faucetSpout.position.set(0, 1.3, -0.12);
+    sinkGroup.add(faucetSpout);
+
+    const faucetTip = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.028, 0.024, 0.08, 8)),
+      cafeChromeMat
+    );
+    faucetTip.position.set(0, 1.25, -0.02);
+    sinkGroup.add(faucetTip);
+
+    // Soap dispenser & blue hand towel
+    const soapBottle = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.065, 0.07, 0.18, 10)),
+      sinkSoapMat
+    );
+    soapBottle.position.set(0.42, 1.08, -0.18);
+    sinkGroup.add(soapBottle);
+
+    const soapPump = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.03, 0.07, 0.08)),
+      sinkCeramicMat
+    );
+    soapPump.position.set(0.42, 1.19, -0.16);
+    sinkGroup.add(soapPump);
+
+    const towelMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.78 }));
+    const towelMesh = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.32, 0.36, 0.06)), towelMat);
+    towelMesh.position.set(-0.46, 0.64, 0.42);
+    sinkGroup.add(towelMesh);
+
+    const sinkTriggerX = 12.6;
+    const sinkTriggerZ = sinkZ;
+    handwashingSink = { triggerX: sinkTriggerX, triggerZ: sinkTriggerZ, triggerRadius: 2.1 };
+
+    sinkRing = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.18, 0.09, 10, 32)),
+      trackMat(
+        new THREE.MeshStandardMaterial({
+          color: 0x0ea5e9,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.45,
+          roughness: 0.25,
+        })
+      )
+    );
+    sinkRing.rotation.x = Math.PI / 2;
+    sinkRing.position.set(sinkTriggerX, 0.08, sinkTriggerZ);
+    group.add(sinkRing);
+
+    sinkDisc = new THREE.Mesh(
+      trackGeo(new THREE.CircleGeometry(1.12, 28)),
+      trackMat(
+        new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.16,
+          depthWrite: false,
+        })
+      )
+    );
+    sinkDisc.rotation.x = -Math.PI / 2;
+    sinkDisc.position.set(sinkTriggerX, 0.03, sinkTriggerZ);
+    group.add(sinkDisc);
+
+    colliders.push({
+      minX: 13.7,
+      maxX: 15.0,
+      minZ: sinkZ - 0.65,
+      maxZ: sinkZ + 0.65,
+    });
+  }
+
   const classroomZones = floorZones.filter(
     (z) =>
       z.id !== 'elevator' &&
@@ -1218,7 +1638,8 @@ export function buildSchoolWorld(
       z.id !== 'schedule' &&
       z.id !== 'leaderboard' &&
       z.id !== 'courtyard' &&
-      z.id !== 'library'
+      z.id !== 'library' &&
+      z.id !== 'cafeteria'
   );
 
   const placedBoardWorldZsWest: number[] = [];
@@ -1506,8 +1927,7 @@ export function buildSchoolWorld(
     | { axis: 'side'; side: -1 | 1; centerZ: number }
     | { axis: 'north'; centerX: number };
 
-  const lockerBays: LockerBay[] =
-    floor === 1 ? [{ axis: 'side', side: 1, centerZ: 6.2 }] : [];
+  const lockerBays: LockerBay[] = [];
 
   lockerBays.forEach((bay) => {
     if (bay.axis === 'side') {
@@ -2207,6 +2627,25 @@ export function buildSchoolWorld(
       libraryRightPivot.rotation.y = swingRad;
     }
 
+    // Floor 1 Maktab Bufeti & Qo'l yuvish chashmasi animations
+    if (cafeteriaWaveArm) {
+      cafeteriaWaveArm.rotation.z = -2.1 + Math.sin(elapsed * 4.6) * 0.35;
+    }
+    if (cafeteriaRing && cafeteriaDisc) {
+      cafeteriaRing.rotation.z = elapsed * 0.72;
+      const cafePulse = 1 + Math.sin(elapsed * 3.3 + 0.4) * 0.055;
+      cafeteriaRing.scale.set(cafePulse, cafePulse, 1);
+      (cafeteriaDisc.material as THREE.MeshBasicMaterial).opacity =
+        0.16 + Math.sin(elapsed * 3.3 + 0.4) * 0.05;
+    }
+    if (sinkRing && sinkDisc) {
+      sinkRing.rotation.z = -elapsed * 0.85;
+      const sinkPulse = 1 + Math.sin(elapsed * 3.8) * 0.07;
+      sinkRing.scale.set(sinkPulse, sinkPulse, 1);
+      (sinkDisc.material as THREE.MeshBasicMaterial).opacity =
+        0.16 + Math.sin(elapsed * 3.8) * 0.06;
+    }
+
     // Determine whether active lesson is on THIS floor or ANOTHER floor (guide to Lift!)
     const activeMeta = SUBJECT_META[activeSubject];
     const isLessonOnThisFloor = activeMeta.floor === floor;
@@ -2380,6 +2819,7 @@ export function buildSchoolWorld(
     colliders,
     trashBins,
     posters,
+    handwashingSink,
     getActiveTrash,
     spawnRandomTrash,
     clearActiveTrash,
