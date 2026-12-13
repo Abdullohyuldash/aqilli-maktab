@@ -29,6 +29,8 @@ export interface SchoolNPCsProps {
   currentFloor: FloorNumber;
   grade: number;
   inGym: boolean;
+  inCourtyard?: boolean;
+  inLibrary?: boolean;
   npcUpdateRef: React.MutableRefObject<NpcUpdateFn | null>;
   greetTriggerToken: number;
   onTeacherGreetingPromptChange: (prompt: TeacherGreetingPrompt | null) => void;
@@ -107,7 +109,9 @@ function getFloorDoors(fl: FloorNumber, gr: number): DoorWaypoint[] {
         z.id !== 'elevator' &&
         z.id !== 'shop' &&
         z.id !== 'schedule' &&
-        z.id !== 'leaderboard'
+        z.id !== 'leaderboard' &&
+        z.id !== 'courtyard' &&
+        z.id !== 'library'
     )
     .map((z) => zoneToDoorWaypoint(z));
 }
@@ -460,6 +464,8 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
   currentFloor,
   grade,
   inGym,
+  inCourtyard = false,
+  inLibrary = false,
   npcUpdateRef,
   greetTriggerToken,
   onTeacherGreetingPromptChange,
@@ -468,6 +474,8 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
   const currentFloorRef = useRef<FloorNumber>(currentFloor);
   const gradeRef = useRef<number>(grade);
   const inGymRef = useRef<boolean>(inGym);
+  const inCourtyardRef = useRef<boolean>(inCourtyard);
+  const inLibraryRef = useRef<boolean>(inLibrary);
   const npcGroupRef = useRef<THREE.Group | null>(null);
   const greetTriggerTokenRef = useRef<number>(greetTriggerToken);
   const onPromptChangeRef = useRef(onTeacherGreetingPromptChange);
@@ -483,13 +491,16 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
 
   useEffect(() => {
     inGymRef.current = inGym;
+    inCourtyardRef.current = inCourtyard;
+    inLibraryRef.current = inLibrary;
+    const hideNpcs = inGym || inCourtyard || inLibrary;
     if (npcGroupRef.current) {
-      npcGroupRef.current.visible = !inGym;
+      npcGroupRef.current.visible = !hideNpcs;
     }
-    if (inGym) {
+    if (hideNpcs) {
       onPromptChangeRef.current(null);
     }
-  }, [inGym]);
+  }, [inGym, inCourtyard, inLibrary]);
 
   useEffect(() => {
     greetTriggerTokenRef.current = greetTriggerToken;
@@ -508,7 +519,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
 
     const npcGroup = new THREE.Group();
     npcGroup.name = 'SchoolAtmosphericNPCs';
-    npcGroup.visible = !inGymRef.current;
+    npcGroup.visible = !(inGymRef.current || inCourtyardRef.current || inLibraryRef.current);
     npcGroupRef.current = npcGroup;
     scene.add(npcGroup);
 
@@ -1053,7 +1064,7 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
     resetStudentsForFloor(initializedFloor);
 
     const updateNpcs: NpcUpdateFn = (dt, elapsed, activeSubject, playerPos, doorRequestsOut) => {
-      if (inGymRef.current) {
+      if (inGymRef.current || inCourtyardRef.current || inLibraryRef.current) {
         npcGroup.visible = false;
         clearGreetingPrompt();
         return;

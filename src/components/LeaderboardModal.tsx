@@ -223,7 +223,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ profile, onC
         <div className="px-6 py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-4">
           <div className="text-xs sm:text-sm text-slate-600 font-medium flex items-center gap-2">
             <Award className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>1-qavat devoridagi «Eng faol o&lsquo;quvchilar» taxtasi jonli yangilanadi</span>
+            <span>Har bir qavat devoridagi «Eng faol o&lsquo;quvchilar» taxtasi jonli yangilanadi</span>
           </div>
           <button
             type="button"

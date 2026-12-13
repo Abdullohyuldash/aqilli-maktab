@@ -1023,6 +1023,57 @@ class SoundEngine {
       osc.stop(t + 0.28);
     });
   }
+
+  public playCarHorn(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Polite dual-tone cartoon car horn ("Bip-bip!")
+    const blasts = [0, 0.19];
+    blasts.forEach((delay) => {
+      const t = now + delay;
+      [349.23, 440.0].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, t);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1250, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(idx === 0 ? 0.085 : 0.07, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.14);
+      });
+    });
+  }
+
+  public playCrosswalkBeep(urgency: number): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const u = Math.max(0, Math.min(1, urgency));
+    const t = ctx.currentTime;
+    const freq = 880 + u * 160; // 880 Hz (calm) -> 1040 Hz (urgent)
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.065, t + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0005, t + 0.06);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.065);
+  }
 }
 
 export const soundEngine = new SoundEngine();

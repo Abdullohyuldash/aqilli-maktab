@@ -10,13 +10,15 @@ import {
   SubjectAccuracyStat,
   SubjectId,
 } from '../types';
-import { VALID_AWARD_IDS } from '../data/awards';
+import { ALL_AWARDS, VALID_AWARD_IDS } from '../data/awards';
 import {
   createDefaultDailyQuests,
+  getLevelProgress,
   getLocalDateKey,
   sanitizeDailyQuests,
   syncProfileDailyState,
 } from '../data/gamification';
+import { createDefaultBreakGameState, syncBreakGameStateDaily } from '../data/breakGames';
 
 export const DEV_UNLIMITED_COINS = true; // Temporary testing flag — set to false when done testing
 
@@ -168,6 +170,12 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 180,
     slot: 'outfit',
     accentColor: '#DC2626',
+    unlockRequirement: {
+      kind: 'subjects_any',
+      subjectIds: ['alifbe', 'ona_tili', 'oqish', 'tarbiya'],
+      target: 3,
+      label: "Til yoki Tarbiya fanlaridan 3 ta dars tugating",
+    },
   },
   {
     id: 'girl_adras_vest',
@@ -208,6 +216,11 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 260,
     slot: 'outfit',
     accentColor: '#2563EB',
+    unlockRequirement: {
+      kind: 'total_lessons',
+      target: 10,
+      label: "Jami 10 ta darsni muvaffaqiyatli tugating",
+    },
   },
   {
     id: 'girl_bordo_academy',
@@ -238,6 +251,12 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 160,
     slot: 'outfit',
     accentColor: '#0EA5E9',
+    unlockRequirement: {
+      kind: 'subjects_any',
+      subjectIds: ['science', 'fizika', 'kimyo'],
+      target: 3,
+      label: "Tabiiy fanlar, Fizika yoki Kimyodan 3 ta dars tugating",
+    },
   },
 
   // --- Yangi O'g'il bolalar liboslari (8 ta) ---
@@ -250,6 +269,12 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 180,
     slot: 'outfit',
     accentColor: '#059669',
+    unlockRequirement: {
+      kind: 'subjects_any',
+      subjectIds: ['alifbe', 'ona_tili', 'oqish', 'tarbiya'],
+      target: 3,
+      label: "Til yoki Tarbiya fanlaridan 3 ta dars tugating",
+    },
   },
   {
     id: 'boy_adras_vest',
@@ -310,6 +335,11 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 260,
     slot: 'outfit',
     accentColor: '#2563EB',
+    unlockRequirement: {
+      kind: 'total_lessons',
+      target: 10,
+      label: "Jami 10 ta darsni muvaffaqiyatli tugating",
+    },
   },
   {
     id: 'boy_lab_coat',
@@ -320,6 +350,12 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 160,
     slot: 'outfit',
     accentColor: '#0EA5E9',
+    unlockRequirement: {
+      kind: 'subjects_any',
+      subjectIds: ['science', 'fizika', 'kimyo'],
+      target: 3,
+      label: "Tabiiy fanlar, Fizika yoki Kimyodan 3 ta dars tugating",
+    },
   },
 
   // =========================================================================
@@ -439,11 +475,32 @@ export const SHOP_ITEMS: ShopItem[] = [
     id: 'olympiad_crown',
     category: 'hat',
     genderRestriction: 'both',
-    name: "Olimpiada G'olibi Tilla Toji",
-    description: "Bilim va sport musobaqalari g'oliblari uchun kamtarona oltin akademik halqa-toj.",
+    name: "Olimpiada Nozik Toji",
+    description: "Bilim va sport musobaqalari g'oliblari uchun nozik, nafis oltin halqa-toj.",
     price: 250,
     slot: 'hat',
     accentColor: '#EAB308',
+    unlockRequirement: {
+      kind: 'subjects_any',
+      subjectIds: ['math', 'cs'],
+      target: 4,
+      label: "Matematika yoki Informatikadan 4 ta dars tugating",
+    },
+  },
+  {
+    id: 'royal_champion_crown',
+    category: 'hat',
+    genderRestriction: 'both',
+    name: "Shohona Chempion Toji",
+    description: "Tepaga cho'zilgan baland oltin uchlari va moviy-yoqut toshlari bor katta tantanali toj.",
+    price: 320,
+    slot: 'hat',
+    accentColor: '#F59E0B',
+    unlockRequirement: {
+      kind: 'gold_award',
+      target: 1,
+      label: "Istalgan yo'nalishda kamida 1 ta Oltin mukofot oling",
+    },
   },
   {
     id: 'tech_visor_headband',
@@ -598,6 +655,11 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 350,
     slot: 'bag',
     accentColor: '#8B5CF6',
+    unlockRequirement: {
+      kind: 'streak',
+      target: 3,
+      label: "3 kun ketma-ket maktabga kiring (Streak)",
+    },
   },
   {
     id: 'shimmering_gold_gradient_bag',
@@ -608,6 +670,11 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 500,
     slot: 'bag',
     accentColor: '#F59E0B',
+    unlockRequirement: {
+      kind: 'level',
+      target: 5,
+      label: "5-darajaga (Level 5) ko'tariling",
+    },
   },
 
   // =========================================================================
@@ -702,6 +769,11 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 300,
     slot: 'medal',
     accentColor: '#0284C7',
+    unlockRequirement: {
+      kind: 'total_lessons',
+      target: 15,
+      label: "Jami 15 ta darsni muvaffaqiyatli tugating",
+    },
   },
   {
     id: 'math_drawing_folder',
@@ -782,6 +854,12 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 320,
     slot: 'trophy',
     accentColor: '#EAB308',
+    unlockRequirement: {
+      kind: 'subjects_any',
+      subjectIds: ['pe'],
+      target: 5,
+      label: "Sport zalida (Jismoniy tarbiya) 5 ta mashq tugating",
+    },
   },
   {
     id: 'scholar_glasses',
@@ -796,6 +874,51 @@ export const SHOP_ITEMS: ShopItem[] = [
 ];
 
 const SHOP_ITEM_BY_ID = new Map<string, ShopItem>(SHOP_ITEMS.map((item) => [item.id, item]));
+const GOLD_AWARD_IDS = new Set<string>(
+  ALL_AWARDS.filter((award) => award.tier === 'gold').map((award) => award.id)
+);
+
+export function evaluateShopUnlock(
+  item: ShopItem,
+  profile: PlayerProfile
+): { unlocked: boolean; current: number; target: number; label: string } {
+  const req = item.unlockRequirement;
+  if (!req) {
+    return { unlocked: true, current: 1, target: 1, label: '' };
+  }
+
+  let current = 0;
+  switch (req.kind) {
+    case 'subjects_any':
+      current = (req.subjectIds ?? []).reduce(
+        (sum, id) => sum + (profile.subjectCompletions?.[id] || 0),
+        0
+      );
+      break;
+    case 'total_lessons':
+      current = profile.completedLessons || 0;
+      break;
+    case 'level':
+      current = getLevelProgress(profile.xp || 0).level;
+      break;
+    case 'streak':
+      current = profile.streakDays || 1;
+      break;
+    case 'gold_award':
+      current = (profile.unlockedAwards ?? []).filter((awardId) =>
+        GOLD_AWARD_IDS.has(awardId)
+      ).length;
+      break;
+  }
+
+  return {
+    unlocked: current >= req.target,
+    current: Math.min(current, req.target),
+    target: req.target,
+    label: req.label,
+  };
+}
+
 const VALID_ITEM_IDS = new Set<string>(SHOP_ITEMS.map((i) => i.id));
 const VALID_OUTFITS = new Set<string>([
   'white_shirt_tie',
@@ -836,6 +959,7 @@ const VALID_HATS = new Set<string>([
   'classic_beret',
   'winter_knit_hat',
   'olympiad_crown',
+  'royal_champion_crown',
   'tech_visor_headband',
 ]);
 const VALID_BAGS = new Set<string>([
@@ -1017,6 +1141,10 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   activeSubjectIndex: 0,
   stats: { ...DEFAULT_STATS },
   unlockedAwards: [],
+  breakGameState: createDefaultBreakGameState(),
+  gameDay: 1,
+  needsCrosswalkEntry: true,
+  readStoryIds: [],
 };
 
 function sanitizeNonNegInt(val: unknown): number {
@@ -1291,6 +1419,24 @@ export function sanitizeProfile(raw: unknown): PlayerProfile | null {
           : 0,
       stats: cleanStats,
       unlockedAwards: cleanUnlockedAwards,
+      breakGameState: syncBreakGameStateDaily(parsed.breakGameState),
+      gameDay:
+        typeof parsed.gameDay === 'number' &&
+        Number.isFinite(parsed.gameDay) &&
+        parsed.gameDay >= 1
+          ? Math.floor(parsed.gameDay)
+          : 1,
+      needsCrosswalkEntry:
+        typeof parsed.needsCrosswalkEntry === 'boolean' ? parsed.needsCrosswalkEntry : true,
+      readStoryIds: Array.from(
+        new Set(
+          Array.isArray(parsed.readStoryIds)
+            ? parsed.readStoryIds.filter(
+                (id): id is string => typeof id === 'string' && id.trim().length > 0
+              )
+            : []
+        )
+      ),
     };
 
     return syncProfileDailyState(hydrated);
@@ -1452,6 +1598,7 @@ export async function registerAccount(params: {
     dailyHistory: {},
     etiquettePenalties: 0,
     stats: { ...DEFAULT_STATS },
+    breakGameState: createDefaultBreakGameState(),
   });
 
   saveProfile(newProfile);

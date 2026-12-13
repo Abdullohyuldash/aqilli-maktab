@@ -1,7 +1,19 @@
 import React, { useState } from 'react';
-import { Award, Backpack, Check, Coins, Crown, Shirt, ShoppingBag, User, X } from 'lucide-react';
+import {
+  Award,
+  Backpack,
+  Check,
+  Coins,
+  Crown,
+  Lock,
+  Shirt,
+  ShoppingBag,
+  Sparkles,
+  User,
+  X,
+} from 'lucide-react';
 import { PlayerProfile, ShopCategory, ShopItem, ShopItemId } from '../types';
-import { DEV_UNLIMITED_COINS, SHOP_ITEMS } from '../utils/storage';
+import { DEV_UNLIMITED_COINS, evaluateShopUnlock, SHOP_ITEMS } from '../utils/storage';
 import { AutoFitModal } from './AutoFitModal';
 
 interface ShopModalProps {
@@ -195,8 +207,9 @@ const ShopItemIllustration: React.FC<{ id: ShopItemId }> = ({ id }) => {
         <svg viewBox="0 0 80 80" className="w-16 h-16" aria-hidden="true">
           <path d="M24 14 L33 12 L40 24 L47 12 L56 14 L64 26 L56 32 L53 28 L53 44 L27 44 L27 28 L24 32 L16 26 Z" fill="#881337" />
           <polygon points="34,13 46,13 40,28" fill="#F8FAFC" />
-          <circle cx="47" cy="28" r="2.8" fill="#F59E0B" />
-          <circle cx="43" cy="36" r="1.8" fill="#F59E0B" />
+          <circle cx="47" cy="27" r="2.8" fill="#F59E0B" />
+          <circle cx="43" cy="34" r="1.8" fill="#F59E0B" />
+          <circle cx="43" cy="40" r="1.8" fill="#F59E0B" />
           <path d="M27 44 L53 44 L61 68 L19 68 Z" fill="#881337" />
           <line x1="32" y1="45" x2="29" y2="67" stroke="#0F172A" strokeWidth="2.4" />
           <line x1="48" y1="45" x2="51" y2="67" stroke="#0F172A" strokeWidth="2.4" />
@@ -481,11 +494,50 @@ const ShopItemIllustration: React.FC<{ id: ShopItemId }> = ({ id }) => {
     case 'olympiad_crown':
       return (
         <svg viewBox="0 0 80 80" className="w-16 h-16" aria-hidden="true">
-          <path d="M14 50 L18 33 L29 41 L40 24 L51 41 L62 33 L66 50 Z" fill="#F59E0B" stroke="#B45309" strokeWidth="2" strokeLinejoin="round" />
-          <rect x="13" y="49" width="54" height="7" rx="3" fill="#FDE047" stroke="#B45309" strokeWidth="1.8" />
-          <polygon points="40,34 44,40 40,46 36,40" fill="#2563EB" />
-          <circle cx="24" cy="44" r="2.6" fill="#FFFFFF" />
-          <circle cx="56" cy="44" r="2.6" fill="#FFFFFF" />
+          {/* Delicate thin gold circlet */}
+          <ellipse cx="40" cy="46" rx="26" ry="9" fill="none" stroke="#B45309" strokeWidth="5.5" />
+          <ellipse cx="40" cy="46" rx="26" ry="9" fill="none" stroke="#FDE047" strokeWidth="3.2" />
+          {/* Subtle side laurel leaves */}
+          <ellipse cx="18" cy="42" rx="4.5" ry="2.4" transform="rotate(-32 18 42)" fill="#10B981" stroke="#065F46" strokeWidth="1" />
+          <ellipse cx="22" cy="37" rx="4" ry="2.2" transform="rotate(-20 22 37)" fill="#FACC15" stroke="#B45309" strokeWidth="0.9" />
+          <ellipse cx="62" cy="42" rx="4.5" ry="2.4" transform="rotate(32 62 42)" fill="#10B981" stroke="#065F46" strokeWidth="1" />
+          <ellipse cx="58" cy="37" rx="4" ry="2.2" transform="rotate(20 58 37)" fill="#FACC15" stroke="#B45309" strokeWidth="0.9" />
+          {/* Low delicate front triad & royal-blue gem */}
+          <path d="M31 44 L34.5 34 L38 41 L40 31 L42 41 L45.5 34 L49 44 Z" fill="#FACC15" stroke="#B45309" strokeWidth="1.4" strokeLinejoin="round" />
+          <polygon points="40,39 43,43.5 40,48 37,43.5" fill="#2563EB" stroke="#FFFFFF" strokeWidth="0.9" />
+        </svg>
+      );
+    case 'royal_champion_crown':
+      return (
+        <svg viewBox="0 0 80 80" className="w-16 h-16" aria-hidden="true">
+          {/* Tall 5-spire golden royal crown */}
+          <path
+            d="M14 54 L11 26 L23 40 L28 20 L35 39 L40 14 L45 39 L52 20 L57 40 L69 26 L66 54 Z"
+            fill="#F59E0B"
+            stroke="#B45309"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M17 53 L15 31 L24 43 L28 25 L35 42 L40 20 L45 42 L52 25 L56 43 L65 31 L63 53 Z"
+            fill="#FACC15"
+            opacity="0.72"
+          />
+          {/* Gold orb finials on all 5 spires */}
+          <circle cx="11" cy="24.5" r="3.2" fill="#FDE047" stroke="#B45309" strokeWidth="1.4" />
+          <circle cx="28" cy="18.5" r="3.4" fill="#FDE047" stroke="#B45309" strokeWidth="1.4" />
+          <circle cx="40" cy="12.5" r="4" fill="#FEF08A" stroke="#B45309" strokeWidth="1.5" />
+          <circle cx="52" cy="18.5" r="3.4" fill="#FDE047" stroke="#B45309" strokeWidth="1.4" />
+          <circle cx="69" cy="24.5" r="3.2" fill="#FDE047" stroke="#B45309" strokeWidth="1.4" />
+          {/* Thick sculpted gold base band + deep gold rim */}
+          <rect x="13" y="53" width="54" height="10" rx="3" fill="#F59E0B" stroke="#B45309" strokeWidth="2" />
+          <rect x="13" y="59.5" width="54" height="4" rx="1.8" fill="#B45309" />
+          {/* Center ruby + sapphire flank gems */}
+          <polygon points="40,42 45,48.5 40,55 35,48.5" fill="#E11D48" stroke="#FEF08A" strokeWidth="1.2" />
+          <polygon points="24,45 27.5,49.5 24,54 20.5,49.5" fill="#2563EB" stroke="#E0F2FE" strokeWidth="1" />
+          <polygon points="56,45 59.5,49.5 56,54 52.5,49.5" fill="#2563EB" stroke="#E0F2FE" strokeWidth="1" />
+          <circle cx="32" cy="56" r="1.8" fill="#FEF9C3" />
+          <circle cx="48" cy="56" r="1.8" fill="#FEF9C3" />
         </svg>
       );
     case 'tech_visor_headband':
@@ -935,8 +987,8 @@ export const ShopModal: React.FC<ShopModalProps> = ({
       icon: <Crown className="w-4 h-4 shrink-0" />,
       label: 'Bosh kiyim',
       hint: isGirl
-        ? "Milliy do'ppilar, bantiklar, beret, sport kepkasi va olimpiada toji — bir vaqtda bitta tanlanadi."
-        : "Milliy do'ppilar, sport kepkasi, qalpoqcha va olimpiada toji — bir vaqtda bitta tanlanadi.",
+        ? "Milliy do'ppilar, bantiklar, beret, sport kepkasi, olimpiada va chempion tojlari — bir vaqtda bitta tanlanadi."
+        : "Milliy do'ppilar, sport kepkasi, qalpoqcha, olimpiada va chempion tojlari — bir vaqtda bitta tanlanadi.",
     },
     {
       id: 'bag',
@@ -1073,6 +1125,13 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             {tabItems.map((item) => {
               const owned = profile.ownedItems.includes(item.id);
               const equipped = isEquipped(item);
+              const unlockStatus = evaluateShopUnlock(item, profile);
+              const hasRequirement = Boolean(item.unlockRequirement);
+              const isLocked = !owned && !unlockStatus.unlocked;
+              const progressPct =
+                unlockStatus.target > 0
+                  ? Math.min(100, Math.round((unlockStatus.current / unlockStatus.target) * 100))
+                  : 100;
               const canAfford = DEV_UNLIMITED_COINS || profile.coins >= item.price;
 
               return (
@@ -1083,6 +1142,8 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   } ${
                     equipped
                       ? 'border-emerald-500 bg-emerald-50/40 shadow-sm'
+                      : isLocked
+                      ? 'border-slate-200 bg-slate-50/60'
                       : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
@@ -1092,13 +1153,20 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                         tabItems.length > 3 ? 'h-24 mb-2.5' : 'h-28 mb-3.5'
                       }`}
                     >
-                      <ShopItemIllustration id={item.id} />
-                      {equipped && (
+                      <div className={isLocked ? 'opacity-60 transition-opacity' : ''}>
+                        <ShopItemIllustration id={item.id} />
+                      </div>
+                      {equipped ? (
                         <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow-sm">
                           <Check className="w-3 h-3 stroke-[3]" />
                           Kiyilgan
                         </span>
-                      )}
+                      ) : isLocked ? (
+                        <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-800 text-white text-[11px] font-bold shadow-sm">
+                          <Lock className="w-3 h-3 shrink-0" />
+                          Qulflangan
+                        </span>
+                      ) : null}
                     </div>
 
                     <div className="flex items-start justify-between gap-2">
@@ -1113,26 +1181,64 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                     <p className="text-xs text-slate-600 mt-2 leading-relaxed">
                       {item.description}
                     </p>
+
+                    {isLocked ? (
+                      <div className="mt-2.5 rounded-xl bg-amber-50/80 border border-amber-200/90 px-2.5 py-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start gap-1.5 min-w-0">
+                            <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+                            <span className="text-[11px] font-semibold text-slate-700 leading-snug">
+                              {unlockStatus.label}
+                            </span>
+                          </div>
+                          <span className="font-mono-num text-[11px] font-extrabold text-amber-800 shrink-0">
+                            {unlockStatus.current}/{unlockStatus.target}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full rounded-full bg-amber-200/70 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-amber-500 transition-all"
+                            style={{ width: `${progressPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ) : !owned && hasRequirement && unlockStatus.unlocked ? (
+                      <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                        <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                        <span>Shart bajarildi!</span>
+                      </div>
+                    ) : null}
                   </div>
 
                   <div>
                     {!owned ? (
-                      <button
-                        type="button"
-                        disabled={!canAfford}
-                        onClick={() => onBuy(item)}
-                        className={`w-full py-2.5 px-4 rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-1.5 ${
-                          canAfford
-                            ? 'bg-amber-500 hover:bg-amber-600 text-white cursor-pointer shadow-sm'
-                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                        }`}
-                      >
-                        {canAfford ? (
-                          <>Sotib olish ({item.price} ball)</>
-                        ) : (
-                          <>Ball yetarli emas</>
-                        )}
-                      </button>
+                      isLocked ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="w-full py-2.5 px-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-1.5"
+                        >
+                          <Lock className="w-4 h-4 shrink-0" />
+                          <span>Shart bajarilmagan</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!canAfford}
+                          onClick={() => onBuy(item)}
+                          className={`w-full py-2.5 px-4 rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-1.5 ${
+                            canAfford
+                              ? 'bg-amber-500 hover:bg-amber-600 text-white cursor-pointer shadow-sm'
+                              : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                          }`}
+                        >
+                          {canAfford ? (
+                            <>Sotib olish ({item.price} ball)</>
+                          ) : (
+                            <>Ball yetarli emas</>
+                          )}
+                        </button>
+                      )
                     ) : equipped ? (
                       <button
                         type="button"

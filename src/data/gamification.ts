@@ -6,6 +6,7 @@ import {
   PlayerGender,
   PlayerProfile,
 } from '../types';
+import { syncBreakGameStateDaily } from './breakGames';
 
 export interface LevelDefinition {
   level: number;
@@ -184,11 +185,16 @@ export function syncProfileDailyState(profile: PlayerProfile, now = new Date()):
     ? createDefaultDailyQuests()
     : sanitizeDailyQuests(profile.dailyQuests);
 
+  const shouldSyncBreakState =
+    !profile.breakGameState || profile.breakGameState.dailyDate !== todayStr;
+  const nextBreakState = syncBreakGameStateDaily(profile.breakGameState, todayStr);
+
   if (
     profile.lastVisitDate === todayStr &&
     profile.streakDays === nextStreak &&
     profile.questsDate === todayStr &&
-    !shouldResetQuests
+    !shouldResetQuests &&
+    !shouldSyncBreakState
   ) {
     return profile;
   }
@@ -199,6 +205,7 @@ export function syncProfileDailyState(profile: PlayerProfile, now = new Date()):
     lastVisitDate: todayStr,
     questsDate: todayStr,
     dailyQuests: nextQuests,
+    breakGameState: nextBreakState,
   };
 }
 

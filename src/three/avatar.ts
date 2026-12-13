@@ -49,6 +49,7 @@ export interface RobloxAvatarRig {
     classicBeret: THREE.Group;
     winterKnitHat: THREE.Group;
     olympiadCrown: THREE.Group;
+    royalChampionCrown: THREE.Group;
     techVisorHeadband: THREE.Group;
     basicBackpack: THREE.Group;
     classicSatchel: THREE.Group;
@@ -587,6 +588,7 @@ export function createRobloxAvatar(
   const rightArmPivot = rightArm.pivot;
 
   // Small 3D Teacher Journal / Book carried in the right hand
+  let teacherBookGroup: THREE.Group | null = null;
   if (isTeacher) {
     const bookGroup = new THREE.Group();
     bookGroup.position.set(0.02, -0.84, 0.24);
@@ -608,6 +610,7 @@ export function createRobloxAvatar(
     bookGroup.add(spineStripe);
 
     rightArmPivot.add(bookGroup);
+    teacherBookGroup = bookGroup;
   }
 
   // --- HEAD (Center at y = 2.24) ---
@@ -844,8 +847,8 @@ export function createRobloxAvatar(
     schoolVest.add(vestLower);
 
     [-0.28, 0.28].forEach((vx) => {
-      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.4, 0.515)), navyClothMat));
-      panel.position.set(vx, 1.66, 0);
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.37, 0.515)), navyClothMat));
+      panel.position.set(vx, 1.675, 0);
       schoolVest.add(panel);
     });
 
@@ -879,22 +882,22 @@ export function createRobloxAvatar(
     blazerShell.position.set(0, 1.4, -0.005);
     formalBlazer.add(blazerShell);
 
-    const shirtFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.28, 0.54, 0.04)), crispWhiteMat);
-    shirtFront.position.set(0, 1.58, 0.252);
+    const shirtFront = new THREE.Mesh(createRectFrustumGeo(0.28, 0.042, 0.02, 0.042, 0.44), crispWhiteMat);
+    shirtFront.position.set(0, 1.64, 0.254);
     formalBlazer.add(shirtFront);
 
     const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.1, 0.055)), crimsonClothMat);
     tieKnot.position.set(0, 1.76, 0.265);
     formalBlazer.add(tieKnot);
 
-    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.36, 0.045)), crimsonClothMat);
-    tieBlade.position.set(0, 1.55, 0.262);
+    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.34, 0.045)), crimsonClothMat);
+    tieBlade.position.set(0, 1.56, 0.262);
     formalBlazer.add(tieBlade);
 
-    [-0.18, 0.18].forEach((lx) => {
-      const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.44, 0.05)), navyClothMat));
-      lapel.position.set(lx, 1.62, 0.258);
-      lapel.rotation.z = lx < 0 ? 0.16 : -0.16;
+    [-0.17, 0.17].forEach((lx) => {
+      const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.135, 0.44, 0.05)), navyClothMat));
+      lapel.position.set(lx, 1.63, 0.258);
+      lapel.rotation.z = lx < 0 ? 0.2 : -0.2;
       formalBlazer.add(lapel);
     });
 
@@ -962,8 +965,8 @@ export function createRobloxAvatar(
     girlVestSkirt.add(vestLower);
 
     [-0.28, 0.28].forEach((vx) => {
-      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.4, 0.515)), navyClothMat));
-      panel.position.set(vx, 1.66, 0);
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.37, 0.515)), navyClothMat));
+      panel.position.set(vx, 1.675, 0);
       girlVestSkirt.add(panel);
     });
 
@@ -1197,35 +1200,43 @@ export function createRobloxAvatar(
       ctx.fillStyle = '#DC2626';
       ctx.fillRect(0, 0, 256, 256);
 
-      const cols = 8;
+      const cols = 4;
+      const rows = 4;
       const colW = 256 / cols;
-      const palette = ['#FACC15', '#16A34A', '#06B6D4', '#F97316', '#F8FAFC'];
+      const rowH = 256 / rows;
+      const palette = ['#FACC15', '#16A34A', '#06B6D4', '#F97316'];
       for (let c = 0; c < cols; c++) {
         const cx = c * colW + colW / 2;
-        const color = palette[c % palette.length];
-        for (let row = 0; row < 8; row++) {
-          const cy = row * 32 + 16;
-          // Traditional feathered ikat stepped lozenge
-          ctx.fillStyle = '#111827';
+        for (let row = 0; row < rows; row++) {
+          const color = palette[(c + row) % palette.length];
+          const cy = row * rowH + rowH / 2;
+          // Crisp crimson-gold feathered border + vivid jewel-toned ikat lozenge
+          ctx.fillStyle = '#991B1B';
           ctx.beginPath();
-          ctx.moveTo(cx, cy - 15);
-          ctx.lineTo(cx + colW * 0.44, cy);
-          ctx.lineTo(cx, cy + 15);
-          ctx.lineTo(cx - colW * 0.44, cy);
+          ctx.moveTo(cx, cy - 28);
+          ctx.lineTo(cx + colW * 0.4, cy);
+          ctx.lineTo(cx, cy + 28);
+          ctx.lineTo(cx - colW * 0.4, cy);
           ctx.closePath();
           ctx.fill();
 
           ctx.fillStyle = color;
           ctx.beginPath();
-          ctx.moveTo(cx, cy - 11);
-          ctx.lineTo(cx + colW * 0.34, cy);
-          ctx.lineTo(cx, cy + 11);
-          ctx.lineTo(cx - colW * 0.34, cy);
+          ctx.moveTo(cx, cy - 22);
+          ctx.lineTo(cx + colW * 0.31, cy);
+          ctx.lineTo(cx, cy + 22);
+          ctx.lineTo(cx - colW * 0.31, cy);
           ctx.closePath();
           ctx.fill();
 
-          ctx.fillStyle = '#F8FAFC';
-          ctx.fillRect(cx - 2.5, cy - 4, 5, 8);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 8);
+          ctx.lineTo(cx + 5, cy);
+          ctx.lineTo(cx, cy + 8);
+          ctx.lineTo(cx - 5, cy);
+          ctx.closePath();
+          ctx.fill();
         }
       }
     }
@@ -1233,6 +1244,7 @@ export function createRobloxAvatar(
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1.4, 1.4);
     tex.needsUpdate = true;
     return trackTex(tex);
   };
@@ -1246,35 +1258,35 @@ export function createRobloxAvatar(
       ctx.fillStyle = '#0284C7';
       ctx.fillRect(0, 0, 256, 256);
 
-      const cols = 8;
+      const cols = 4;
       const colW = 256 / cols;
       for (let c = 0; c < cols; c++) {
         const x = c * colW;
-        ctx.fillStyle = c % 2 === 0 ? '#1E3A8A' : '#0369A1';
+        ctx.fillStyle = c % 2 === 0 ? '#0284C7' : '#0369A1';
         ctx.fillRect(x, 0, colW, 256);
         const cx = x + colW / 2;
-        for (let r = 0; r < 8; r++) {
-          const cy = r * 32 + ((c % 2) * 16);
+        for (let r = 0; r < 5; r++) {
+          const cy = r * 52 + ((c % 2) * 26);
           ctx.fillStyle = '#F8FAFC';
           ctx.beginPath();
-          ctx.moveTo(cx, cy - 12);
-          ctx.lineTo(cx + colW * 0.38, cy);
-          ctx.lineTo(cx, cy + 12);
-          ctx.lineTo(cx - colW * 0.38, cy);
+          ctx.moveTo(cx, cy - 21);
+          ctx.lineTo(cx + colW * 0.36, cy);
+          ctx.lineTo(cx, cy + 21);
+          ctx.lineTo(cx - colW * 0.36, cy);
           ctx.closePath();
           ctx.fill();
 
           ctx.fillStyle = '#38BDF8';
           ctx.beginPath();
-          ctx.moveTo(cx, cy - 7);
-          ctx.lineTo(cx + colW * 0.22, cy);
-          ctx.lineTo(cx, cy + 7);
-          ctx.lineTo(cx - colW * 0.22, cy);
+          ctx.moveTo(cx, cy - 12);
+          ctx.lineTo(cx + colW * 0.2, cy);
+          ctx.lineTo(cx, cy + 12);
+          ctx.lineTo(cx - colW * 0.2, cy);
           ctx.closePath();
           ctx.fill();
 
           ctx.fillStyle = '#FDE047';
-          ctx.fillRect(cx - 2, cy - 2, 4, 4);
+          ctx.fillRect(cx - 3, cy - 3, 6, 6);
         }
       }
     }
@@ -1282,6 +1294,7 @@ export function createRobloxAvatar(
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1.25, 1.25);
     tex.needsUpdate = true;
     return trackTex(tex);
   };
@@ -1293,14 +1306,14 @@ export function createRobloxAvatar(
     const ctx = canvas.getContext('2d');
     if (ctx) {
       const stripes = [
-        { w: 12, color: '#059669' },
-        { w: 4, color: '#FBBF24' },
-        { w: 10, color: '#0F766E' },
-        { w: 6, color: '#0F172A' },
-        { w: 12, color: '#1E3A8A' },
-        { w: 4, color: '#F8FAFC' },
-        { w: 10, color: '#047857' },
-        { w: 6, color: '#0F172A' },
+        { w: 18, color: '#059669' },
+        { w: 7, color: '#FBBF24' },
+        { w: 12, color: '#0F766E' },
+        { w: 8, color: '#1E3A8A' },
+        { w: 16, color: '#059669' },
+        { w: 6, color: '#F8FAFC' },
+        { w: 14, color: '#047857' },
+        { w: 8, color: '#1E3A8A' },
       ];
       let x = 0;
       let idx = 0;
@@ -1316,6 +1329,7 @@ export function createRobloxAvatar(
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1.2, 1);
     tex.needsUpdate = true;
     return trackTex(tex);
   };
@@ -1328,41 +1342,42 @@ export function createRobloxAvatar(
     if (ctx) {
       ctx.fillStyle = '#881337';
       ctx.fillRect(0, 0, 256, 256);
-      // Navy check bands
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-      for (let i = 0; i < 256; i += 64) {
+      // Bold navy check bands
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      for (let i = 0; i < 256; i += 85) {
         ctx.fillRect(i, 0, 22, 256);
-        ctx.fillRect(0, i, 256, 22);
+        ctx.fillRect(0, i, 256, 20);
       }
-      // Fine white & gold check lines
-      for (let i = 36; i < 256; i += 64) {
+      // Crisp white & gold check grid lines matching Shop SVG
+      for (let i = 44; i < 256; i += 85) {
         ctx.fillStyle = '#F8FAFC';
-        ctx.fillRect(i, 0, 3, 256);
-        ctx.fillRect(0, i, 256, 3);
+        ctx.fillRect(i, 0, 5, 256);
+        ctx.fillRect(0, i, 256, 5);
         ctx.fillStyle = '#F59E0B';
-        ctx.fillRect(i + 8, 0, 2, 256);
-        ctx.fillRect(0, i + 8, 256, 2);
+        ctx.fillRect(i + 12, 0, 3, 256);
+        ctx.fillRect(0, i + 12, 256, 3);
       }
     }
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1.35, 1.35);
     tex.needsUpdate = true;
     return trackTex(tex);
   };
 
   const xonAtlasMat = trackMat(
-    new THREE.MeshStandardMaterial({ map: createXonAtlasTexture(), roughness: 0.45, metalness: 0.05 })
+    new THREE.MeshStandardMaterial({ map: createXonAtlasTexture(), roughness: 0.44, metalness: 0.04 })
   );
   const adrasMat = trackMat(
-    new THREE.MeshStandardMaterial({ map: createAdrasTexture(), roughness: 0.52, metalness: 0.04 })
+    new THREE.MeshStandardMaterial({ map: createAdrasTexture(), roughness: 0.48, metalness: 0.04 })
   );
   const beqasamMat = trackMat(
-    new THREE.MeshStandardMaterial({ map: createBeqasamTexture(), roughness: 0.48, metalness: 0.06 })
+    new THREE.MeshStandardMaterial({ map: createBeqasamTexture(), roughness: 0.46, metalness: 0.05 })
   );
   const plaidSkirtMat = trackMat(
-    new THREE.MeshStandardMaterial({ map: createPlaidSkirtTexture(), roughness: 0.58, metalness: 0.03 })
+    new THREE.MeshStandardMaterial({ map: createPlaidSkirtTexture(), roughness: 0.56, metalness: 0.03 })
   );
   const bordoClothMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.5, metalness: 0.06 }));
   const emeraldKnitMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x047857, roughness: 0.78, metalness: 0.02 }));
@@ -1372,6 +1387,7 @@ export function createRobloxAvatar(
   const zardoziVelvetMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x172554, roughness: 0.68, metalness: 0.05 }));
   const labSkyShirtMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.45, metalness: 0.02 }));
   const labBadgeMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.3, metalness: 0.2 }));
+  const pocketRimMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.55, metalness: 0.02 }));
 
   // --- A5) 8 NEW GIRL OUTFITS (modest knee-length/midi silhouettes) ---
 
@@ -1428,16 +1444,16 @@ export function createRobloxAvatar(
       colWing.rotation.z = cx < 0 ? -0.18 : 0.18;
       girlAdrasVest.add(colWing);
     });
-
-    const bowKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.09, 0.06, 0.05)), royalBlueMat);
-    bowKnot.position.set(0, 1.73, 0.255);
-    girlAdrasVest.add(bowKnot);
   }
   bodyGroup.add(girlAdrasVest);
 
   // G3. girl_zardozi_kamzul — Zardo'zi Maktab Kamzuli
   const girlZardoziKamzul = new THREE.Group();
   {
+    const innerBlouseStrip = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.18, 0.9, 0.04)), crispWhiteMat);
+    innerBlouseStrip.position.set(0, 1.41, 0.246);
+    girlZardoziKamzul.add(innerBlouseStrip);
+
     [-0.27, 0.27].forEach((vx) => {
       const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.36, 0.9, 0.52)), zardoziVelvetMat));
       panel.position.set(vx, 1.4, 0);
@@ -1457,9 +1473,15 @@ export function createRobloxAvatar(
     kamzulBack.position.set(0, 1.4, -0.14);
     girlZardoziKamzul.add(kamzulBack);
 
-    const goldCollarRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.54, 0.09, 0.53)), goldMetalMat);
-    goldCollarRim.position.set(0, 1.855, 0.005);
-    girlZardoziKamzul.add(goldCollarRim);
+    const goldCollarBack = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.54, 0.09, 0.34)), goldMetalMat);
+    goldCollarBack.position.set(0, 1.855, -0.09);
+    girlZardoziKamzul.add(goldCollarBack);
+
+    [-0.19, 0.19].forEach((cx) => {
+      const goldCollarSide = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.16, 0.09, 0.24)), goldMetalMat);
+      goldCollarSide.position.set(cx, 1.855, 0.15);
+      girlZardoziKamzul.add(goldCollarSide);
+    });
 
     const goldHem = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.92, 0.055, 0.535)), goldMetalMat);
     goldHem.position.set(0, 0.98, 0);
@@ -1475,14 +1497,18 @@ export function createRobloxAvatar(
     girlClassicCardigan.add(lowerKnit);
 
     [-0.28, 0.28].forEach((vx) => {
-      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.42, 0.515)), emeraldKnitMat));
-      panel.position.set(vx, 1.65, 0);
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.39, 0.515)), emeraldKnitMat));
+      panel.position.set(vx, 1.665, 0);
       girlClassicCardigan.add(panel);
     });
 
     const knitBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.42, 0.24)), emeraldKnitMat));
     knitBack.position.set(0, 1.65, -0.14);
     girlClassicCardigan.add(knitBack);
+
+    const vBlouse = new THREE.Mesh(createRectFrustumGeo(0.26, 0.04, 0.02, 0.04, 0.38), crispWhiteMat);
+    vBlouse.position.set(0, 1.67, 0.25);
+    girlClassicCardigan.add(vBlouse);
 
     const ribHem = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.06, 0.525)), crispWhiteMat);
     ribHem.position.set(0, 1.01, 0);
@@ -1499,7 +1525,7 @@ export function createRobloxAvatar(
     bowR.rotation.z = -0.22;
     girlClassicCardigan.add(bowR);
 
-    [1.36, 1.22, 1.09].forEach((by) => {
+    [1.34, 1.18].forEach((by) => {
       const btn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.028, 10)), goldMetalMat);
       btn.rotation.x = Math.PI / 2;
       btn.position.set(0, by, 0.262);
@@ -1553,14 +1579,14 @@ export function createRobloxAvatar(
     jacket.position.set(0, 1.4, -0.005);
     girlBordoAcademy.add(jacket);
 
-    const blouseV = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.26, 0.44, 0.045)), crispWhiteMat);
-    blouseV.position.set(0, 1.63, 0.25);
+    const blouseV = new THREE.Mesh(createRectFrustumGeo(0.26, 0.042, 0.02, 0.042, 0.42), crispWhiteMat);
+    blouseV.position.set(0, 1.65, 0.252);
     girlBordoAcademy.add(blouseV);
 
     [-0.16, 0.16].forEach((lx) => {
       const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.13, 0.42, 0.05)), bordoClothMat));
-      lapel.position.set(lx, 1.63, 0.258);
-      lapel.rotation.z = lx < 0 ? 0.18 : -0.18;
+      lapel.position.set(lx, 1.64, 0.258);
+      lapel.rotation.z = lx < 0 ? 0.2 : -0.2;
       girlBordoAcademy.add(lapel);
     });
 
@@ -1587,26 +1613,26 @@ export function createRobloxAvatar(
   // G7. girl_spring_sarafan — Bahorgi Yengil Maktab Sarafani
   const girlSpringSarafan = new THREE.Group();
   {
-    const bib = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.68, 0.58, 0.515)), sarafanSlateMat));
-    bib.position.set(0, 1.27, 0);
+    const bib = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.68, 0.52, 0.515)), sarafanSlateMat));
+    bib.position.set(0, 1.24, 0);
     girlSpringSarafan.add(bib);
 
     [-0.25, 0.25].forEach((sx) => {
-      const strapF = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.46, 0.06)), sarafanSlateMat));
-      strapF.position.set(sx, 1.65, 0.245);
+      const strapF = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.4, 0.06)), sarafanSlateMat));
+      strapF.position.set(sx, 1.68, 0.245);
       girlSpringSarafan.add(strapF);
 
       const strapTop = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.16, 0.06, 0.53)), sarafanSlateMat));
       strapTop.position.set(sx, 1.88, 0);
       girlSpringSarafan.add(strapTop);
 
-      const strapB = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.46, 0.055)), sarafanSlateMat));
-      strapB.position.set(sx, 1.65, -0.245);
+      const strapB = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.4, 0.055)), sarafanSlateMat));
+      strapB.position.set(sx, 1.68, -0.245);
       girlSpringSarafan.add(strapB);
 
       const waistBtn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.032, 0.032, 0.03, 10)), silverMetalMat);
       waistBtn.rotation.x = Math.PI / 2;
-      waistBtn.position.set(sx, 1.48, 0.268);
+      waistBtn.position.set(sx, 1.46, 0.268);
       girlSpringSarafan.add(waistBtn);
     });
 
@@ -1624,17 +1650,25 @@ export function createRobloxAvatar(
       coatFront.position.set(vx, 1.39, 0);
       girlLabCoat.add(coatFront);
 
-      const pocket = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.22, 0.2, 0.035)), crispWhiteMat);
-      pocket.position.set(vx, 1.12, 0.265);
+      const pocketTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.22, 0.025)), pocketRimMat);
+      pocketTrim.position.set(vx, 1.12, 0.26);
+      girlLabCoat.add(pocketTrim);
+
+      const pocket = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.21, 0.19, 0.034)), crispWhiteMat);
+      pocket.position.set(vx, 1.12, 0.264);
       girlLabCoat.add(pocket);
     });
+
+    const centerSeam = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.52, 0.025)), pocketRimMat);
+    centerSeam.position.set(0, 1.21, 0.252);
+    girlLabCoat.add(centerSeam);
 
     const coatBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.88, 0.24)), crispWhiteMat));
     coatBack.position.set(0, 1.39, -0.14);
     girlLabCoat.add(coatBack);
 
-    const skyFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.46, 0.045)), labSkyShirtMat);
-    skyFront.position.set(0, 1.64, 0.248);
+    const skyFront = new THREE.Mesh(createRectFrustumGeo(0.26, 0.042, 0.02, 0.042, 0.42), labSkyShirtMat);
+    skyFront.position.set(0, 1.65, 0.252);
     girlLabCoat.add(skyFront);
 
     const scienceBadge = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.09, 0.035)), labBadgeMat);
@@ -1680,9 +1714,19 @@ export function createRobloxAvatar(
     back.position.set(0, 1.4, -0.14);
     boyBeqasamYaktak.add(back);
 
-    const standCollar = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.52, 0.1, 0.53)), beqasamMat));
-    standCollar.position.set(0, 1.86, 0.005);
-    boyBeqasamYaktak.add(standCollar);
+    const collarBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.52, 0.1, 0.34)), beqasamMat));
+    collarBack.position.set(0, 1.86, -0.09);
+    boyBeqasamYaktak.add(collarBack);
+
+    [-0.18, 0.18].forEach((cx) => {
+      const collarSide = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.16, 0.1, 0.24)), beqasamMat));
+      collarSide.position.set(cx, 1.86, 0.15);
+      boyBeqasamYaktak.add(collarSide);
+    });
+
+    const collarWhiteV = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.18, 0.1, 0.045)), crispWhiteMat);
+    collarWhiteV.position.set(0, 1.86, 0.246);
+    boyBeqasamYaktak.add(collarWhiteV);
 
     const belbog = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.93, 0.11, 0.545)), goldDeepMat));
     belbog.position.set(0, 0.98, 0);
@@ -1698,8 +1742,8 @@ export function createRobloxAvatar(
     boyAdrasVest.add(vestLower);
 
     [-0.28, 0.28].forEach((vx) => {
-      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.4, 0.515)), navyClothMat));
-      panel.position.set(vx, 1.66, 0);
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.37, 0.515)), navyClothMat));
+      panel.position.set(vx, 1.675, 0);
       boyAdrasVest.add(panel);
 
       const adrasTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.42, 0.04)), adrasMat);
@@ -1737,19 +1781,25 @@ export function createRobloxAvatar(
       const goldVertical = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.048, 0.88, 0.045)), goldMetalMat);
       goldVertical.position.set(vx < 0 ? -0.1 : 0.1, 1.4, 0.262);
       boyZardoziKamzul.add(goldVertical);
-
-      const pocketGold = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.18, 0.04, 0.03)), goldMetalMat);
-      pocketGold.position.set(vx, 1.24, 0.265);
-      boyZardoziKamzul.add(pocketGold);
     });
 
     const back = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.9, 0.9, 0.25)), zardoziVelvetMat));
     back.position.set(0, 1.4, -0.14);
     boyZardoziKamzul.add(back);
 
-    const goldCollar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.54, 0.095, 0.53)), goldMetalMat);
-    goldCollar.position.set(0, 1.855, 0.005);
-    boyZardoziKamzul.add(goldCollar);
+    const goldCollarBack = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.54, 0.095, 0.34)), goldMetalMat);
+    goldCollarBack.position.set(0, 1.855, -0.09);
+    boyZardoziKamzul.add(goldCollarBack);
+
+    [-0.19, 0.19].forEach((cx) => {
+      const goldCollarSide = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.16, 0.095, 0.24)), goldMetalMat);
+      goldCollarSide.position.set(cx, 1.855, 0.15);
+      boyZardoziKamzul.add(goldCollarSide);
+    });
+
+    const collarWhitePlacket = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.18, 0.1, 0.05)), crispWhiteMat);
+    collarWhitePlacket.position.set(0, 1.855, 0.246);
+    boyZardoziKamzul.add(collarWhitePlacket);
 
     const goldCrest = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.055, 0)), goldMetalMat);
     goldCrest.scale.set(1, 1.2, 0.35);
@@ -1770,8 +1820,8 @@ export function createRobloxAvatar(
     boyClassicCardigan.add(lowerKnit);
 
     [-0.28, 0.28].forEach((vx) => {
-      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.42, 0.515)), emeraldKnitMat));
-      panel.position.set(vx, 1.65, 0);
+      const panel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.34, 0.39, 0.515)), emeraldKnitMat));
+      panel.position.set(vx, 1.665, 0);
       boyClassicCardigan.add(panel);
     });
 
@@ -1779,19 +1829,23 @@ export function createRobloxAvatar(
     knitBack.position.set(0, 1.65, -0.14);
     boyClassicCardigan.add(knitBack);
 
+    const vShirtFront = new THREE.Mesh(createRectFrustumGeo(0.26, 0.04, 0.02, 0.04, 0.4), crispWhiteMat);
+    vShirtFront.position.set(0, 1.66, 0.252);
+    boyClassicCardigan.add(vShirtFront);
+
     const ribHem = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.06, 0.525)), crispWhiteMat);
     ribHem.position.set(0, 1.01, 0);
     boyClassicCardigan.add(ribHem);
 
     const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.1, 0.055)), darkFeatureMat);
-    tieKnot.position.set(0, 1.75, 0.255);
+    tieKnot.position.set(0, 1.75, 0.258);
     boyClassicCardigan.add(tieKnot);
 
-    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.34, 0.045)), darkFeatureMat);
-    tieBlade.position.set(0, 1.56, 0.253);
+    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.32, 0.045)), darkFeatureMat);
+    tieBlade.position.set(0, 1.57, 0.256);
     boyClassicCardigan.add(tieBlade);
 
-    [1.36, 1.22, 1.09].forEach((by) => {
+    [1.34, 1.18].forEach((by) => {
       const btn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.028, 10)), darkFeatureMat);
       btn.rotation.x = Math.PI / 2;
       btn.position.set(0, by, 0.262);
@@ -1807,22 +1861,22 @@ export function createRobloxAvatar(
     shell.position.set(0, 1.4, -0.005);
     boyBordoAcademy.add(shell);
 
-    const shirtFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.28, 0.54, 0.04)), crispWhiteMat);
-    shirtFront.position.set(0, 1.58, 0.252);
+    const shirtFront = new THREE.Mesh(createRectFrustumGeo(0.28, 0.042, 0.02, 0.042, 0.44), crispWhiteMat);
+    shirtFront.position.set(0, 1.64, 0.254);
     boyBordoAcademy.add(shirtFront);
 
     const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.1, 0.055)), darkFeatureMat);
     tieKnot.position.set(0, 1.76, 0.265);
     boyBordoAcademy.add(tieKnot);
 
-    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.36, 0.045)), darkFeatureMat);
-    tieBlade.position.set(0, 1.55, 0.262);
+    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.34, 0.045)), darkFeatureMat);
+    tieBlade.position.set(0, 1.56, 0.262);
     boyBordoAcademy.add(tieBlade);
 
-    [-0.18, 0.18].forEach((lx) => {
-      const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.44, 0.05)), darkFeatureMat));
-      lapel.position.set(lx, 1.62, 0.258);
-      lapel.rotation.z = lx < 0 ? 0.16 : -0.16;
+    [-0.17, 0.17].forEach((lx) => {
+      const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.135, 0.44, 0.05)), darkFeatureMat));
+      lapel.position.set(lx, 1.63, 0.258);
+      lapel.rotation.z = lx < 0 ? 0.2 : -0.2;
       boyBordoAcademy.add(lapel);
     });
 
@@ -1847,22 +1901,22 @@ export function createRobloxAvatar(
     shell.position.set(0, 1.4, -0.005);
     boyGreenAcademy.add(shell);
 
-    const shirtFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.28, 0.54, 0.04)), crispWhiteMat);
-    shirtFront.position.set(0, 1.58, 0.252);
+    const shirtFront = new THREE.Mesh(createRectFrustumGeo(0.28, 0.042, 0.02, 0.042, 0.44), crispWhiteMat);
+    shirtFront.position.set(0, 1.64, 0.254);
     boyGreenAcademy.add(shirtFront);
 
     const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.1, 0.055)), goldDeepMat);
     tieKnot.position.set(0, 1.76, 0.265);
     boyGreenAcademy.add(tieKnot);
 
-    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.36, 0.045)), goldDeepMat);
-    tieBlade.position.set(0, 1.55, 0.262);
+    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.095, 0.34, 0.045)), goldDeepMat);
+    tieBlade.position.set(0, 1.56, 0.262);
     boyGreenAcademy.add(tieBlade);
 
-    [-0.18, 0.18].forEach((lx) => {
-      const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.44, 0.05)), emeraldKnitMat));
-      lapel.position.set(lx, 1.62, 0.258);
-      lapel.rotation.z = lx < 0 ? 0.16 : -0.16;
+    [-0.17, 0.17].forEach((lx) => {
+      const lapel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.135, 0.44, 0.05)), emeraldKnitMat));
+      lapel.position.set(lx, 1.63, 0.258);
+      lapel.rotation.z = lx < 0 ? 0.2 : -0.2;
       boyGreenAcademy.add(lapel);
     });
 
@@ -1920,25 +1974,33 @@ export function createRobloxAvatar(
       coatFront.position.set(vx, 1.39, 0);
       boyLabCoat.add(coatFront);
 
-      const pocket = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.22, 0.2, 0.035)), crispWhiteMat);
-      pocket.position.set(vx, 1.12, 0.265);
+      const pocketTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.22, 0.025)), pocketRimMat);
+      pocketTrim.position.set(vx, 1.12, 0.26);
+      boyLabCoat.add(pocketTrim);
+
+      const pocket = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.21, 0.19, 0.034)), crispWhiteMat);
+      pocket.position.set(vx, 1.12, 0.264);
       boyLabCoat.add(pocket);
     });
+
+    const centerSeam = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.52, 0.025)), pocketRimMat);
+    centerSeam.position.set(0, 1.21, 0.252);
+    boyLabCoat.add(centerSeam);
 
     const coatBack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.91, 0.88, 0.24)), crispWhiteMat));
     coatBack.position.set(0, 1.39, -0.14);
     boyLabCoat.add(coatBack);
 
-    const skyFront = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.46, 0.045)), labSkyShirtMat);
-    skyFront.position.set(0, 1.64, 0.248);
+    const skyFront = new THREE.Mesh(createRectFrustumGeo(0.26, 0.042, 0.02, 0.042, 0.42), labSkyShirtMat);
+    skyFront.position.set(0, 1.65, 0.252);
     boyLabCoat.add(skyFront);
 
     const tieKnot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.1, 0.09, 0.05)), navyClothMat);
-    tieKnot.position.set(0, 1.75, 0.26);
+    tieKnot.position.set(0, 1.75, 0.262);
     boyLabCoat.add(tieKnot);
 
-    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.085, 0.28, 0.04)), navyClothMat);
-    tieBlade.position.set(0, 1.58, 0.258);
+    const tieBlade = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.085, 0.26, 0.04)), navyClothMat);
+    tieBlade.position.set(0, 1.59, 0.26);
     boyLabCoat.add(tieBlade);
 
     const scienceBadge = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.09, 0.035)), labBadgeMat);
@@ -2151,34 +2213,36 @@ export function createRobloxAvatar(
       if (ctx) {
         ctx.fillStyle = '#DB2777';
         ctx.fillRect(0, 0, 256, 256);
-        const cols = 8;
+        const cols = 4;
+        const rows = 4;
         const colW = 256 / cols;
-        const colors = ['#FACC15', '#06B6D4', '#F8FAFC', '#10B981', '#F43F5E'];
+        const rowH = 256 / rows;
+        const colors = ['#FACC15', '#06B6D4', '#F8FAFC', '#10B981'];
         for (let c = 0; c < cols; c++) {
           const cx = c * colW + colW / 2;
-          const col = colors[c % colors.length];
-          for (let r = 0; r < 8; r++) {
-            const cy = r * 32 + 16;
-            ctx.fillStyle = '#831843';
+          for (let r = 0; r < rows; r++) {
+            const col = colors[(c + r) % colors.length];
+            const cy = r * rowH + rowH / 2;
+            ctx.fillStyle = '#BE185D';
             ctx.beginPath();
-            ctx.moveTo(cx, cy - 14);
-            ctx.lineTo(cx + colW * 0.42, cy);
-            ctx.lineTo(cx, cy + 14);
-            ctx.lineTo(cx - colW * 0.42, cy);
+            ctx.moveTo(cx, cy - 26);
+            ctx.lineTo(cx + colW * 0.38, cy);
+            ctx.lineTo(cx, cy + 26);
+            ctx.lineTo(cx - colW * 0.38, cy);
             ctx.closePath();
             ctx.fill();
 
             ctx.fillStyle = col;
             ctx.beginPath();
-            ctx.moveTo(cx, cy - 10);
-            ctx.lineTo(cx + colW * 0.32, cy);
-            ctx.lineTo(cx, cy + 10);
-            ctx.lineTo(cx - colW * 0.32, cy);
+            ctx.moveTo(cx, cy - 20);
+            ctx.lineTo(cx + colW * 0.29, cy);
+            ctx.lineTo(cx, cy + 20);
+            ctx.lineTo(cx - colW * 0.29, cy);
             ctx.closePath();
             ctx.fill();
 
             ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(cx - 2, cy - 3, 4, 6);
+            ctx.fillRect(cx - 3.5, cy - 5, 7, 10);
           }
         }
       }
@@ -2186,14 +2250,15 @@ export function createRobloxAvatar(
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1.5, 1.5);
       tex.needsUpdate = true;
       return trackTex(tex);
     };
 
     const margilonMat = trackMat(
-      new THREE.MeshStandardMaterial({ map: createMargilonAtlasTexture(), roughness: 0.45, metalness: 0.06 })
+      new THREE.MeshStandardMaterial({ map: createMargilonAtlasTexture(), roughness: 0.44, metalness: 0.05 })
     );
-    const magentaTrimMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xbe185d, roughness: 0.48, metalness: 0.08 }));
+    const magentaTrimMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.45, metalness: 0.08 }));
 
     const baseBand = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.7, 0.13, 0.68)), margilonMat));
     baseBand.position.y = 0.065;
@@ -2260,7 +2325,7 @@ export function createRobloxAvatar(
       });
 
       const domeArch = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.22, 0.025, 0.03)), goldMetalMat);
-      domeArch.position.set(0, 0.19, 0.34);
+      domeArch.position.set(0, 0.19, 0.318);
       sideGroup.add(domeArch);
 
       zardoziBukharaDoppi.add(sideGroup);
@@ -2376,8 +2441,9 @@ export function createRobloxAvatar(
     capCrest.position.set(0, 0.105, 0.376);
     schoolSportCap.add(capCrest);
 
-    // Curved-look front visor brim
-    const visor = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.045, 0.34)), capBlueMat));
+    // Curved-look front visor brim in deeper royal blue
+    const capVisorMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.48, metalness: 0.08 }));
+    const visor = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.045, 0.34)), capVisorMat));
     visor.position.set(0, 0.02, 0.49);
     visor.rotation.x = 0.12;
     schoolSportCap.add(visor);
@@ -2498,6 +2564,101 @@ export function createRobloxAvatar(
     olympiadCrown.add(centerGem);
   }
   headGroup.add(olympiadCrown);
+
+  // 10i-2. Shohona Chempion Toji (Both genders — tall ceremonial 6-spire royal gold crown with sapphire & ruby gems)
+  const royalChampionCrown = new THREE.Group();
+  royalChampionCrown.position.set(0, 0.72, -0.01);
+  {
+    const crownGoldMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.16, metalness: 0.9 }));
+    const rubyGemMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0xe11d48,
+        emissive: 0x9f1239,
+        emissiveIntensity: 0.32,
+        roughness: 0.14,
+        metalness: 0.25,
+      })
+    );
+    const sapphireGemMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0x2563eb,
+        emissive: 0x1d4ed8,
+        emissiveIntensity: 0.32,
+        roughness: 0.14,
+        metalness: 0.25,
+      })
+    );
+
+    const bandH = 0.11;
+    const bandThickness = 0.056;
+    const frontBand = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.78, bandH, bandThickness)), crownGoldMat));
+    frontBand.position.set(0, 0.03, 0.38);
+    royalChampionCrown.add(frontBand);
+
+    const backBand = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.78, bandH, bandThickness)), crownGoldMat));
+    backBand.position.set(0, 0.03, -0.38);
+    royalChampionCrown.add(backBand);
+
+    [-0.38, 0.38].forEach((sx) => {
+      const sideBand = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(bandThickness, bandH, 0.78)), crownGoldMat));
+      sideBand.position.set(sx, 0.03, 0);
+      royalChampionCrown.add(sideBand);
+    });
+
+    // Lower deep-gold rim base for substantial royal silhouette
+    const frontRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.8, 0.034, 0.064)), goldDeepMat);
+    frontRim.position.set(0, -0.015, 0.38);
+    royalChampionCrown.add(frontRim);
+    const backRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.8, 0.034, 0.064)), goldDeepMat);
+    backRim.position.set(0, -0.015, -0.38);
+    royalChampionCrown.add(backRim);
+    [-0.38, 0.38].forEach((sx) => {
+      const sideRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.064, 0.034, 0.8)), goldDeepMat);
+      sideRim.position.set(sx, -0.015, 0);
+      royalChampionCrown.add(sideRim);
+    });
+
+    // 6 tall upward-stretching pointed gold spires with finial orbs
+    const spireSpecs: [number, number, number, number][] = [
+      [0, 0.38, 0.32, 0.075], // Center front tallest spire
+      [-0.25, 0.36, 0.25, 0.062], // Front-left spire
+      [0.25, 0.36, 0.25, 0.062], // Front-right spire
+      [-0.38, 0, 0.24, 0.06], // Left side spire
+      [0.38, 0, 0.24, 0.06], // Right side spire
+      [0, -0.38, 0.26, 0.065], // Back spire
+    ];
+    spireSpecs.forEach(([sx, sz, h, radius]) => {
+      const spire = enableShadows(new THREE.Mesh(trackGeo(new THREE.ConeGeometry(radius, h, 4)), crownGoldMat));
+      spire.rotation.y = Math.PI / 4;
+      spire.position.set(sx, 0.08 + h / 2, sz);
+      royalChampionCrown.add(spire);
+
+      const orb = enableShadows(new THREE.Mesh(trackGeo(new THREE.SphereGeometry(radius * 0.54, 10, 8)), goldMetalMat));
+      orb.position.set(sx, 0.08 + h + radius * 0.22, sz);
+      royalChampionCrown.add(orb);
+    });
+
+    // Vibrant ruby + royal-blue jewel accents across the front & sides
+    const centerRuby = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.056, 0)), rubyGemMat);
+    centerRuby.scale.set(0.95, 1.25, 0.55);
+    centerRuby.position.set(0, 0.045, 0.415);
+    royalChampionCrown.add(centerRuby);
+
+    [-0.22, 0.22].forEach((gx) => {
+      const sideSapphire = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.042, 0)), sapphireGemMat);
+      sideSapphire.scale.set(1, 1.15, 0.5);
+      sideSapphire.position.set(gx, 0.04, 0.412);
+      royalChampionCrown.add(sideSapphire);
+    });
+
+    [-0.412, 0.412].forEach((gx) => {
+      const templeGem = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.04, 0)), sapphireGemMat);
+      templeGem.scale.set(0.5, 1.15, 1);
+      templeGem.position.set(gx, 0.04, 0);
+      royalChampionCrown.add(templeGem);
+    });
+  }
+  headGroup.add(royalChampionCrown);
 
   // 10j. Texno Ko'zoynakli Obodok (Both genders — sleek headband with raised cyan futuristic visor on forehead)
   const techVisorHeadband = new THREE.Group();
@@ -2672,6 +2833,7 @@ export function createRobloxAvatar(
       group.add(strapFront);
     });
   };
+  addBackpackStraps(goldBackpack, goldDeepMat);
 
   // 13b. Yashil Ekologiya Ryukzagi
   const ecoGreenBackpack = new THREE.Group();
@@ -2786,7 +2948,11 @@ export function createRobloxAvatar(
     const mainPack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.78, 0.3)), crimsonPackMat));
     xonAtlasBackpack.add(mainPack);
 
-    const atlasPocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.58, 0.4, 0.14)), xonAtlasMat));
+    const atlasPocketBorder = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.61, 0.43, 0.12)), goldMetalMat);
+    atlasPocketBorder.position.set(0, -0.13, -0.185);
+    xonAtlasBackpack.add(atlasPocketBorder);
+
+    const atlasPocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.57, 0.39, 0.14)), xonAtlasMat));
     atlasPocket.position.set(0, -0.13, -0.19);
     xonAtlasBackpack.add(atlasPocket);
 
@@ -2814,6 +2980,11 @@ export function createRobloxAvatar(
     const adrasPocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.58, 0.38, 0.14)), adrasMat));
     adrasPocket.position.set(0, -0.14, -0.19);
     adrasBlueBackpack.add(adrasPocket);
+
+    const pocketDiamond = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.082, 0)), crispWhiteMat);
+    pocketDiamond.scale.set(0.95, 1.25, 0.35);
+    pocketDiamond.position.set(0, -0.14, -0.268);
+    adrasBlueBackpack.add(pocketDiamond);
 
     const adrasFlap = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.73, 0.18, 0.32)), adrasMat));
     adrasFlap.position.set(0, 0.3, -0.01);
@@ -2882,6 +3053,7 @@ export function createRobloxAvatar(
     };
 
     const indigoMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x4f46e5, roughness: 0.54, metalness: 0.08 }));
+    const indigoFrameMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x818cf8, roughness: 0.45, metalness: 0.1 }));
     const mathTexMat = trackMat(
       new THREE.MeshStandardMaterial({ map: createMathCubeTexture(), roughness: 0.48, metalness: 0.08 })
     );
@@ -2889,7 +3061,11 @@ export function createRobloxAvatar(
     const mainPack = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.78, 0.3)), indigoMat));
     mathCubeBackpack.add(mainPack);
 
-    const mathPanel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.6, 0.56, 0.1)), mathTexMat));
+    const mathFrame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.63, 0.59, 0.09)), indigoFrameMat);
+    mathFrame.position.set(0, -0.06, -0.165);
+    mathCubeBackpack.add(mathFrame);
+
+    const mathPanel = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.59, 0.55, 0.1)), mathTexMat));
     mathPanel.position.set(0, -0.06, -0.17);
     mathCubeBackpack.add(mathPanel);
 
@@ -2993,9 +3169,9 @@ export function createRobloxAvatar(
       canvas.height = 256;
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        const size = 256 / 6;
-        for (let r = 0; r < 6; r++) {
-          for (let c = 0; c < 6; c++) {
+        const size = 256 / 4;
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
             ctx.fillStyle = (r + c) % 2 === 0 ? '#F8FAFC' : '#0F172A';
             ctx.fillRect(c * size, r * size, size + 1, size + 1);
           }
@@ -3003,6 +3179,9 @@ export function createRobloxAvatar(
       }
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1.5, 0.75);
       tex.needsUpdate = true;
       return trackTex(tex);
     };
@@ -3025,9 +3204,15 @@ export function createRobloxAvatar(
       chessLogicSatchel.add(buckle);
     });
 
-    const chessCrown = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.05, 0.065, 0.09, 8)), goldMetalMat);
-    chessCrown.position.set(0, 0.16, -0.19);
-    chessLogicSatchel.add(chessCrown);
+    const crownBase = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.032, 0.03)), goldMetalMat);
+    crownBase.position.set(0, 0.13, -0.185);
+    chessLogicSatchel.add(crownBase);
+
+    [-0.045, 0, 0.045].forEach((cx, idx) => {
+      const tip = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.024, idx === 1 ? 0.07 : 0.055, 4)), goldMetalMat);
+      tip.position.set(cx, 0.165, -0.185);
+      chessLogicSatchel.add(tip);
+    });
 
     const handle = enableShadows(new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.12, 0.028, 8, 16, Math.PI)), slateSatchelMat));
     handle.position.set(0, 0.34, -0.02);
@@ -3063,6 +3248,10 @@ export function createRobloxAvatar(
     zardoziMedallion.scale.set(1, 1.25, 0.38);
     zardoziMedallion.position.set(0, -0.14, -0.28);
     velvetZardoziBag.add(zardoziMedallion);
+
+    const centerRubyDot = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.032, 8, 8)), velvetRedMat);
+    centerRubyDot.position.set(0, -0.14, -0.298);
+    velvetZardoziBag.add(centerRubyDot);
 
     const topGoldTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, 0.06, 0.33)), goldMetalMat);
     topGoldTrim.position.set(0, 0.32, -0.01);
@@ -3159,24 +3348,28 @@ export function createRobloxAvatar(
       new THREE.MeshStandardMaterial({
         map: createRainbowHoloTexture(),
         roughness: 0.18,
-        metalness: 0.45,
-        emissive: 0x4c1d95,
-        emissiveIntensity: 0.2,
+        metalness: 0.35,
+        emissive: 0x6366f1,
+        emissiveIntensity: 0.12,
       })
     );
 
     const body = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.74, 0.8, 0.32)), holoMat));
     rainbowHoloBag.add(body);
 
-    const pocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.58, 0.38, 0.14)), holoMat));
-    pocket.position.set(0, -0.14, -0.19);
+    const pocketRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.61, 0.41, 0.12)), crispWhiteMat);
+    pocketRim.position.set(0, -0.14, -0.185);
+    rainbowHoloBag.add(pocketRim);
+
+    const pocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.57, 0.37, 0.14)), holoMat));
+    pocket.position.set(0, -0.14, -0.192);
     rainbowHoloBag.add(pocket);
 
     const prismStripe = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 0.06, 0.34)), crispWhiteMat);
     prismStripe.position.set(0, 0.16, -0.01);
     rainbowHoloBag.add(prismStripe);
 
-    const prismStar = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.11, 0)), silverMetalMat);
+    const prismStar = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.11, 0)), crispWhiteMat);
     prismStar.scale.set(1, 1.2, 0.45);
     prismStar.position.set(0, -0.14, -0.27);
     rainbowHoloBag.add(prismStar);
@@ -3260,13 +3453,22 @@ export function createRobloxAvatar(
     upperCrownCap.position.set(0, 0.44, 0);
     shimmeringGoldGradientBag.add(upperCrownCap);
 
-    const frontPocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.6, 0.4, 0.15)), goldGradMat));
+    const pocketRim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.63, 0.43, 0.13)), goldSparkleMat);
+    pocketRim.position.set(0, -0.15, -0.195);
+    shimmeringGoldGradientBag.add(pocketRim);
+
+    const frontPocket = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.59, 0.39, 0.15)), goldGradMat));
     frontPocket.position.set(0, -0.15, -0.2);
     shimmeringGoldGradientBag.add(frontPocket);
 
     const champagneBand = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.8, 0.065, 0.36)), goldSparkleMat);
     champagneBand.position.set(0, 0.14, -0.02);
     shimmeringGoldGradientBag.add(champagneBand);
+
+    const centerGemOutline = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.165, 0)), goldDeepMat);
+    centerGemOutline.scale.set(1, 1.3, 0.36);
+    centerGemOutline.position.set(0, -0.15, -0.285);
+    shimmeringGoldGradientBag.add(centerGemOutline);
 
     shimmerCenterGem.scale.set(1, 1.3, 0.5);
     shimmerCenterGem.position.set(0, -0.15, -0.295);
@@ -3360,9 +3562,13 @@ export function createRobloxAvatar(
     digitBar2.position.set(-0.198, -0.025, 0.015);
     digitalSportWatch.add(digitBar2);
 
-    const pusher = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.026, 0.025)), silverMetalMat);
-    pusher.position.set(-0.165, 0.04, 0.102);
-    digitalSportWatch.add(pusher);
+    const pusherTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.026, 0.025)), silverMetalMat);
+    pusherTop.position.set(-0.165, 0.04, 0.102);
+    digitalSportWatch.add(pusherTop);
+
+    const pusherBot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.022, 0.026, 0.025)), silverMetalMat);
+    pusherBot.position.set(-0.165, -0.04, 0.102);
+    digitalSportWatch.add(pusherBot);
   }
   leftArmPivot.add(digitalSportWatch);
 
@@ -3447,6 +3653,11 @@ export function createRobloxAvatar(
     const ringBot = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.012, 0.018, 0.056)), smartGlowMint);
     ringBot.position.set(-0.197, -0.024, 0.015);
     smartStudentWatch.add(ringBot);
+
+    const sideBtn = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.015, 0.015, 0.024, 8)), silverMetalMat);
+    sideBtn.rotation.x = Math.PI / 2;
+    sideBtn.position.set(-0.164, 0.02, 0.095);
+    smartStudentWatch.add(sideBtn);
   }
   leftArmPivot.add(smartStudentWatch);
 
@@ -3606,15 +3817,16 @@ export function createRobloxAvatar(
     ribbonR.rotation.z = -0.38;
     diamondHonorOrder.add(ribbonR);
 
-    // Octagonal gold star-order frame
+    // Octagonal gold star-order frame + blue inner octagon
     const octFrame = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.125, 0.125, 0.038, 8)), goldMetalMat));
     octFrame.rotation.x = Math.PI / 2;
     octFrame.position.set(0, -0.04, 0.012);
     diamondHonorOrder.add(octFrame);
 
-    const innerRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.088, 0.014, 8, 8)), goldDeepMat);
-    innerRing.position.set(0, -0.04, 0.026);
-    diamondHonorOrder.add(innerRing);
+    const blueInnerPlate = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.095, 0.095, 0.042, 8)), royalBlueMat);
+    blueInnerPlate.rotation.x = Math.PI / 2;
+    blueInnerPlate.position.set(0, -0.04, 0.015);
+    diamondHonorOrder.add(blueInnerPlate);
 
     const crystalCenter = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.068, 0)), diamondCrystalMat);
     crystalCenter.scale.set(1, 1, 0.55);
@@ -3630,10 +3842,15 @@ export function createRobloxAvatar(
   scholarBook.rotation.z = -0.12;
   {
     const bookCoverMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.45, metalness: 0.1 }));
+    const bookSpineMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x047857, roughness: 0.5, metalness: 0.1 }));
     const bookPagesMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.85, metalness: 0.0 }));
 
     const cover = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.13, 0.42, 0.34)), bookCoverMat));
     scholarBook.add(cover);
+
+    const spine = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.138, 0.425, 0.07)), bookSpineMat);
+    spine.position.set(0, 0, -0.14);
+    scholarBook.add(spine);
 
     const pages = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.1, 0.38, 0.3)), bookPagesMat);
     pages.position.set(0, 0, 0.024);
@@ -3646,6 +3863,10 @@ export function createRobloxAvatar(
     const goldEmblem = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.145, 0.1, 0.1)), goldMetalMat);
     goldEmblem.position.set(0, -0.02, 0);
     scholarBook.add(goldEmblem);
+
+    const greenCenter = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.056, 0.056)), bookCoverMat);
+    greenCenter.position.set(0, -0.02, 0);
+    scholarBook.add(greenCenter);
   }
   rightArmPivot.add(scholarBook);
 
@@ -3724,6 +3945,10 @@ export function createRobloxAvatar(
     const cover = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.165, 0.44, 0.36)), encBlueMat));
     encyclopediaBook.add(cover);
 
+    const spine = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.174, 0.445, 0.075)), navyClothMat);
+    spine.position.set(0, 0, -0.145);
+    encyclopediaBook.add(spine);
+
     const pages = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.135, 0.4, 0.32)), encPagesMat);
     pages.position.set(0, 0, 0.024);
     encyclopediaBook.add(pages);
@@ -3734,10 +3959,12 @@ export function createRobloxAvatar(
       encyclopediaBook.add(goldBand);
     });
 
-    const medallion = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.068, 0)), goldMetalMat);
-    medallion.scale.set(0.42, 1, 1);
-    medallion.position.set(0.075, 0, 0);
-    encyclopediaBook.add(medallion);
+    [-0.078, 0.078].forEach((mx) => {
+      const medallion = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.068, 0)), goldMetalMat);
+      medallion.scale.set(0.42, 1, 1);
+      medallion.position.set(mx, 0, 0);
+      encyclopediaBook.add(medallion);
+    });
   }
   rightArmPivot.add(encyclopediaBook);
 
@@ -3767,9 +3994,11 @@ export function createRobloxAvatar(
     centerMedallion.rotation.z = Math.PI / 2;
     navoiyLiteratureBook.add(centerMedallion);
 
-    const rubyDot = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.032, 0)), crimsonClothMat);
-    rubyDot.position.set(0.078, 0, 0);
-    navoiyLiteratureBook.add(rubyDot);
+    [-0.078, 0.078].forEach((rx) => {
+      const rubyDot = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.032, 0)), crimsonClothMat);
+      rubyDot.position.set(rx, 0, 0);
+      navoiyLiteratureBook.add(rubyDot);
+    });
   }
   rightArmPivot.add(navoiyLiteratureBook);
 
@@ -3817,39 +4046,43 @@ export function createRobloxAvatar(
   }
   rightArmPivot.add(studentTablet);
 
-  // 17a. Bilimdon Kumush Kubogi (Handheld Left-Arm Trophy)
+  // 17a. Bilimdon Kumush Kubogi (Enlarged ~1.5x Handheld Left-Arm Silver Trophy)
   const juniorSilverTrophy = new THREE.Group();
-  juniorSilverTrophy.position.set(-0.02, -0.82, 0.14);
-  juniorSilverTrophy.rotation.x = 0.28;
-  juniorSilverTrophy.rotation.z = 0.12;
+  juniorSilverTrophy.position.set(-0.06, -0.86, 0.22);
+  juniorSilverTrophy.rotation.x = 0.3;
+  juniorSilverTrophy.rotation.z = 0.18;
+  juniorSilverTrophy.scale.setScalar(1.5);
   {
+    const trophySilverMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.18, metalness: 0.88 })
+    );
     const base = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.065, 0.15)), darkFeatureMat));
     base.position.y = 0.032;
     juniorSilverTrophy.add(base);
 
-    const plaque = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.1, 0.034, 0.02)), silverMetalMat);
+    const plaque = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.1, 0.034, 0.02)), trophySilverMat);
     plaque.position.set(0, 0.032, 0.076);
     juniorSilverTrophy.add(plaque);
 
-    const stem = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.028, 0.052, 0.09, 12)), silverMetalMat));
+    const stem = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.028, 0.052, 0.09, 14)), trophySilverMat));
     stem.position.y = 0.105;
     juniorSilverTrophy.add(stem);
 
-    const cupBowl = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.108, 0.048, 0.145, 16)), silverMetalMat));
+    const cupBowl = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.108, 0.048, 0.145, 18)), trophySilverMat));
     cupBowl.position.y = 0.22;
     juniorSilverTrophy.add(cupBowl);
 
-    const rim = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.105, 0.014, 8, 18)), silverMetalMat);
+    const rim = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.105, 0.014, 8, 20)), trophySilverMat);
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.292;
     juniorSilverTrophy.add(rim);
 
-    const hollow = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.088, 0.088, 0.012, 14)), darkFeatureMat);
+    const hollow = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.088, 0.088, 0.012, 16)), darkFeatureMat);
     hollow.position.y = 0.291;
     juniorSilverTrophy.add(hollow);
 
     [-1, 1].forEach((side) => {
-      const handle = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.048, 0.014, 8, 12, Math.PI)), silverMetalMat);
+      const handle = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.048, 0.014, 8, 14, Math.PI)), trophySilverMat);
       handle.position.set(side * 0.095, 0.23, 0);
       handle.rotation.z = side < 0 ? Math.PI / 2 : -Math.PI / 2;
       juniorSilverTrophy.add(handle);
@@ -3857,45 +4090,54 @@ export function createRobloxAvatar(
   }
   leftArmPivot.add(juniorSilverTrophy);
 
-  // 17b. Maktab Chempioni Oltin Kubogi (Handheld Left-Arm Gold Trophy)
+  // 17b. Maktab Chempioni Oltin Kubogi (Enlarged ~1.5x Handheld Left-Arm Gold Trophy)
   const championGoldTrophy = new THREE.Group();
-  championGoldTrophy.position.set(-0.02, -0.82, 0.14);
-  championGoldTrophy.rotation.x = 0.28;
-  championGoldTrophy.rotation.z = 0.12;
+  championGoldTrophy.position.set(-0.06, -0.86, 0.22);
+  championGoldTrophy.rotation.x = 0.3;
+  championGoldTrophy.rotation.z = 0.18;
+  championGoldTrophy.scale.setScalar(1.5);
   {
     const walnutMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.42, metalness: 0.15 }));
+    const trophyGoldMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.15, metalness: 0.9 })
+    );
 
     const base = enableShadows(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.165, 0.075, 0.165)), walnutMat));
     base.position.y = 0.037;
     championGoldTrophy.add(base);
 
-    const plaque = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.038, 0.02)), goldMetalMat);
+    const plaque = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.11, 0.038, 0.02)), trophyGoldMat);
     plaque.position.set(0, 0.037, 0.084);
     championGoldTrophy.add(plaque);
 
-    const stem = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.032, 0.058, 0.1, 12)), goldDeepMat));
+    const stem = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.032, 0.058, 0.1, 14)), goldDeepMat));
     stem.position.y = 0.12;
     championGoldTrophy.add(stem);
 
-    const cupBowl = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.122, 0.052, 0.165, 16)), goldMetalMat));
+    const cupBowl = enableShadows(new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.122, 0.052, 0.165, 18)), trophyGoldMat));
     cupBowl.position.y = 0.248;
     championGoldTrophy.add(cupBowl);
 
-    const rim = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.118, 0.016, 8, 18)), goldMetalMat);
+    const bowlStar = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.038, 0)), crispWhiteMat);
+    bowlStar.scale.set(1, 1.15, 0.45);
+    bowlStar.position.set(0, 0.255, 0.098);
+    championGoldTrophy.add(bowlStar);
+
+    const rim = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.118, 0.016, 8, 20)), trophyGoldMat);
     rim.rotation.x = Math.PI / 2;
     rim.position.y = 0.33;
     championGoldTrophy.add(rim);
 
-    const hollow = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.098, 0.098, 0.012, 14)), goldDeepMat);
+    const hollow = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.098, 0.098, 0.012, 16)), goldDeepMat);
     hollow.position.y = 0.329;
     championGoldTrophy.add(hollow);
 
-    const topperStar = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.042, 0)), goldMetalMat);
+    const topperStar = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.042, 0)), trophyGoldMat);
     topperStar.position.y = 0.375;
     championGoldTrophy.add(topperStar);
 
     [-1, 1].forEach((side) => {
-      const handle = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.055, 0.016, 8, 14, Math.PI)), goldMetalMat);
+      const handle = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.055, 0.016, 8, 16, Math.PI)), trophyGoldMat);
       handle.position.set(side * 0.106, 0.258, 0);
       handle.rotation.z = side < 0 ? Math.PI / 2 : -Math.PI / 2;
       championGoldTrophy.add(handle);
@@ -4071,6 +4313,10 @@ export function createRobloxAvatar(
   }
 
   let heldTrashKind: TrashKind | null = null;
+  let gymWearActive = false;
+  let activeEmote: AvatarEmote | null = null;
+  let emoteElapsed = 0;
+  let emoteDuration = 2.8;
 
   // Ground contact shadow disc
   const shadowTex = createContactShadowTexture();
@@ -4087,6 +4333,26 @@ export function createRobloxAvatar(
   shadowDisc.rotation.x = -Math.PI / 2;
   shadowDisc.position.y = 0.025;
   root.add(shadowDisc);
+
+  const syncHandheldVisibility = () => {
+    const emoteHidingHandhelds = activeEmote !== null;
+    const canShowRightHandheld = !emoteHidingHandhelds && !gymWearActive && heldTrashKind === null;
+    scholarBook.visible = canShowRightHandheld && currentEquipped.book === 'scholar_book';
+    encyclopediaBook.visible = canShowRightHandheld && currentEquipped.book === 'encyclopedia_book';
+    navoiyLiteratureBook.visible = canShowRightHandheld && currentEquipped.book === 'navoiy_literature_book';
+    englishDictionaryBook.visible = canShowRightHandheld && currentEquipped.book === 'english_dictionary_book';
+    mathDrawingFolder.visible = canShowRightHandheld && currentEquipped.book === 'math_drawing_folder';
+    studentTablet.visible = canShowRightHandheld && currentEquipped.book === 'student_tablet';
+
+    const canShowLeftHandheld = !emoteHidingHandhelds && !gymWearActive;
+    championGoldTrophy.visible = canShowLeftHandheld && currentEquipped.trophy === 'champion_gold_trophy';
+    juniorSilverTrophy.visible = canShowLeftHandheld && currentEquipped.trophy === 'junior_silver_trophy';
+
+    heldTrashGroup.visible = !emoteHidingHandhelds && heldTrashKind !== null;
+    if (teacherBookGroup) {
+      teacherBookGroup.visible = !emoteHidingHandhelds && !gymWearActive;
+    }
+  };
 
   const syncAppearance = () => {
     const isGirl = currentGender === 'girl' && !isTeacher;
@@ -4226,6 +4492,7 @@ export function createRobloxAvatar(
     classicBeret.visible = !gymWearActive && isGirl && eq.hat === 'classic_beret';
     winterKnitHat.visible = !gymWearActive && !isTeacher && eq.hat === 'winter_knit_hat';
     olympiadCrown.visible = !gymWearActive && !isTeacher && eq.hat === 'olympiad_crown';
+    royalChampionCrown.visible = !gymWearActive && !isTeacher && eq.hat === 'royal_champion_crown';
     techVisorHeadband.visible = !gymWearActive && !isTeacher && eq.hat === 'tech_visor_headband';
 
     // Hide tiny default colorful ponytail bows when big 3D school bows are equipped
@@ -4258,16 +4525,7 @@ export function createRobloxAvatar(
     silverOlympiadMedal.visible = !gymWearActive && eq.medal === 'silver_olympiad_medal';
     diamondHonorOrder.visible = !gymWearActive && eq.medal === 'diamond_honor_order';
 
-    const canShowRightHandheld = !gymWearActive && heldTrashKind === null;
-    scholarBook.visible = canShowRightHandheld && eq.book === 'scholar_book';
-    encyclopediaBook.visible = canShowRightHandheld && eq.book === 'encyclopedia_book';
-    navoiyLiteratureBook.visible = canShowRightHandheld && eq.book === 'navoiy_literature_book';
-    englishDictionaryBook.visible = canShowRightHandheld && eq.book === 'english_dictionary_book';
-    mathDrawingFolder.visible = canShowRightHandheld && eq.book === 'math_drawing_folder';
-    studentTablet.visible = canShowRightHandheld && eq.book === 'student_tablet';
-
-    championGoldTrophy.visible = !gymWearActive && eq.trophy === 'champion_gold_trophy';
-    juniorSilverTrophy.visible = !gymWearActive && eq.trophy === 'junior_silver_trophy';
+    syncHandheldVisibility();
 
     scholarGlasses.visible = !isTeacher && eq.glasses === 'scholar_glasses';
 
@@ -4473,7 +4731,6 @@ export function createRobloxAvatar(
     }
   };
 
-  let gymWearActive = false;
   const setGymWear = (enabled: boolean) => {
     gymWearActive = enabled;
     syncAppearance();
@@ -4483,10 +4740,6 @@ export function createRobloxAvatar(
 
   let walkPhase = 0;
   let idlePhase = 0;
-
-  let activeEmote: AvatarEmote | null = null;
-  let emoteElapsed = 0;
-  let emoteDuration = 2.8;
 
   const DEFAULT_EMOTE_DURATIONS: Record<AvatarEmote, number> = {
     salom: 2.75,
@@ -4504,6 +4757,7 @@ export function createRobloxAvatar(
     activeEmote = emote;
     emoteElapsed = 0;
     emoteDuration = Math.max(1.2, durationSec ?? DEFAULT_EMOTE_DURATIONS[emote]);
+    syncHandheldVisibility();
   };
 
   const isEmoteActive = () => activeEmote !== null;
@@ -4527,9 +4781,10 @@ export function createRobloxAvatar(
     if ((speedRatio > 0.05 || isAirborne) && activeEmote !== null) {
       activeEmote = null;
       emoteElapsed = 0;
+      syncHandheldVisibility();
     }
 
-    const isCarryingTrash = heldTrashKind !== null;
+    const isCarryingTrash = activeEmote === null && heldTrashKind !== null;
     const isHoldingBook =
       scholarBook.visible ||
       encyclopediaBook.visible ||
@@ -4539,7 +4794,7 @@ export function createRobloxAvatar(
       studentTablet.visible;
     const isHoldingTrophy = championGoldTrophy.visible || juniorSilverTrophy.visible;
     const restRightArmX = isCarryingTrash ? -0.62 : isHoldingBook ? -0.28 : 0;
-    const restLeftArmX = isHoldingTrophy ? -0.28 : 0;
+    const restLeftArmX = isHoldingTrophy ? -0.34 : 0;
     const legSwingScale = girlSkirtGroup.visible
       ? 0.65
       : femaleTeacherLowerGroup.visible
@@ -4571,7 +4826,7 @@ export function createRobloxAvatar(
       rightLegPivot.rotation.x = THREE.MathUtils.damp(rightLegPivot.rotation.x, -swing * legSwingScale, 16, dt);
       leftArmPivot.rotation.x = THREE.MathUtils.damp(
         leftArmPivot.rotation.x,
-        isHoldingTrophy ? -0.32 - swing * 0.28 : -swing * 0.82,
+        isHoldingTrophy ? -0.36 - swing * 0.24 : -swing * 0.82,
         16,
         dt
       );
@@ -4601,13 +4856,14 @@ export function createRobloxAvatar(
       if (remaining <= 0) {
         activeEmote = null;
         emoteElapsed = 0;
+        syncHandheldVisibility();
       } else if (activeEmote === 'salom') {
         // Polite Uzbek "Assalomu alaykum": right hand over heart, gentle respectful bow (~2s hold), smooth return
         const isReturning = remaining < 0.5;
         const tRightArmX = isReturning ? restRightArmX : -0.96;
         const tRightArmY = isReturning ? 0 : 0.24;
         const tRightArmZ = isReturning ? 0 : -0.68;
-        const tLeftArmX = isReturning ? 0 : 0.05;
+        const tLeftArmX = isReturning ? restLeftArmX : 0.05;
         const tLeftArmZ = isReturning ? 0 : 0.06;
         const tHeadX = isReturning ? 0 : 0.3 + Math.sin(t * 2.2) * 0.02;
         const tBodyX = isReturning ? 0 : 0.1;
@@ -4635,7 +4891,7 @@ export function createRobloxAvatar(
         const clapIn = 0.2 + clapWave * 0.44;
         const speed = isReturning ? 9 : 16;
 
-        leftArmPivot.rotation.x = THREE.MathUtils.damp(leftArmPivot.rotation.x, isReturning ? 0 : -1.24, speed, dt);
+        leftArmPivot.rotation.x = THREE.MathUtils.damp(leftArmPivot.rotation.x, isReturning ? restLeftArmX : -1.24, speed, dt);
         leftArmPivot.rotation.y = THREE.MathUtils.damp(leftArmPivot.rotation.y, isReturning ? 0 : -0.25, speed, dt);
         leftArmPivot.rotation.z = THREE.MathUtils.damp(leftArmPivot.rotation.z, isReturning ? 0 : clapIn, speed, dt);
 
@@ -4681,7 +4937,7 @@ export function createRobloxAvatar(
 
         leftArmPivot.rotation.x = THREE.MathUtils.damp(
           leftArmPivot.rotation.x,
-          isReturning ? 0 : -2.72 + armPulse,
+          isReturning ? restLeftArmX : -2.72 + armPulse,
           speed,
           dt
         );
@@ -4737,7 +4993,7 @@ export function createRobloxAvatar(
 
         leftArmPivot.rotation.x = THREE.MathUtils.damp(
           leftArmPivot.rotation.x,
-          isReturning ? 0 : -2.52 + beat * 0.24,
+          isReturning ? restLeftArmX : -2.52 + beat * 0.24,
           speed,
           dt
         );
@@ -4828,7 +5084,7 @@ export function createRobloxAvatar(
         const isReturning = remaining < 0.35;
         const wave = Math.sin(t * 7.2);
         const squat = (Math.sin(t * 3.6) + 1) * 0.5;
-        leftArmPivot.rotation.x = THREE.MathUtils.damp(leftArmPivot.rotation.x, isReturning ? 0 : -1.8 + wave * 0.75, 14, dt);
+        leftArmPivot.rotation.x = THREE.MathUtils.damp(leftArmPivot.rotation.x, isReturning ? restLeftArmX : -1.8 + wave * 0.75, 14, dt);
         rightArmPivot.rotation.x = THREE.MathUtils.damp(rightArmPivot.rotation.x, isReturning ? restRightArmX : -1.8 - wave * 0.75, 14, dt);
         leftArmPivot.rotation.z = THREE.MathUtils.damp(leftArmPivot.rotation.z, isReturning ? 0 : -0.45 - Math.abs(wave) * 0.35, 12, dt);
         rightArmPivot.rotation.z = THREE.MathUtils.damp(rightArmPivot.rotation.z, isReturning ? 0 : 0.45 + Math.abs(wave) * 0.35, 12, dt);
@@ -4910,7 +5166,6 @@ export function createRobloxAvatar(
 
   const setHeldTrash = (kind: TrashKind | null) => {
     heldTrashKind = kind;
-    heldTrashGroup.visible = kind !== null;
     heldPaperGroup.visible = kind === 'paper';
     heldJuiceGroup.visible = kind === 'juice';
     heldBottleGroup.visible = kind === 'bottle';
@@ -4997,6 +5252,7 @@ export function createRobloxAvatar(
       classicBeret,
       winterKnitHat,
       olympiadCrown,
+      royalChampionCrown,
       techVisorHeadband,
       basicBackpack,
       classicSatchel,

@@ -63,6 +63,7 @@ export type ShopItemId =
   | 'classic_beret'
   | 'winter_knit_hat'
   | 'olympiad_crown'
+  | 'royal_champion_crown'
   | 'tech_visor_headband'
   // Bags
   | 'basic_backpack'
@@ -110,6 +111,13 @@ export type AccessorySlot =
   | 'trophy'
   | 'glasses';
 
+export interface ShopUnlockRequirement {
+  kind: 'subjects_any' | 'total_lessons' | 'level' | 'streak' | 'gold_award';
+  subjectIds?: SubjectId[];
+  target: number;
+  label: string;
+}
+
 export interface ShopItem {
   id: ShopItemId;
   category: ShopCategory;
@@ -120,6 +128,7 @@ export interface ShopItem {
   slot: AccessorySlot;
   accentColor: string;
   perkLabel?: string;
+  unlockRequirement?: ShopUnlockRequirement;
 }
 
 export interface EquippedAccessories {
@@ -161,6 +170,7 @@ export interface EquippedAccessories {
     | 'classic_beret'
     | 'winter_knit_hat'
     | 'olympiad_crown'
+    | 'royal_champion_crown'
     | 'tech_visor_headband';
   bag?:
     | 'basic_backpack'
@@ -265,6 +275,24 @@ export interface DailyActivityStat {
   coinsEarned: number;
 }
 
+export type BreakGameId = 'blitz' | 'memory' | 'bookHunt' | 'gymFree';
+
+export interface BreakGameState {
+  lastPlayedAt: Partial<Record<BreakGameId, number>>;
+  dailyDate: string; // YYYY-MM-DD
+  dailyRewardsCount: Record<BreakGameId, number>;
+  gymBestBallScore?: number;
+  gymShashkaWins?: number;
+}
+
+export interface BookHuntHudState {
+  active: boolean;
+  collected: number;
+  total: number;
+  timeRemainingSec: number;
+  nearbyBookId: string | null;
+}
+
 export interface PlayerProfile {
   id: string;
   username: string;
@@ -292,6 +320,10 @@ export interface PlayerProfile {
   activeSubjectIndex: number; // 0..3 cycling through SUBJECT_ORDER
   stats: PlayerStats;
   unlockedAwards: string[];
+  breakGameState: BreakGameState;
+  gameDay?: number;
+  needsCrosswalkEntry?: boolean;
+  readStoryIds?: string[];
 }
 
 export interface ShirtColorOption {
@@ -309,7 +341,20 @@ export type ZoneId =
   | 'schedule'
   | 'elevator'
   | 'leaderboard'
-  | 'exit_gym';
+  | 'exit_gym'
+  | 'courtyard'
+  | 'exit_courtyard'
+  | 'library'
+  | 'exit_library';
+
+export type TrafficLightPhase = 'red' | 'yellow' | 'green';
+
+export interface CourtyardTrafficState {
+  pedPhase: TrafficLightPhase;
+  remainingSec: number;
+  canRequestGreen: boolean;
+  nearRequestPost: boolean;
+}
 
 export interface WorldZone {
   id: ZoneId;
@@ -412,5 +457,21 @@ export interface GymGameSnapshot {
   aimAngleDeg?: number; // Ball throw aim angle (-35..35)
   shashkaActive?: boolean; // Seated at 3D Shashka board
   shashkaTurnHint?: string;
+  freeMode?: boolean;
+  freeStation?: 'explore' | 'ball' | 'shashka';
+  freeBallSessionScore?: number;
+  freeRoundEvent?: {
+    seq: number;
+    station: 'ball' | 'shashka';
+    score: number;
+  };
+}
+
+export interface LibraryPromptState {
+  kind: 'study_table' | 'pickup_book' | 'return_shelf' | null;
+  bookTitle?: string;
+  shelvedCount: number;
+  totalBooks: number;
+  carryingBook: boolean;
 }
 

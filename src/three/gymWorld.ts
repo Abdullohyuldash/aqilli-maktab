@@ -20,6 +20,7 @@ export interface GymCameraOverride {
 export interface GymWorldHandle extends SchoolWorldHandle {
   exitZone: { x: number; z: number; radius: number };
   setLessonIndex: (idx: number) => void;
+  setFreeMode?: (enabled: boolean) => void;
   handleActionKey: (playerPos: THREE.Vector3) => void;
   handleSpaceInput: (
     isPressed: boolean,
@@ -641,10 +642,11 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
     col: number;
     mesh: THREE.Mesh;
   }
+  const shashkaPieceGeo = trackGeo(new THREE.CylinderGeometry(0.115, 0.125, 0.065, 16));
   const shashkaPieces: ShashkaPiece[] = [];
   const createShashkaPiece = (id: number, color: 'white' | 'black', r: number, c: number) => {
     const m = new THREE.Mesh(
-      trackGeo(new THREE.CylinderGeometry(0.115, 0.125, 0.065, 16)),
+      shashkaPieceGeo,
       color === 'white' ? whitePieceMat : blackPieceMat
     );
     m.position.set((c - 3.5) * TILE_SIZE, 0.072, (r - 3.5) * TILE_SIZE);
@@ -688,6 +690,16 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
   beaconBeam.rotation.x = Math.PI;
   beaconBeam.position.set(0, 2.2, 0);
   markerGroup.add(beaconBeam);
+
+  // Secondary ring at Shashka table used in Gym Free Mode explore state
+  const shashkaFreeRing = new THREE.Mesh(
+    trackGeo(new THREE.TorusGeometry(0.95, 0.1, 10, 32)),
+    playerBeaconMat
+  );
+  shashkaFreeRing.rotation.x = Math.PI / 2;
+  shashkaFreeRing.position.set(SHASHKA_X - 2.3, 0.06, SHASHKA_Z);
+  shashkaFreeRing.visible = false;
+  markerGroup.add(shashkaFreeRing);
 
   // 4 Numbered Floor Pads (for Lesson 5, 11, 16 & 4-direction jump Lesson 32)
   const PAD_COORDS = [
@@ -865,6 +877,17 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
   let shashkaActive = false;
   let shashkaSelectedPieceId: number | null = null;
   let shashkaValidMoves: { r: number; c: number; captureId?: number }[] = [];
+  let shashkaTurn: 'white' | 'black' = 'white';
+  let shashkaAiTimer = 0;
+  let shashkaResetTimer = 0;
+
+  // Gym Free Practice ("Erkin Mashq va Rekord") state
+  let freeMode = false;
+  let freeStation: 'explore' | 'ball' | 'shashka' = 'explore';
+  let freeBallRoundBaskets = 0;
+  let freeBallSessionScore = 0;
+  let freeRoundSeq = 0;
+  let freeRoundEvent: { seq: number; station: 'ball' | 'shashka'; score: number } | undefined;
 
   let coachActionTimer = 0;
   let coachActionKind: AvatarEmote | null = null;
@@ -923,15 +946,13 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
     });
   };
 
-  const computeShashkaMovesForPiece = (piece: ShashkaPiece) => {
-    shashkaValidMoves = [];
-    const dirs = [
-      { dr: -1, dc: -1 },
-      { dr: -1, dc: 1 },
-    ];
+  const getMovesForPiece = (
+    piece: ShashkaPiece
+  ): { r: number; c: number; captureId?: number }[] => {
+    const moves: { r: number; c: number; captureId?: number }[] = [];
     const occupied = (r: number, c: number) => shashkaPieces.find((p) => p.row === r && p.col === c);
+    const enemyColor = piece.color === 'white' ? 'black' : 'white';
 
-    // Check captures first (all 4 diagonals)
     const capDirs = [
       { dr: -1, dc: -1 },
       { dr: -1, dc: 1 },
@@ -945,23 +966,134 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       const jc = piece.col + d.dc * 2;
       if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8) {
         const mid = occupied(mr, mc);
-        if (mid && mid.color === 'black' && !occupied(jr, jc)) {
-          shashkaValidMoves.push({ r: jr, c: jc, captureId: mid.id });
+        if (mid && mid.color === enemyColor && !occupied(jr, jc)) {
+          moves.push({ r: jr, c: jc, captureId: mid.id });
         }
       }
     }
-    if (shashkaValidMoves.length === 0) {
+    if (moves.length === 0) {
+      const forwardDr = piece.color === 'white' ? -1 : 1;
+      const dirs = [
+        { dr: forwardDr, dc: -1 },
+        { dr: forwardDr, dc: 1 },
+      ];
       for (const d of dirs) {
         const nr = piece.row + d.dr;
         const nc = piece.col + d.dc;
         if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !occupied(nr, nc)) {
-          shashkaValidMoves.push({ r: nr, c: nc });
+          moves.push({ r: nr, c: nc });
         }
       }
     }
+    return moves;
+  };
+
+  const computeShashkaMovesForPiece = (piece: ShashkaPiece) => {
+    shashkaValidMoves = getMovesForPiece(piece);
+  };
+
+  const setupFreeShashkaMatch = () => {
+    shashkaPieces.forEach((p) => shashkaBoardGroup.remove(p.mesh));
+    shashkaPieces.length = 0;
+    shashkaSelectedPieceId = null;
+    shashkaValidMoves = [];
+    shashkaTurn = 'white';
+    shashkaAiTimer = 0;
+    shashkaResetTimer = 0;
+
+    let id = 1;
+    const blackCoords: [number, number][] = [
+      [1, 0],
+      [1, 2],
+      [1, 4],
+      [1, 6],
+      [2, 1],
+      [2, 5],
+    ];
+    const whiteCoords: [number, number][] = [
+      [6, 1],
+      [6, 3],
+      [6, 5],
+      [6, 7],
+      [5, 2],
+      [5, 6],
+    ];
+    blackCoords.forEach(([r, c]) => createShashkaPiece(id++, 'black', r, c));
+    whiteCoords.forEach(([r, c]) => createShashkaPiece(id++, 'white', r, c));
+
+    const firstMovable = shashkaPieces.find(
+      (p) => p.color === 'white' && getMovesForPiece(p).length > 0
+    );
+    if (firstMovable) {
+      shashkaSelectedPieceId = firstMovable.id;
+      computeShashkaMovesForPiece(firstMovable);
+    }
+    refreshShashkaBoardVisuals();
+  };
+
+  const configureFreeMode = (station: 'explore' | 'ball' | 'shashka') => {
+    freeMode = true;
+    freeStation = station;
+    completed = false;
+    score = freeBallSessionScore;
+    engagedInApparatus = false;
+    chargingJump = false;
+    ballInFlight = false;
+    thrownBallMesh.visible = false;
+    pendingApparatusAdvanceTimer = 0;
+    pendingUrmAdvanceTimer = 0;
+    longJumpSuccessPending = false;
+    timerSec = null;
+    actionPrompt = null;
+    batonMesh.visible = false;
+    relayPropsGroup.visible = false;
+    throwTargetGroup.visible = true;
+    numberPads.forEach((p) => {
+      p.mesh.visible = false;
+      p.sprite.visible = false;
+    });
+    dodgeBalls.forEach((d) => {
+      d.mesh.visible = false;
+    });
+    gymNpcs.forEach((n) => {
+      n.highlightRing.visible = false;
+    });
+
+    if (station === 'explore') {
+      shashkaActive = false;
+      beaconVisible = true;
+      beaconPos.set(3.2, 0, 2.0);
+      shashkaFreeRing.visible = true;
+      commandText = 'Erkin Mashq: Basketbol halqasi yoki 3D Shashka stoliga boring!';
+      subHintText = "To'p tashlash (3 ta savat) yoki Shashka o'ynab rekord yangilang";
+    } else if (station === 'ball') {
+      shashkaActive = false;
+      beaconVisible = true;
+      beaconPos.set(3.2, 0, 2.0);
+      shashkaFreeRing.visible = false;
+      commandText = `Erkin Basketbol (${freeBallRoundBaskets}/3 savat · Jami: ${freeBallSessionScore})`;
+      subHintText = "Nishon markaziga kelganda Space bosing · Chiqish uchun E bosing";
+    } else {
+      shashkaActive = true;
+      beaconVisible = false;
+      shashkaFreeRing.visible = false;
+      setupFreeShashkaMatch();
+      commandText = "3D Shashka: AI raqibga qarshi o'yin!";
+      subHintText = "Oq donani tanlang va yashil katakka bosing · Turish uchun E";
+    }
+
+    playerBeaconRing.visible = beaconVisible;
+    playerBeaconDisc.visible = beaconVisible;
+    beaconBeam.visible = beaconVisible;
+    playerBeaconRing.position.set(beaconPos.x, 0.06, beaconPos.z);
+    playerBeaconDisc.position.set(beaconPos.x, 0.03, beaconPos.z);
+    beaconBeam.position.set(beaconPos.x, 2.1, beaconPos.z);
   };
 
   const configureLessonStep = (newLessonIdx: number, newStep: number, resetScore = false) => {
+    freeMode = false;
+    freeStation = 'explore';
+    shashkaFreeRing.visible = false;
     lessonIndex = Math.max(0, Math.min(PE_GRADE_1_LESSONS.length - 1, newLessonIdx));
     mode = getModeForLessonIndex(lessonIndex);
     step = newStep;
@@ -1197,6 +1329,45 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
     }
   };
 
+  const executeFreeWhiteShashkaMove = (
+    piece: ShashkaPiece,
+    move: { r: number; c: number; captureId?: number }
+  ) => {
+    if (move.captureId !== undefined) {
+      const capIdx = shashkaPieces.findIndex((p) => p.id === move.captureId);
+      if (capIdx >= 0) {
+        shashkaBoardGroup.remove(shashkaPieces[capIdx].mesh);
+        shashkaPieces.splice(capIdx, 1);
+      }
+    }
+    piece.row = move.r;
+    piece.col = move.c;
+    piece.mesh.position.set((move.c - 3.5) * TILE_SIZE, 0.072, (move.r - 3.5) * TILE_SIZE);
+    shashkaValidMoves = [];
+    shashkaSelectedPieceId = null;
+    soundEngine.playEquip();
+
+    const blackLeft = shashkaPieces.filter((p) => p.color === 'black');
+    const blackHasMove = blackLeft.some((p) => getMovesForPiece(p).length > 0);
+    if (blackLeft.length === 0 || !blackHasMove) {
+      refreshShashkaBoardVisuals();
+      freeRoundSeq += 1;
+      freeRoundEvent = { seq: freeRoundSeq, station: 'shashka', score: 1 };
+      shashkaTurn = 'white';
+      shashkaResetTimer = 1.6;
+      coachActionKind = 'quvonch';
+      coachActionTimer = 2.4;
+      commandText = "G'alaba! Raqibni mag'lub etdingiz!";
+      subHintText = 'Yangi partiya tayyorlanmoqda...';
+      soundEngine.playLessonComplete();
+      pendingPlayerEmote = { emote: 'quvonch', duration: 2.0 };
+    } else {
+      shashkaTurn = 'black';
+      shashkaAiTimer = 0.55;
+      refreshShashkaBoardVisuals();
+    }
+  };
+
   const getSnapshot = (): GymGameSnapshot => ({
     lessonIndex,
     mode,
@@ -1208,30 +1379,41 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
     subHintText,
     timerSec,
     actionPrompt,
-    dayNightPhase: mode === 'kun_va_tun' ? dayNightPhase : undefined,
-    timingActive:
-      (mode === 'apparatus_acro' && engagedInApparatus) ||
-      (mode === 'jump_challenge' && lessonIndex === 29 && chargingJump) ||
-      mode === 'ball_throw',
+    dayNightPhase: !freeMode && mode === 'kun_va_tun' ? dayNightPhase : undefined,
+    timingActive: freeMode
+      ? freeStation === 'ball'
+      : (mode === 'apparatus_acro' && engagedInApparatus) ||
+        (mode === 'jump_challenge' && lessonIndex === 29 && chargingJump) ||
+        mode === 'ball_throw',
     timingValue:
-      mode === 'ball_throw'
+      freeMode || mode === 'ball_throw'
         ? Math.round(((aimAngleDeg + 35) / 70) * 100)
         : Math.round(timingValue),
-    timingSweetMin: mode === 'ball_throw' ? 35 : timingSweetMin,
-    timingSweetMax: mode === 'ball_throw' ? 65 : timingSweetMax,
+    timingSweetMin: freeMode || mode === 'ball_throw' ? 35 : timingSweetMin,
+    timingSweetMax: freeMode || mode === 'ball_throw' ? 65 : timingSweetMax,
     timingLabel:
-      mode === 'ball_throw'
+      freeMode || mode === 'ball_throw'
         ? "Space — Nishon markazida to'pni oting!"
         : mode === 'jump_challenge'
         ? "Sakrash kuchi — Yashil zonada qo'yib yuboring!"
         : 'Space — Yashil zonada bosing!',
-    aimAngleDeg: mode === 'ball_throw' ? aimAngleDeg : undefined,
+    aimAngleDeg: freeMode || mode === 'ball_throw' ? aimAngleDeg : undefined,
     shashkaActive,
     shashkaTurnHint: shashkaActive
-      ? shashkaSelectedPieceId === null
+      ? freeMode
+        ? shashkaTurn === 'black'
+          ? 'Raqib yurish qilmoqda...'
+          : shashkaSelectedPieceId === null
+          ? 'Oq donani bosing (sizning navbatingiz)'
+          : 'Yashil katakka bosing'
+        : shashkaSelectedPieceId === null
         ? 'Oq donani bosing'
         : 'Yashil katakka bosing'
       : undefined,
+    freeMode,
+    freeStation,
+    freeBallSessionScore,
+    freeRoundEvent,
   });
 
   return {
@@ -1240,6 +1422,7 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
     bounds,
     colliders,
     trashBins: [],
+    posters: [],
     exitZone: { x: 0, z: D / 2 - 1.5, radius: 2.3 },
     getActiveTrash: () => null,
     spawnRandomTrash: (): ActiveFloorTrash => ({
@@ -1256,7 +1439,34 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
     setLessonIndex: (idx: number) => {
       configureLessonStep(idx, 0, true);
     },
+    setFreeMode: (enabled: boolean) => {
+      if (enabled) {
+        freeBallRoundBaskets = 0;
+        freeBallSessionScore = 0;
+        configureFreeMode('explore');
+      } else {
+        configureLessonStep(lessonIndex, 0, true);
+      }
+    },
     handleActionKey: (playerPos: THREE.Vector3) => {
+      if (freeMode) {
+        if (freeStation === 'shashka' || freeStation === 'ball') {
+          configureFreeMode('explore');
+          soundEngine.playEquip();
+          return;
+        }
+        const distToBall = Math.hypot(playerPos.x - 3.2, playerPos.z - 2.0);
+        const distToTable = Math.hypot(playerPos.x - SHASHKA_X, playerPos.z - SHASHKA_Z);
+        if (distToBall <= 3.5) {
+          configureFreeMode('ball');
+          soundEngine.playEquip();
+        } else if (distToTable <= 3.8) {
+          configureFreeMode('shashka');
+          soundEngine.playEquip();
+        }
+        return;
+      }
+
       if (completed) return;
       const distToBeacon = Math.hypot(playerPos.x - beaconPos.x, playerPos.z - beaconPos.z);
 
@@ -1291,6 +1501,52 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       }
     },
     handleSpaceInput: (isPressed, justPressed, justReleased, playerPos, isGrounded) => {
+      if (freeMode) {
+        const distToBall = Math.hypot(playerPos.x - 3.2, playerPos.z - 2.0);
+        if (
+          (freeStation === 'ball' || (freeStation === 'explore' && distToBall <= 3.2)) &&
+          justPressed &&
+          !ballInFlight &&
+          distToBall <= 3.5
+        ) {
+          if (freeStation !== 'ball') {
+            configureFreeMode('ball');
+          }
+          ballInFlight = true;
+          thrownBallMesh.visible = true;
+          ballPos.set(playerPos.x + 0.4, 1.8, playerPos.z);
+          const angleRad = THREE.MathUtils.degToRad(aimAngleDeg);
+          const targetX = 14.5;
+          const targetY = 2.95;
+          const targetZ = 2.0 + Math.sin(angleRad) * 4.5;
+          const flightTime = 0.88;
+          ballVel.set(
+            (targetX - ballPos.x) / flightTime,
+            (targetY - ballPos.y - 0.5 * -16.0 * flightTime * flightTime) / flightTime,
+            (targetZ - ballPos.z) / flightTime
+          );
+          soundEngine.playWindWhoosh();
+          return { handled: true, triggerPlayerEmote: { emote: 'throw_ball', duration: 1.0 } };
+        }
+
+        if (
+          freeStation === 'shashka' &&
+          shashkaActive &&
+          shashkaTurn === 'white' &&
+          shashkaResetTimer <= 0 &&
+          justPressed &&
+          shashkaValidMoves.length > 0
+        ) {
+          const move = shashkaValidMoves[0];
+          const piece = shashkaPieces.find((p) => p.id === shashkaSelectedPieceId);
+          if (piece) {
+            executeFreeWhiteShashkaMove(piece, move);
+          }
+          return { handled: true };
+        }
+        return;
+      }
+
       if (completed) return;
       const distToBeacon = Math.hypot(playerPos.x - beaconPos.x, playerPos.z - beaconPos.z);
 
@@ -1392,7 +1648,12 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       }
     },
     handlePointerClick: (raycaster: THREE.Raycaster) => {
-      if (!shashkaActive || mode !== 'shashka_3d' || completed) return;
+      const canPlayShashka =
+        shashkaActive &&
+        (freeMode
+          ? freeStation === 'shashka' && shashkaTurn === 'white' && shashkaResetTimer <= 0
+          : mode === 'shashka_3d' && !completed);
+      if (!canPlayShashka) return;
       const hits = raycaster.intersectObjects(shashkaBoardGroup.children, false);
       if (hits.length === 0) return;
 
@@ -1414,6 +1675,10 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
         const valid = shashkaValidMoves.find((m) => m.r === r && m.c === c);
         const piece = shashkaPieces.find((p) => p.id === shashkaSelectedPieceId);
         if (valid && piece) {
+          if (freeMode) {
+            executeFreeWhiteShashkaMove(piece, valid);
+            return;
+          }
           if (valid.captureId !== undefined) {
             const capIdx = shashkaPieces.findIndex((p) => p.id === valid.captureId);
             if (capIdx >= 0) {
@@ -1576,7 +1841,143 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
         npc.rig.updateAnimation(dt, isMovingNpc ? 0.72 : 0, false, 0);
       });
 
-      if (!completed) {
+      if (freeMode) {
+        if (shashkaFreeRing.visible) {
+          const shScale = 1 + Math.sin(elapsed * 5.0 + 1.0) * 0.08;
+          shashkaFreeRing.scale.set(shScale, shScale, 1);
+        }
+
+        const distToBall = Math.hypot(playerPos.x - 3.2, playerPos.z - 2.0);
+        const distToTable = Math.hypot(playerPos.x - SHASHKA_X, playerPos.z - SHASHKA_Z);
+
+        if (freeStation === 'explore') {
+          if (distToBall <= 3.5) {
+            actionPrompt = "E — Erkin Basketbol o'ynash";
+          } else if (distToTable <= 3.8) {
+            actionPrompt = "E — 3D Shashka o'ynash (AI)";
+          } else {
+            actionPrompt = null;
+          }
+        } else if (freeStation === 'ball') {
+          actionPrompt = !ballInFlight && distToBall <= 3.5 ? "Space — To'p otish (E — Chiqish)" : 'E — Erkin yurishga qaytish';
+          aimAngleDeg += aimOscDir * 52 * dt;
+          if (aimAngleDeg >= 32) {
+            aimAngleDeg = 32;
+            aimOscDir = -1;
+          } else if (aimAngleDeg <= -32) {
+            aimAngleDeg = -32;
+            aimOscDir = 1;
+          }
+          if (ballInFlight) {
+            ballVel.y += -16.0 * dt;
+            ballPos.addScaledVector(ballVel, dt);
+            thrownBallMesh.position.copy(ballPos);
+            const hitHoop =
+              Math.hypot(ballPos.x - 14.5, ballPos.z - 2.0) < 1.25 &&
+              Math.abs(ballPos.y - 2.9) < 0.78;
+            const hitFloor = ballPos.y <= 0.28;
+            if (hitHoop) {
+              ballInFlight = false;
+              thrownBallMesh.visible = false;
+              freeBallRoundBaskets += 1;
+              freeBallSessionScore += 1;
+              score = freeBallSessionScore;
+              coachActionKind = 'qarsak';
+              coachActionTimer = 1.6;
+              if (freeBallRoundBaskets >= 3) {
+                freeBallRoundBaskets = 0;
+                freeRoundSeq += 1;
+                freeRoundEvent = {
+                  seq: freeRoundSeq,
+                  station: 'ball',
+                  score: freeBallSessionScore,
+                };
+                soundEngine.playLessonComplete();
+                onTriggerPlayerEmote('quvonch', 2.2);
+              } else {
+                soundEngine.playCorrect();
+              }
+              commandText = `Erkin Basketbol (${freeBallRoundBaskets}/3 savat · Jami: ${freeBallSessionScore})`;
+            } else if (hitFloor || ballPos.x > 16.5) {
+              ballInFlight = false;
+              thrownBallMesh.visible = false;
+              soundEngine.playWrong();
+            }
+          }
+        } else if (freeStation === 'shashka') {
+          actionPrompt = '3D Doskadagi donani bosing (yoki E — Turish)';
+          if (shashkaResetTimer > 0) {
+            shashkaResetTimer -= dt;
+            if (shashkaResetTimer <= 0) {
+              setupFreeShashkaMatch();
+              commandText = "3D Shashka: AI raqibga qarshi o'yin!";
+              subHintText = "Oq donani tanlang va yashil katakka bosing · Turish uchun E";
+            }
+          } else if (shashkaTurn === 'black') {
+            shashkaAiTimer -= dt;
+            if (shashkaAiTimer <= 0) {
+              const aiChoices: {
+                piece: ShashkaPiece;
+                move: { r: number; c: number; captureId?: number };
+              }[] = [];
+              const blackPieces = shashkaPieces.filter((p) => p.color === 'black');
+              for (const bp of blackPieces) {
+                const moves = getMovesForPiece(bp);
+                for (const mv of moves) {
+                  aiChoices.push({ piece: bp, move: mv });
+                }
+              }
+              if (aiChoices.length === 0) {
+                freeRoundSeq += 1;
+                freeRoundEvent = { seq: freeRoundSeq, station: 'shashka', score: 1 };
+                shashkaTurn = 'white';
+                shashkaResetTimer = 1.6;
+                commandText = "G'alaba! Raqibda yurish qolmadi!";
+                subHintText = 'Yangi partiya tayyorlanmoqda...';
+                soundEngine.playLessonComplete();
+                onTriggerPlayerEmote('quvonch', 2.0);
+              } else {
+                const captures = aiChoices.filter((ch) => ch.move.captureId !== undefined);
+                const pool = captures.length > 0 ? captures : aiChoices;
+                const chosen = pool[Math.floor(Math.random() * pool.length)];
+                if (chosen.move.captureId !== undefined) {
+                  const capIdx = shashkaPieces.findIndex((p) => p.id === chosen.move.captureId);
+                  if (capIdx >= 0) {
+                    shashkaBoardGroup.remove(shashkaPieces[capIdx].mesh);
+                    shashkaPieces.splice(capIdx, 1);
+                  }
+                }
+                chosen.piece.row = chosen.move.r;
+                chosen.piece.col = chosen.move.c;
+                chosen.piece.mesh.position.set(
+                  (chosen.move.c - 3.5) * TILE_SIZE,
+                  0.072,
+                  (chosen.move.r - 3.5) * TILE_SIZE
+                );
+                soundEngine.playEquip();
+
+                const whiteLeft = shashkaPieces.filter((p) => p.color === 'white');
+                const whiteHasMove = whiteLeft.some((p) => getMovesForPiece(p).length > 0);
+                if (whiteLeft.length === 0 || !whiteHasMove) {
+                  shashkaTurn = 'white';
+                  shashkaResetTimer = 1.6;
+                  commandText = "Raqib yutdi! Qayta urinib ko'ring!";
+                  subHintText = 'Yangi partiya boshlanmoqda...';
+                  soundEngine.playWrong();
+                } else {
+                  shashkaTurn = 'white';
+                  const nextWhite = whiteLeft.find((p) => getMovesForPiece(p).length > 0);
+                  if (nextWhite) {
+                    shashkaSelectedPieceId = nextWhite.id;
+                    computeShashkaMovesForPiece(nextWhite);
+                  }
+                }
+                refreshShashkaBoardVisuals();
+              }
+            }
+          }
+        }
+      } else if (!completed) {
         const distToBeacon = Math.hypot(playerPos.x - beaconPos.x, playerPos.z - beaconPos.z);
 
         // Mode-by-mode 3D evaluation:
@@ -1793,7 +2194,7 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
       }
 
       // Emit snapshot only when visible HUD values change (or timer ticks)
-      const sig = `${lessonIndex}|${step}|${score}|${completed}|${commandText}|${actionPrompt}|${dayNightPhase}|${shashkaActive}|${engagedInApparatus}|${chargingJump}|${Math.round(timingValue)}|${Math.round(aimAngleDeg)}|${timerSec !== null ? Math.ceil(timerSec * 10) : -1}`;
+      const sig = `${freeMode}|${freeStation}|${freeBallRoundBaskets}|${freeBallSessionScore}|${freeRoundSeq}|${shashkaTurn}|${lessonIndex}|${step}|${score}|${completed}|${commandText}|${actionPrompt}|${dayNightPhase}|${shashkaActive}|${engagedInApparatus}|${chargingJump}|${Math.round(timingValue)}|${Math.round(aimAngleDeg)}|${timerSec !== null ? Math.ceil(timerSec * 10) : -1}`;
       if (sig !== lastSnapshotSig) {
         lastSnapshotSig = sig;
         onSnapshot(getSnapshot());
@@ -1804,7 +2205,9 @@ export function buildGymWorld(maxAnisotropy: number, castShadow: boolean): GymWo
     },
     getSnapshot,
     getCameraOverride: () => {
-      if (!shashkaActive || mode !== 'shashka_3d') return null;
+      if (!shashkaActive || (!freeMode && mode !== 'shashka_3d') || (freeMode && freeStation !== 'shashka')) {
+        return null;
+      }
       return {
         position: new THREE.Vector3(SHASHKA_X, 4.15, SHASHKA_Z + 2.35),
         target: new THREE.Vector3(SHASHKA_X, 1.25, SHASHKA_Z),

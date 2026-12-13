@@ -9,13 +9,17 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  Building2,
   CalendarDays,
   Coins,
   DoorOpen,
+  Eye,
   Flame,
+  Gamepad2,
   GraduationCap,
   Hand,
   Heart,
+  Home,
   LayoutGrid,
   Lock,
   Music,
@@ -27,6 +31,7 @@ import {
   Star,
   Target,
   Trash2,
+  Trees,
   Trophy,
   Volume2,
   VolumeX,
@@ -34,8 +39,11 @@ import {
 } from 'lucide-react';
 import {
   AvatarEmote,
+  BookHuntHudState,
+  CourtyardTrafficState,
   EthicsFeedbackToast,
   FloorNumber,
+  LibraryPromptState,
   PlayerProfile,
   SubjectId,
   TeacherGreetingPrompt,
@@ -45,7 +53,9 @@ import {
   ZoneId,
 } from '../types';
 import { SUBJECT_META } from '../data/curriculum';
+import { SCHOOL_WALL_POSTERS } from '../data/wallPosters';
 import { ALL_AWARDS } from '../data/awards';
+import { formatCooldownMmSs } from '../data/breakGames';
 import { getLevelProgress } from '../data/gamification';
 import { DEV_UNLIMITED_COINS } from '../utils/storage';
 
@@ -74,20 +84,40 @@ interface HudOverlayProps {
   trashPrompt: TrashPickupPrompt | null;
   ethicsFeedback: EthicsFeedbackToast | null;
   claimableQuestsCount: number;
+  breakGamesReady: boolean;
+  bookHuntState: BookHuntHudState;
+  nearbyPosterSubject?: SubjectId | null;
+  isInspectingPoster?: boolean;
+  inCourtyard?: boolean;
+  courtyardTraffic?: CourtyardTrafficState | null;
+  inLibrary?: boolean;
+  libraryPrompt?: LibraryPromptState | null;
+  gameDay?: number;
   virtualControlsRef: React.MutableRefObject<VirtualControlsState>;
   onToggleMute: () => void;
   onOpenSchedule: () => void;
   onOpenAwards: () => void;
   onOpenQuests: () => void;
+  onOpenBreakGames: () => void;
   onOpenLeaderboard: () => void;
   onOpenShop: () => void;
   onOpenInspector: () => void;
   onOpenParentReport: () => void;
   onOpenSettings: () => void;
+  onOpenEndOfDay?: () => void;
   onEnterSpecificSubject: (subject: SubjectId) => void;
   onTriggerEmote: (emote: AvatarEmote, durationSec?: number) => void;
   onGreetTeacher: () => void;
   onPickupTrash: () => void;
+  onCollectBook: () => void;
+  onInspectPoster?: (subject: SubjectId) => void;
+  onEnterCourtyard?: () => void;
+  onExitCourtyard?: () => void;
+  onRequestCourtyardGreen?: () => void;
+  onEnterLibrary?: () => void;
+  onExitLibrary?: () => void;
+  onLibraryAction?: () => void;
+  onOpenLibraryBooks?: () => void;
 }
 
 export const HudOverlay: React.FC<HudOverlayProps> = ({
@@ -103,20 +133,40 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   trashPrompt,
   ethicsFeedback,
   claimableQuestsCount,
+  breakGamesReady,
+  bookHuntState,
+  nearbyPosterSubject = null,
+  isInspectingPoster = false,
+  inCourtyard = false,
+  courtyardTraffic = null,
+  inLibrary = false,
+  libraryPrompt = null,
+  gameDay = 1,
   virtualControlsRef,
   onToggleMute,
   onOpenSchedule,
   onOpenAwards,
   onOpenQuests,
+  onOpenBreakGames,
   onOpenLeaderboard,
   onOpenShop,
   onOpenInspector,
   onOpenParentReport,
   onOpenSettings,
+  onOpenEndOfDay,
   onEnterSpecificSubject,
   onTriggerEmote,
   onGreetTeacher,
   onPickupTrash,
+  onCollectBook,
+  onInspectPoster,
+  onEnterCourtyard,
+  onExitCourtyard,
+  onRequestCourtyardGreen,
+  onEnterLibrary,
+  onExitLibrary,
+  onLibraryAction,
+  onOpenLibraryBooks,
 }) => {
   const [emotesOpen, setEmotesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -201,6 +251,9 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       ? SUBJECT_META[nearbyInactiveZone as SubjectId]
       : null;
 
+  const nearbyPoster =
+    nearbyPosterSubject && !isInspectingPoster ? SCHOOL_WALL_POSTERS[nearbyPosterSubject] : null;
+
   const stopHudEvent = (e: React.SyntheticEvent) => {
     e.stopPropagation();
   };
@@ -210,8 +263,131 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
     onWheel: stopHudEvent,
   };
 
+  const svetoforDisplay = (() => {
+    const phase = courtyardTraffic?.pedPhase ?? 'red';
+    const sec = courtyardTraffic?.remainingSec ?? 0;
+    if (phase === 'green') {
+      return {
+        dotClass: 'bg-emerald-500',
+        pillClass: 'bg-emerald-50 border-emerald-400 text-emerald-950',
+        fullText: `YASHIL · Yo'ldan o'tish mumkin · ${sec}s`,
+        shortText: `YASHIL · ${sec}s`,
+      };
+    }
+    if (phase === 'yellow') {
+      return {
+        dotClass: 'bg-amber-400',
+        pillClass: 'bg-amber-50 border-amber-400 text-amber-950',
+        fullText: `TAYYORLANING · ${sec}s`,
+        shortText: `TAYYORLANING · ${sec}s`,
+      };
+    }
+    return {
+      dotClass: 'bg-rose-500',
+      pillClass: 'bg-rose-50 border-rose-400 text-rose-950',
+      fullText: `QIZIL · Kuting · ${sec}s`,
+      shortText: `QIZIL · ${sec}s`,
+    };
+  })();
+
   const contextualPromptNode =
-    teacherGreetingPrompt && !isPaused ? (
+    inLibrary && libraryPrompt?.kind && !isPaused ? (
+      <div
+        {...hudGuardProps}
+        role="dialog"
+        aria-label="Kutubxona harakati"
+        className="pointer-events-auto mx-auto bg-white border-2 border-amber-500 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center justify-between gap-2.5 sm:gap-3 w-full max-w-sm sm:max-w-md"
+      >
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">
+              {libraryPrompt.kind === 'return_shelf'
+                ? `Kitob javoni · ${libraryPrompt.shelvedCount}/${libraryPrompt.totalBooks}`
+                : libraryPrompt.kind === 'pickup_book'
+                ? `Yo‘qolgan kitob · ${libraryPrompt.shelvedCount}/${libraryPrompt.totalBooks}`
+                : "O‘qish stoli"}
+            </span>
+          </div>
+          <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
+            {libraryPrompt.kind === 'return_shelf'
+              ? `E — "${libraryPrompt.bookTitle ?? 'Kitob'}"ni javonga qo‘yish`
+              : libraryPrompt.kind === 'pickup_book'
+              ? `E — "${libraryPrompt.bookTitle ?? 'Kitob'}"ni olish`
+              : "E — O‘qish stolida kitob tanlash"}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onLibraryAction}
+          className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 active:bg-amber-900 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <BookOpen className="w-4 h-4 shrink-0" />
+          <span>
+            {libraryPrompt.kind === 'return_shelf'
+              ? 'Qo‘yish (E)'
+              : libraryPrompt.kind === 'pickup_book'
+              ? 'Olish (E)'
+              : 'Tanlash (E)'}
+          </span>
+        </button>
+      </div>
+    ) : inLibrary && libraryPrompt?.carryingBook && !isPaused ? (
+      <div
+        {...hudGuardProps}
+        role="status"
+        className="pointer-events-auto mx-auto bg-amber-950/95 border border-amber-400 text-amber-50 rounded-full px-4 py-2 shadow-lg flex items-center gap-2 text-xs sm:text-sm font-display font-bold max-w-full"
+      >
+        <BookOpen className="w-4 h-4 text-amber-300 shrink-0" />
+        <span className="truncate">
+          Kitobni «Kitob javoni»ga olib boring ({libraryPrompt.shelvedCount}/{libraryPrompt.totalBooks})
+        </span>
+      </div>
+    ) : inCourtyard && courtyardTraffic?.nearRequestPost && !isPaused ? (
+      courtyardTraffic.canRequestGreen ? (
+        <div
+          {...hudGuardProps}
+          role="dialog"
+          aria-label="Svetofor tugmasi"
+          className="pointer-events-auto mx-auto bg-white/95 border-2 border-emerald-500 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center justify-between gap-2.5 sm:gap-3 w-full max-w-sm sm:max-w-md"
+        >
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
+              <span>Piyodalar o&apos;tish joyi</span>
+            </div>
+            <div className="font-display font-extrabold text-sm sm:text-base text-slate-900">
+              E — Yashil chiroq so&apos;rash
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onRequestCourtyardGreen}
+            className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Hand className="w-4 h-4 shrink-0" />
+            <span>So&apos;rash (E)</span>
+          </button>
+        </div>
+      ) : (
+        <div
+          {...hudGuardProps}
+          role="status"
+          className="pointer-events-auto mx-auto bg-white/95 border-2 border-emerald-400 rounded-2xl px-4 py-2.5 shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-display font-bold text-slate-900"
+        >
+          <span
+            className={`w-3 h-3 rounded-full shrink-0 ${
+              courtyardTraffic.pedPhase === 'green' ? 'bg-emerald-500' : 'bg-amber-400'
+            }`}
+          />
+          <span>
+            {courtyardTraffic.pedPhase === 'green'
+              ? "Yashil chiroq! Zebra chizig'idan xavfsiz o'ting."
+              : "Svetofor tez orada yashilga o'tadi..."}
+          </span>
+        </div>
+      )
+    ) : teacherGreetingPrompt && !isPaused ? (
       <div
         {...hudGuardProps}
         role="dialog"
@@ -359,6 +535,34 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           </div>
         </div>
       )
+    ) : bookHuntState.active && bookHuntState.nearbyBookId && !isPaused ? (
+      <div
+        {...hudGuardProps}
+        role="dialog"
+        aria-label="Yo'qolgan kitobni olish"
+        className="pointer-events-auto mx-auto bg-white border-2 border-emerald-500 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center justify-between gap-2.5 sm:gap-3 w-full max-w-sm sm:max-w-md"
+      >
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-emerald-700 flex items-center gap-1.5 font-mono-num">
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Kitoblar: {bookHuntState.collected}/{bookHuntState.total}
+            </span>
+          </div>
+          <div className="font-display font-extrabold text-sm sm:text-base text-slate-900">
+            Kitobni topdingiz!
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onCollectBook}
+          className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        >
+          <BookOpen className="w-4 h-4 shrink-0" />
+          <span>Olish (E)</span>
+        </button>
+      </div>
     ) : nearbyComingSoon ? (
       <div
         {...hudGuardProps}
@@ -371,6 +575,39 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           <div className="font-display font-bold text-white truncate">{nearbyComingSoon.title}</div>
           <div className="text-amber-200 font-medium">Bu xona tez orada ochiladi!</div>
         </div>
+      </div>
+    ) : nearbyPoster ? (
+      <div
+        {...hudGuardProps}
+        role="dialog"
+        aria-label={`${nearbyPoster.scholarName} plakati`}
+        className="pointer-events-auto mx-auto bg-white/95 border-2 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center justify-between gap-2.5 sm:gap-3 w-full max-w-sm sm:max-w-md"
+        style={{ borderColor: nearbyPoster.accentHex }}
+      >
+        <div className="min-w-0">
+          <div
+            className="text-xs font-bold flex items-center gap-1.5"
+            style={{ color: nearbyPoster.accentHex }}
+          >
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">
+              {SUBJECT_META[nearbyPoster.subject].name} · {nearbyPoster.years}
+            </span>
+          </div>
+          <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
+            E — &quot;{nearbyPoster.scholarName}&quot; plakatini yaqindan o&apos;qish
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onInspectPoster?.(nearbyPoster.subject)}
+          className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-opacity hover:opacity-90 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          style={{ backgroundColor: nearbyPoster.accentHex }}
+        >
+          <Eye className="w-4 h-4 shrink-0" />
+          <span>O&apos;qish (E)</span>
+        </button>
       </div>
     ) : nearbyMeta ? (
       <div
@@ -401,8 +638,17 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
     icon: React.ReactNode;
     iconBg: string;
     badge?: number;
+    readyDot?: boolean;
     onClick: () => void;
   }[] = [
+    {
+      id: 'break_games',
+      label: 'Tanaffus',
+      icon: <Gamepad2 className="w-4 h-4 text-white" />,
+      iconBg: 'bg-sky-600',
+      readyDot: breakGamesReady,
+      onClick: onOpenBreakGames,
+    },
     {
       id: 'quests',
       label: 'Vazifalar',
@@ -439,6 +685,39 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       iconBg: 'bg-orange-500',
       onClick: onOpenShop,
     },
+    ...(!inCourtyard && onEnterCourtyard
+      ? [
+          {
+            id: 'courtyard',
+            label: 'Maktab hovlisi',
+            icon: <Trees className="w-4 h-4 text-white" />,
+            iconBg: 'bg-emerald-600',
+            onClick: onEnterCourtyard,
+          },
+        ]
+      : []),
+    ...(!inLibrary && onEnterLibrary
+      ? [
+          {
+            id: 'library',
+            label: 'Kutubxona',
+            icon: <BookOpen className="w-4 h-4 text-white" />,
+            iconBg: 'bg-amber-700',
+            onClick: onEnterLibrary,
+          },
+        ]
+      : []),
+    ...(inLibrary && onOpenLibraryBooks
+      ? [
+          {
+            id: 'library_books',
+            label: "Kitob o'qish",
+            icon: <BookOpen className="w-4 h-4 text-white" />,
+            iconBg: 'bg-amber-700',
+            onClick: onOpenLibraryBooks,
+          },
+        ]
+      : []),
     {
       id: 'inspector',
       label: 'Barcha darslar',
@@ -460,6 +739,17 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       iconBg: 'bg-slate-100 border border-slate-200',
       onClick: onOpenSettings,
     },
+    ...(onOpenEndOfDay
+      ? [
+          {
+            id: 'end_of_day',
+            label: '🏠 Uyga qaytish',
+            icon: <Home className="w-4 h-4 text-white" />,
+            iconBg: 'bg-indigo-700',
+            onClick: onOpenEndOfDay,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -519,6 +809,13 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <span>{streakDays}</span>
             </button>
 
+            <div
+              className="hidden md:flex h-9 sm:h-10 px-2.5 rounded-2xl bg-indigo-50/95 border border-indigo-200 shadow-sm items-center font-mono-num font-extrabold text-xs text-indigo-800 whitespace-nowrap shrink-0"
+              title={`${gameDay}-o'quv kuni`}
+            >
+              {gameDay}-kun
+            </div>
+
             {showProfilePopover && (
               <div
                 role="dialog"
@@ -562,6 +859,10 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 
                 <div className="pt-2 space-y-1.5 font-mono-num">
                   <div className="flex items-center justify-between">
+                    <span className="text-slate-500">O&apos;quv kuni</span>
+                    <span className="font-bold text-indigo-700">{gameDay}-kun</span>
+                  </div>
+                  <div className="flex items-center justify-between">
                     <span className="text-slate-500">Joriy qavat</span>
                     <span className="font-bold text-slate-900">{currentFloor}-qavat</span>
                   </div>
@@ -600,29 +901,60 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             )}
           </div>
 
-          {/* Top-Center (Landscape Mobile, Tablet & Desktop >= sm): Single-Line Lesson Guidance Pill */}
+          {/* Top-Center (Landscape Mobile, Tablet & Desktop >= sm): Svetofor Pill in Courtyard OR Lesson Guidance Pill */}
           <div
             {...hudGuardProps}
             className="pointer-events-auto hidden sm:flex flex-1 justify-center min-w-0 px-1"
           >
-            <div
-              className="h-9 sm:h-10 bg-white/95 border rounded-full pl-1.5 pr-3 sm:pl-2 sm:pr-4 shadow-sm flex items-center gap-2 max-w-full lg:max-w-xl min-w-0"
-              style={{ borderColor: `${activeMeta.color}55` }}
-            >
-              <span
-                className="w-6 h-6 rounded-full flex items-center justify-center text-white shrink-0"
-                style={{ backgroundColor: activeMeta.color }}
-                aria-hidden="true"
+            {inLibrary ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="h-9 sm:h-10 bg-amber-50 border-2 border-amber-400 text-amber-950 rounded-full pl-3 pr-4 shadow-sm flex items-center gap-2 max-w-full lg:max-w-xl min-w-0"
               >
-                <Bell className="w-3.5 h-3.5" />
-              </span>
-              <span className="text-xs lg:text-sm font-display font-bold text-slate-900 truncate whitespace-nowrap lg:hidden">
-                {compactBannerMessage}
-              </span>
-              <span className="text-xs lg:text-sm font-display font-bold text-slate-900 truncate whitespace-nowrap hidden lg:inline">
-                {bannerMessage}
-              </span>
-            </div>
+                <BookOpen className="w-4 h-4 text-amber-700 shrink-0" />
+                <span className="text-xs lg:text-sm font-display font-extrabold truncate whitespace-nowrap">
+                  🤫 Kutubxona · Tinchlik saqlang
+                </span>
+                <span className="hidden lg:inline text-amber-300">·</span>
+                <span className="hidden lg:inline text-xs font-mono-num font-bold text-amber-800 whitespace-nowrap">
+                  Javon: {libraryPrompt?.shelvedCount ?? 0}/{libraryPrompt?.totalBooks ?? 3}
+                </span>
+              </div>
+            ) : inCourtyard ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className={`h-9 sm:h-10 border-2 rounded-full pl-2.5 pr-4 shadow-sm flex items-center gap-2 max-w-full lg:max-w-xl min-w-0 ${svetoforDisplay.pillClass}`}
+              >
+                <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${svetoforDisplay.dotClass}`} />
+                <span className="text-xs lg:text-sm font-display font-extrabold truncate whitespace-nowrap lg:hidden">
+                  {svetoforDisplay.shortText}
+                </span>
+                <span className="text-xs lg:text-sm font-display font-extrabold truncate whitespace-nowrap hidden lg:inline">
+                  {svetoforDisplay.fullText}
+                </span>
+              </div>
+            ) : (
+              <div
+                className="h-9 sm:h-10 bg-white/95 border rounded-full pl-1.5 pr-3 sm:pl-2 sm:pr-4 shadow-sm flex items-center gap-2 max-w-full lg:max-w-xl min-w-0"
+                style={{ borderColor: `${activeMeta.color}55` }}
+              >
+                <span
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-white shrink-0"
+                  style={{ backgroundColor: activeMeta.color }}
+                  aria-hidden="true"
+                >
+                  <Bell className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs lg:text-sm font-display font-bold text-slate-900 truncate whitespace-nowrap lg:hidden">
+                  {compactBannerMessage}
+                </span>
+                <span className="text-xs lg:text-sm font-display font-bold text-slate-900 truncate whitespace-nowrap hidden lg:inline">
+                  {bannerMessage}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Top-Right: Coins + Compact Quick Menu (Mobile/Tablet < xl) + Full Desktop Toolbar (xl+) */}
@@ -640,7 +972,86 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               </span>
             </div>
 
+            {inLibrary && onOpenLibraryBooks && (
+              <button
+                type="button"
+                onClick={onOpenLibraryBooks}
+                className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                title="Kitoblar javoni va mutolaa"
+              >
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">📚 Kitob o&apos;qish</span>
+                <span className="sm:hidden">Kitoblar</span>
+              </button>
+            )}
+
+            {inLibrary && onExitLibrary && (
+              <button
+                type="button"
+                onClick={onExitLibrary}
+                className="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                title="Maktab ichiga qaytish"
+              >
+                <Building2 className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Maktabga qaytish</span>
+                <span className="sm:hidden">Maktab</span>
+              </button>
+            )}
+
+            {inCourtyard && onExitCourtyard && (
+              <button
+                type="button"
+                onClick={onExitCourtyard}
+                className="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                title="Maktab ichiga qaytish"
+              >
+                <Building2 className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Maktabga qaytish</span>
+                <span className="sm:hidden">Maktab</span>
+              </button>
+            )}
+
+            {!inCourtyard && !inLibrary && onEnterLibrary && (
+              <button
+                type="button"
+                onClick={onEnterLibrary}
+                className="hidden lg:flex h-10 px-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white shadow-sm transition-colors items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                title="Maktab kutubxonasiga kirish"
+                aria-label="Kutubxona"
+              >
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span>Kutubxona</span>
+              </button>
+            )}
+
+            {!inCourtyard && !inLibrary && onEnterCourtyard && (
+              <button
+                type="button"
+                onClick={onEnterCourtyard}
+                className="hidden lg:flex h-10 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                title="Maktab hovlisiga chiqish"
+                aria-label="Maktab hovlisi"
+              >
+                <Trees className="w-4 h-4 shrink-0" />
+                <span>Hovli</span>
+              </button>
+            )}
+
             {/* Tablet landscape quick shortcuts (lg only, hidden on smaller mobile & replaced by full bar on xl) */}
+            <button
+              type="button"
+              onClick={onOpenBreakGames}
+              className="relative hidden lg:flex xl:hidden h-10 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition-colors items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs"
+              title="Tanaffus o'yinlari"
+              aria-label="Tanaffus o'yinlari"
+            >
+              <Gamepad2 className="w-4 h-4 shrink-0" />
+              <span>Tanaffus</span>
+              {breakGamesReady && (
+                <span className="w-2 h-2 rounded-full bg-emerald-400 border border-white/80 shrink-0" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={onOpenSchedule}
@@ -661,8 +1072,33 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <ShoppingBag className="w-4 h-4" />
             </button>
 
+            {onOpenEndOfDay && (
+              <button
+                type="button"
+                onClick={onOpenEndOfDay}
+                className="hidden lg:flex xl:hidden h-10 px-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white shadow-sm transition-colors items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                title="O'quv kunini yakunlab uyga qaytish"
+              >
+                <span>🏠 Uyga qaytish</span>
+              </button>
+            )}
+
             {/* Full inline desktop toolbar (xl >= 1280px) */}
             <div className="hidden xl:flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={onOpenBreakGames}
+                className="relative h-10 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                title="Tanaffus o'yinlari"
+                aria-label="Tanaffus o'yinlari"
+              >
+                <Gamepad2 className="w-4 h-4 shrink-0" />
+                <span>Tanaffus</span>
+                {breakGamesReady && (
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 border border-white/80 shrink-0" />
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={onOpenQuests}
@@ -741,7 +1177,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               {muted ? <VolumeX className="w-4 h-4 text-rose-600" /> : <Volume2 className="w-4 h-4" />}
             </button>
 
-            {/* Desktop Parent Report & Settings */}
+            {/* Desktop Parent Report, Settings & End of Day */}
             <div className="hidden xl:flex items-center gap-2 shrink-0">
               <button
                 type="button"
@@ -762,6 +1198,17 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               >
                 <Settings className="w-4 h-4" />
               </button>
+
+              {onOpenEndOfDay && (
+                <button
+                  type="button"
+                  onClick={onOpenEndOfDay}
+                  className="h-10 px-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  title="O'quv kunini yakunlab uyga qaytish"
+                >
+                  <span>🏠 Uyga qaytish</span>
+                </button>
+              )}
             </div>
 
             {/* Mobile & Tablet Quick Menu Button (< xl) */}
@@ -781,11 +1228,13 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               >
                 <LayoutGrid className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">Menyu</span>
-                {claimableQuestsCount > 0 && (
+                {claimableQuestsCount > 0 ? (
                   <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-mono-num font-extrabold text-[10px] flex items-center justify-center border-2 border-white">
                     {claimableQuestsCount}
                   </span>
-                )}
+                ) : breakGamesReady ? (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" />
+                ) : null}
               </button>
 
               {menuOpen && (
@@ -827,11 +1276,13 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                         <span className="text-xs font-display font-bold text-slate-800 leading-tight">
                           {item.label}
                         </span>
-                        {item.badge !== undefined && item.badge > 0 && (
+                        {item.badge !== undefined && item.badge > 0 ? (
                           <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-mono-num font-extrabold text-[10px] flex items-center justify-center">
                             {item.badge}
                           </span>
-                        )}
+                        ) : item.readyDot ? (
+                          <span className="ml-auto w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                        ) : null}
                       </button>
                     ))}
                   </div>
@@ -841,24 +1292,71 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           </div>
         </div>
 
-        {/* Portrait Mobile (< sm) Only: Ultra-Slim Lesson Guidance Strip */}
+        {/* Portrait Mobile (< sm) Only: Ultra-Slim Library, Svetofor or Lesson Guidance Strip */}
         <div {...hudGuardProps} className="pointer-events-auto sm:hidden w-full flex justify-center">
-          <div
-            className="h-7 bg-white/95 border rounded-full pl-1.5 pr-3 shadow-xs flex items-center gap-1.5 max-w-full min-w-0"
-            style={{ borderColor: `${activeMeta.color}55` }}
-          >
-            <span
-              className="w-4 h-4 rounded-full flex items-center justify-center text-white shrink-0"
-              style={{ backgroundColor: activeMeta.color }}
-              aria-hidden="true"
+          {inLibrary ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="h-7 bg-amber-50 border border-amber-400 text-amber-950 rounded-full pl-2.5 pr-3 shadow-xs flex items-center gap-1.5 max-w-full min-w-0"
             >
-              <Bell className="w-2.5 h-2.5" />
+              <BookOpen className="w-3 h-3 text-amber-700 shrink-0" />
+              <span className="text-[11px] font-display font-extrabold truncate whitespace-nowrap">
+                🤫 Kutubxona · Tinchlik saqlang ({libraryPrompt?.shelvedCount ?? 0}/{libraryPrompt?.totalBooks ?? 3})
+              </span>
+            </div>
+          ) : inCourtyard ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`h-7 border rounded-full pl-2 pr-3 shadow-xs flex items-center gap-1.5 max-w-full min-w-0 ${svetoforDisplay.pillClass}`}
+            >
+              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${svetoforDisplay.dotClass}`} />
+              <span className="text-[11px] font-display font-extrabold truncate whitespace-nowrap">
+                {svetoforDisplay.shortText}
+              </span>
+            </div>
+          ) : (
+            <div
+              className="h-7 bg-white/95 border rounded-full pl-1.5 pr-3 shadow-xs flex items-center gap-1.5 max-w-full min-w-0"
+              style={{ borderColor: `${activeMeta.color}55` }}
+            >
+              <span
+                className="w-4 h-4 rounded-full flex items-center justify-center text-white shrink-0"
+                style={{ backgroundColor: activeMeta.color }}
+                aria-hidden="true"
+              >
+                <Bell className="w-2.5 h-2.5" />
+              </span>
+              <span className="text-[11px] font-display font-bold text-slate-900 truncate whitespace-nowrap">
+                {compactBannerMessage}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Active 3D Book Hunt Live Timer & Counter Pill */}
+        {bookHuntState.active && (
+          <div
+            {...hudGuardProps}
+            role="status"
+            aria-live="polite"
+            className="pointer-events-auto bg-emerald-950/90 border border-emerald-400 text-white rounded-full px-3.5 py-1.5 shadow-lg flex items-center gap-2.5 text-xs font-display font-bold"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+            <span className="font-mono-num">
+              Kitoblar: {bookHuntState.collected}/{bookHuntState.total}
             </span>
-            <span className="text-[11px] font-display font-bold text-slate-900 truncate whitespace-nowrap">
-              {compactBannerMessage}
+            <span className="text-emerald-400/80">·</span>
+            <span
+              className={`font-mono-num ${
+                bookHuntState.timeRemainingSec <= 12 ? 'text-amber-300' : 'text-emerald-200'
+              }`}
+            >
+              {formatCooldownMmSs(bookHuntState.timeRemainingSec * 1000)}
             </span>
           </div>
-        </div>
+        )}
       </div>
 
       {/* FLOATING ETHICS REWARD / PENALTY FEEDBACK BANNER (non-obstructive upper-center) */}
@@ -906,10 +1404,11 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       )}
 
       {/* BOTTOM AREA: Mobile/Tablet Contextual Prompt sits cleanly ABOVE D-Pad & Jump so nothing overlaps */}
-      <div className="flex flex-col gap-2 w-full">
-        {contextualPromptNode && (
-          <div className="lg:hidden w-full flex justify-center px-1">{contextualPromptNode}</div>
-        )}
+      {!isInspectingPoster && (
+        <div className="flex flex-col gap-2 w-full">
+          {contextualPromptNode && (
+            <div className="lg:hidden w-full flex justify-center px-1">{contextualPromptNode}</div>
+          )}
 
         <div className="flex items-end justify-between gap-2.5 sm:gap-4">
           {/* Bottom-Left: Ergonomic Left-Thumb Movement D-Pad */}
@@ -1036,6 +1535,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };

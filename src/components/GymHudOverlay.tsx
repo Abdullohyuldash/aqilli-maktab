@@ -10,6 +10,7 @@ import {
   Clock,
   Coins,
   DoorOpen,
+  Gamepad2,
   GraduationCap,
   Moon,
   Star,
@@ -27,17 +28,20 @@ import {
   VirtualControlsState,
 } from '../types';
 import { PE_GRADE_1_LESSONS } from '../data/peGrade1';
+import { formatCooldownMmSs, getBreakGameStatus } from '../data/breakGames';
 import { playLessonAudio, resolveLessonAudioId, soundEngine, stopSpeaking } from '../utils/sound';
 
 interface GymHudOverlayProps {
   profile: PlayerProfile;
   activePeLessonIndex: number;
+  isFreeMode: boolean;
   snapshot: GymGameSnapshot | null;
   muted: boolean;
   ethicsFeedback: EthicsFeedbackToast | null;
   virtualControlsRef: React.MutableRefObject<VirtualControlsState>;
   onToggleMute: () => void;
   onSelectLesson: (index: number) => void;
+  onToggleFreeMode: (enabled: boolean) => void;
   onActionTrigger: () => void;
   onSpaceTapTrigger: () => void;
   onExitGym: () => void;
@@ -46,31 +50,56 @@ interface GymHudOverlayProps {
 export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
   profile,
   activePeLessonIndex,
+  isFreeMode,
   snapshot,
   muted,
   ethicsFeedback,
   virtualControlsRef,
   onToggleMute,
   onSelectLesson,
+  onToggleFreeMode,
   onActionTrigger,
   onSpaceTapTrigger,
   onExitGym,
 }) => {
   const [showSelector, setShowSelector] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const gymStatus = getBreakGameStatus(profile.breakGameState, 'gymFree', nowMs);
+
+  useEffect(() => {
+    if (!isFreeMode || !gymStatus.isOnCooldown) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [isFreeMode, gymStatus.isOnCooldown]);
 
   const lessonPlan = PE_GRADE_1_LESSONS[activePeLessonIndex] || PE_GRADE_1_LESSONS[0];
-  const commandText = snapshot?.commandText || lessonPlan.ruleTitle;
-  const subHintText = snapshot?.subHintText || lessonPlan.explanation;
+  const commandText =
+    snapshot?.commandText ||
+    (isFreeMode ? 'Erkin Mashq: Basketbol yoki 3D Shashka' : lessonPlan.ruleTitle);
+  const subHintText =
+    snapshot?.subHintText ||
+    (isFreeMode
+      ? "To'p tashlash (3 ta savat) yoki Shashka o'ynab rekord yangilang"
+      : lessonPlan.explanation);
   const step = snapshot?.step ?? 0;
   const totalSteps = snapshot?.totalSteps ?? 3;
-  const completed = Boolean(snapshot?.completed);
+  const completed = !isFreeMode && Boolean(snapshot?.completed);
+  const bestBall = profile.breakGameState?.gymBestBallScore ?? 0;
+  const shashkaWins = profile.breakGameState?.gymShashkaWins ?? 0;
 
   useEffect(() => {
     stopSpeaking();
-  }, [activePeLessonIndex]);
+  }, [activePeLessonIndex, isFreeMode]);
 
   const handleSpeakTeacher = () => {
     soundEngine.playEquip();
+    if (isFreeMode) {
+      playLessonAudio('pe', 'free_mode', {
+        fallbackText: `${commandText}. ${subHintText}`,
+      });
+      return;
+    }
     const lessonId = resolveLessonAudioId(lessonPlan.topicTitle, 1);
     playLessonAudio('pe', lessonId, {
       fallbackText: `${lessonPlan.ruleTitle}. ${lessonPlan.explanation}`,
@@ -240,17 +269,29 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] uppercase tracking-wider text-sky-300 font-bold whitespace-nowrap">
-                <span className="sm:hidden">Sport Zali</span>
-                <span className="hidden sm:inline">3D Sport Zali · 1-Sinf</span>
-                <span className="text-slate-500">•</span>
-                <span className="text-emerald-300 font-mono-num">
-                  <span className="sm:hidden">
-                    {Math.min(step + (completed ? 0 : 1), totalSteps)}/{totalSteps}
-                  </span>
-                  <span className="hidden sm:inline">
-                    Bosqich: {Math.min(step + (completed ? 0 : 1), totalSteps)}/{totalSteps}
-                  </span>
+                <span className="sm:hidden">{isFreeMode ? 'Erkin Mashq' : 'Sport Zali'}</span>
+                <span className="hidden sm:inline">
+                  {isFreeMode ? '3D Sport Zali · Erkin Mashq' : '3D Sport Zali · 1-Sinf'}
                 </span>
+                <span className="text-slate-500">•</span>
+                {isFreeMode ? (
+                  <span className="text-emerald-300 font-mono-num">
+                    {gymStatus.canEarnReward
+                      ? `Mukofot: ${gymStatus.dailyUsed}/${gymStatus.dailyCap}`
+                      : gymStatus.isDailyCapped
+                      ? `Mashq (${gymStatus.dailyUsed}/${gymStatus.dailyCap})`
+                      : `Mashq · ${formatCooldownMmSs(gymStatus.cooldownRemainingMs)}`}
+                  </span>
+                ) : (
+                  <span className="text-emerald-300 font-mono-num">
+                    <span className="sm:hidden">
+                      {Math.min(step + (completed ? 0 : 1), totalSteps)}/{totalSteps}
+                    </span>
+                    <span className="hidden sm:inline">
+                      Bosqich: {Math.min(step + (completed ? 0 : 1), totalSteps)}/{totalSteps}
+                    </span>
+                  </span>
+                )}
                 {snapshot?.timerSec !== null && snapshot?.timerSec !== undefined && (
                   <>
                     <span className="text-slate-500">•</span>
@@ -265,13 +306,39 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                   </>
                 )}
               </div>
-              <div className="text-xs sm:text-sm font-display font-extrabold text-white truncate">
-                {lessonPlan.topicTitle}
+              <div className="text-xs sm:text-sm font-display font-extrabold text-white truncate flex items-center gap-2">
+                <span className="truncate">
+                  {isFreeMode ? 'Erkin Mashq va Rekord' : lessonPlan.topicTitle}
+                </span>
+                {isFreeMode && (
+                  <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono-num font-bold bg-slate-800 border border-slate-700 px-2 py-0.5 rounded-lg text-amber-300 shrink-0">
+                    <Trophy className="w-3 h-3" />
+                    Savat: {bestBall} · Shashka: {shashkaWins}
+                  </span>
+                )}
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playEquip();
+                setShowSelector(false);
+                onToggleFreeMode(!isFreeMode);
+              }}
+              className={`h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap ${
+                isFreeMode
+                  ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                  : 'bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-300'
+              }`}
+              title="Erkin Mashq va Rekord"
+            >
+              <Gamepad2 className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Erkin Mashq</span>
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -398,11 +465,12 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                 type="button"
                 onClick={() => {
                   soundEngine.playEquip();
+                  if (isFreeMode) onToggleFreeMode(false);
                   onSelectLesson(idx);
                   setShowSelector(false);
                 }}
                 className={`text-left p-2.5 rounded-xl text-xs transition border cursor-pointer ${
-                  activePeLessonIndex === idx
+                  !isFreeMode && activePeLessonIndex === idx
                     ? 'bg-sky-600 text-white border-sky-400 font-bold shadow-lg'
                     : 'bg-slate-800/85 text-slate-200 border-slate-700 hover:bg-slate-700'
                 }`}

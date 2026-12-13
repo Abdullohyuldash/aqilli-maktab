@@ -4,7 +4,6 @@ import { ELEVATOR_TRIGGER, FLOOR_META, getZonesForFloor, SUBJECT_META } from '..
 import { getSubjectOrderForGrade } from '../utils/storage';
 import {
   createAwningTexture,
-  createChalkboardTexture,
   createCheckerboardFloorTexture,
   createElevatorLedTexture,
   createHallMedallionTexture,
@@ -14,6 +13,7 @@ import {
   createWallPosterTexture,
   drawLeaderboardBoardCanvas,
 } from './textures';
+import { SCHOOL_WALL_POSTERS } from '../data/wallPosters';
 
 export interface ColliderBox {
   minX: number;
@@ -38,15 +38,40 @@ export interface ActiveFloorTrash {
   totalLifetime: number;
 }
 
+export interface ActiveFloorBook {
+  id: string;
+  title: string;
+  x: number;
+  z: number;
+  collected: boolean;
+}
+
+export interface SchoolWallPosterHandle {
+  subject: SubjectId;
+  triggerX: number;
+  triggerZ: number;
+  lookAtX: number;
+  lookAtY: number;
+  lookAtZ: number;
+  camX: number;
+  camY: number;
+  camZ: number;
+}
+
 export interface SchoolWorldHandle {
   floor: FloorNumber;
   group: THREE.Group;
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
   colliders: ColliderBox[];
   trashBins: TrashBinHandle[];
+  posters: SchoolWallPosterHandle[];
   getActiveTrash: () => ActiveFloorTrash | null;
   spawnRandomTrash: (playerPos?: { x: number; z: number }) => ActiveFloorTrash;
   clearActiveTrash: () => void;
+  startBookHunt?: (playerPos?: { x: number; z: number }) => ActiveFloorBook[];
+  getActiveBooks?: () => ActiveFloorBook[];
+  collectBook?: (bookId: string) => boolean;
+  clearBookHunt?: () => void;
   updateLeaderboardBoard?: (entries: LeaderboardRow[]) => void;
   updateWorld: (
     dt: number,
@@ -152,7 +177,7 @@ const CLASSROOM_VISUALS: Record<SubjectId, ClassroomVisualMeta> = {
     subtitle: '6–11-SINF • MEXANIKA, OPTIKA VA ELEKTR',
     formula: 'F = m · a',
     boardLabel: 'FIZIKA',
-    boardOffsetX: -3.3,
+    boardOffsetX: 3.3,
   },
   kimyo: {
     subtitle: '7–11-SINF • KIMYO VA BIOLOGIYA',
@@ -293,8 +318,18 @@ export function buildSchoolWorld(
   addWallSegment(0.6, WALL_H, HALL_D + 0.6, -HALL_W / 2 - 0.3, WALL_H / 2, 0);
   addWallSegment(0.6, WALL_H, HALL_D + 0.6, HALL_W / 2 + 0.3, WALL_H / 2, 0);
   addWallSegment(HALL_W + 1.2, WALL_H, 0.6, 0, WALL_H / 2, -HALL_D / 2 - 0.3);
-  addWallSegment(HALL_W + 1.2, 2.2, 0.6, 0, 1.1, HALL_D / 2 + 0.3, wainscotMat);
-  addWallSegment(HALL_W + 1.2, 0.22, 0.72, 0, 2.25, HALL_D / 2 + 0.3, woodTrimMat);
+  if (floor === 1) {
+    // Split low South wall on Floor 1 to open a grand double-glass entrance to Maktab Hovlisi
+    const sideHalfW = HALL_W / 2 + 0.6 - 2.15; // 13.05m per side
+    const sideCenterX = 2.15 + sideHalfW / 2; // 8.675m
+    addWallSegment(sideHalfW, 2.2, 0.6, -sideCenterX, 1.1, HALL_D / 2 + 0.3, wainscotMat);
+    addWallSegment(sideHalfW, 2.2, 0.6, sideCenterX, 1.1, HALL_D / 2 + 0.3, wainscotMat);
+    addWallSegment(sideHalfW, 0.22, 0.72, -sideCenterX, 2.25, HALL_D / 2 + 0.3, woodTrimMat);
+    addWallSegment(sideHalfW, 0.22, 0.72, sideCenterX, 2.25, HALL_D / 2 + 0.3, woodTrimMat);
+  } else {
+    addWallSegment(HALL_W + 1.2, 2.2, 0.6, 0, 1.1, HALL_D / 2 + 0.3, wainscotMat);
+    addWallSegment(HALL_W + 1.2, 0.22, 0.72, 0, 2.25, HALL_D / 2 + 0.3, woodTrimMat);
+  }
 
   // Perimeter top wood cornice
   addWallSegment(0.42, 0.32, HALL_D + 0.6, -HALL_W / 2 - 0.1, WALL_H, 0, woodTrimMat);
@@ -417,7 +452,7 @@ export function buildSchoolWorld(
   const liftSignTex = trackTex(
     createSignboardTexture(
       `LIFT • ${floor}-QAVAT`,
-      'QAVATLAR ARO HARAKAT',
+      '',
       floorMeta.accentColor,
       maxAnisotropy,
       'lift'
@@ -466,7 +501,7 @@ export function buildSchoolWorld(
   colliders.push({ minX: -2.25, maxX: 2.25, minZ: -13.0, maxZ: -12.35 });
 
   // =========================================================================
-  // FLOOR 1 SPECIAL FEATURES: DARS JADVALI STAND + MAKTAB DO'KONI
+  // SHARED HALL FEATURES (ALL FLOORS): DARS JADVALI + REYTING + MAKTAB DO'KONI
   // =========================================================================
   let scheduleRing: THREE.Mesh | null = null;
   let scheduleDisc: THREE.Mesh | null = null;
@@ -556,7 +591,7 @@ export function buildSchoolWorld(
     scheduleGroup.add(lampBar);
 
     const scheduleSignTex = trackTex(
-      createSignboardTexture('DARS JADVALI', 'FANLAR VA QAVATLAR TARTIBI', '#0D9488', maxAnisotropy, 'schedule')
+      createSignboardTexture('DARS JADVALI', '', '#0D9488', maxAnisotropy, 'schedule')
     );
     const scheduleSign = new THREE.Mesh(
       trackGeo(new THREE.BoxGeometry(3.85, 0.96, 0.24)),
@@ -661,7 +696,7 @@ export function buildSchoolWorld(
     honorGroup.add(honorLampBar);
 
     const honorSignTex = trackTex(
-      createSignboardTexture('ENG FAOL O‘QUVCHILAR', 'MAKTAB REYTINGI VA XP', '#D97706', maxAnisotropy, 'trophy')
+      createSignboardTexture('ENG FAOL O‘QUVCHILAR', '', '#D97706', maxAnisotropy, 'trophy')
     );
     const honorSign = new THREE.Mesh(
       trackGeo(new THREE.BoxGeometry(3.45, 0.88, 0.22)),
@@ -755,7 +790,7 @@ export function buildSchoolWorld(
     shopGroup.add(awning);
 
     const shopSignTex = trackTex(
-      createSignboardTexture("MAKTAB DO'KONI", "KIYIM • DO‘PPI • SUMKA • MEDAL", '#D97706', maxAnisotropy)
+      createSignboardTexture("MAKTAB DO'KONI", '', '#D97706', maxAnisotropy)
     );
     const shopSign = new THREE.Mesh(
       trackGeo(new THREE.BoxGeometry(5.1, 1.22, 0.24)),
@@ -839,92 +874,6 @@ export function buildSchoolWorld(
     });
   }
 
-  // Floor 2 & 3 North Wall thematic showcase panels flanking the Lift (strictly grade-aware)
-  if (floor === 2 || floor === 3) {
-    const activeSet = new Set(getSubjectOrderForGrade(grade));
-    const posters =
-      floor === 2
-        ? [
-            {
-              x: -8.0,
-              title: 'TILLAR VA MADANIYAT',
-              sub: [
-                'Ingliz tili',
-                activeSet.has('rus_tili') ? 'Rus tili' : null,
-                'Tarbiya',
-                activeSet.has('art') ? 'Tasviriy san’at' : null,
-              ]
-                .filter(Boolean)
-                .join(' • '),
-              accent: '#059669',
-              bg: '#ECFDF5',
-            },
-            activeSet.has('tarix')
-              ? {
-                  x: 8.0,
-                  title: 'TARIX VA MEROS',
-                  sub: 'Vatan va Jahon tarixi',
-                  accent: '#B45309',
-                  bg: '#FFFBEB',
-                }
-              : activeSet.has('oqish')
-              ? {
-                  x: 8.0,
-                  title: 'KITOBXONLIK VA SPORT',
-                  sub: "O'qish savodxonligi • Sport zali",
-                  accent: '#D97706',
-                  bg: '#FFFBEB',
-                }
-              : {
-                  x: 8.0,
-                  title: 'SPORT VA SALOMATLIK',
-                  sub: 'Jismoniy tarbiya • Sog‘lom avlod',
-                  accent: '#0284C7',
-                  bg: '#F0F9FF',
-                },
-          ]
-        : [
-            {
-              x: -8.0,
-              title: 'RAQAMLI KELAJAK',
-              sub: [
-                'Informatika',
-                activeSet.has('technology') ? 'Texnologiya' : 'Dasturlash',
-              ].join(' • '),
-              accent: '#7C3AED',
-              bg: '#F5F3FF',
-            },
-            {
-              x: 8.0,
-              title: 'FAN VA TABIAT',
-              sub: [
-                activeSet.has('science') ? 'Tabiiy fanlar' : null,
-                activeSet.has('fizika') ? 'Fizika' : null,
-                activeSet.has('kimyo') ? 'Kimyo/Biologiya' : null,
-              ]
-                .filter(Boolean)
-                .join(' • '),
-              accent: '#0284C7',
-              bg: '#F0F9FF',
-            },
-          ];
-
-    posters.forEach((p) => {
-      const frame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.8, 2.5, 0.16)), woodTrimMat);
-      frame.position.set(p.x, 3.05, -HALL_D / 2 + 0.12);
-      frame.castShadow = castShadow;
-      group.add(frame);
-
-      const tex = trackTex(createWallPosterTexture(p.title, p.sub, p.accent, p.bg, maxAnisotropy));
-      const face = new THREE.Mesh(
-        trackGeo(new THREE.BoxGeometry(3.52, 2.24, 0.06)),
-        trackMat(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.04 }))
-      );
-      face.position.set(p.x, 3.05, -HALL_D / 2 + 0.2);
-      group.add(face);
-    });
-  }
-
   // =========================================================================
   // CLASSROOM DOORS ON CURRENT FLOOR (Active hinged + Decorative "Tez kunda")
   // =========================================================================
@@ -959,16 +908,322 @@ export function buildSchoolWorld(
     new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.2, metalness: 0.88 })
   );
 
+  // =========================================================================
+  // FLOOR 1 SOUTH COURTYARD ENTRANCE ("MAKTAB HOVLISI")
+  // =========================================================================
+  let courtyardRing: THREE.Mesh | null = null;
+  let courtyardDisc: THREE.Mesh | null = null;
+  let courtyardLeftPivot: THREE.Group | null = null;
+  let courtyardRightPivot: THREE.Group | null = null;
+  let courtyardDoorOpenAmount = 0;
+
+  if (floor === 1) {
+    const courtyardZone = floorZones.find((z) => z.id === 'courtyard');
+    const cTriggerX = courtyardZone?.triggerX ?? 0;
+    const cTriggerZ = courtyardZone?.triggerZ ?? 11.4;
+
+    const entryGroup = new THREE.Group();
+    entryGroup.position.set(0, 0, HALL_D / 2);
+    entryGroup.rotation.y = Math.PI; // Local +Z faces North into the Floor 1 hall
+    group.add(entryGroup);
+
+    const emeraldFrameMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.35, metalness: 0.2 })
+    );
+    const doorAlumMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.24, metalness: 0.68 })
+    );
+    const entryGlassMat = trackMat(
+      new THREE.MeshPhysicalMaterial({
+        color: 0xdbeafe,
+        roughness: 0.08,
+        metalness: 0.08,
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false,
+      })
+    );
+    const pushBarMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.2, metalness: 0.85 })
+    );
+
+    // Emerald & aluminum entrance surround
+    const leftEntryPost = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.42, 3.85, 0.66)), emeraldFrameMat);
+    leftEntryPost.position.set(-1.95, 1.92, -0.15);
+    leftEntryPost.castShadow = castShadow;
+    entryGroup.add(leftEntryPost);
+
+    const rightEntryPost = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.42, 3.85, 0.66)), emeraldFrameMat);
+    rightEntryPost.position.set(1.95, 1.92, -0.15);
+    rightEntryPost.castShadow = castShadow;
+    entryGroup.add(rightEntryPost);
+
+    const entryTransom = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(4.35, 0.48, 0.72)), emeraldFrameMat);
+    entryTransom.position.set(0, 3.82, -0.15);
+    entryTransom.castShadow = castShadow;
+    entryGroup.add(entryTransom);
+
+    const entrySill = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.7, 0.07, 0.76)), brushedSteelMat);
+    entrySill.position.set(0, 0.035, -0.15);
+    entryGroup.add(entrySill);
+
+    // Bright sunny courtyard vista behind the double glass doors
+    const vistaCanvas = document.createElement('canvas');
+    vistaCanvas.width = 256;
+    vistaCanvas.height = 256;
+    const vCtx = vistaCanvas.getContext('2d')!;
+    const skyGrad = vCtx.createLinearGradient(0, 0, 0, 155);
+    skyGrad.addColorStop(0, '#38BDF8');
+    skyGrad.addColorStop(1, '#BAE6FD');
+    vCtx.fillStyle = skyGrad;
+    vCtx.fillRect(0, 0, 256, 155);
+    vCtx.fillStyle = '#FEF08A';
+    vCtx.beginPath();
+    vCtx.arc(200, 48, 22, 0, Math.PI * 2);
+    vCtx.fill();
+    vCtx.fillStyle = '#22C55E';
+    vCtx.fillRect(0, 150, 256, 106);
+    vCtx.fillStyle = '#94A3B8';
+    vCtx.beginPath();
+    vCtx.moveTo(94, 150);
+    vCtx.lineTo(162, 150);
+    vCtx.lineTo(202, 256);
+    vCtx.lineTo(54, 256);
+    vCtx.closePath();
+    vCtx.fill();
+    const vistaTex = new THREE.CanvasTexture(vistaCanvas);
+    vistaTex.colorSpace = THREE.SRGBColorSpace;
+    trackTex(vistaTex);
+    const vistaMesh = new THREE.Mesh(
+      trackGeo(new THREE.PlaneGeometry(3.48, 3.55)),
+      trackMat(new THREE.MeshBasicMaterial({ map: vistaTex }))
+    );
+    vistaMesh.position.set(0, 1.82, -0.5);
+    entryGroup.add(vistaMesh);
+
+    const buildGlassDoorLeaf = (side: -1 | 1) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(side * 1.72, 0, -0.15);
+      const leafOffsetX = -side * 0.85;
+
+      const bottomKick = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.66, 0.48, 0.1)), doorAlumMat);
+      bottomKick.position.set(leafOffsetX, 0.27, 0);
+      pivot.add(bottomKick);
+
+      const topRail = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.66, 0.2, 0.1)), doorAlumMat);
+      topRail.position.set(leafOffsetX, 3.44, 0);
+      pivot.add(topRail);
+
+      const outerStile = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 3.5, 0.1)), doorAlumMat);
+      outerStile.position.set(-side * 0.09, 1.78, 0);
+      pivot.add(outerStile);
+
+      const innerStile = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 3.5, 0.1)), doorAlumMat);
+      innerStile.position.set(-side * 1.61, 1.78, 0);
+      pivot.add(innerStile);
+
+      const glassPane = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.38, 2.86, 0.04)), entryGlassMat);
+      glassPane.position.set(leafOffsetX, 1.93, 0);
+      pivot.add(glassPane);
+
+      const pushBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.95, 0.08, 0.18)), pushBarMat);
+      pushBar.position.set(leafOffsetX, 1.32, 0.04);
+      pivot.add(pushBar);
+
+      entryGroup.add(pivot);
+      return pivot;
+    };
+
+    courtyardLeftPivot = buildGlassDoorLeaf(-1);
+    courtyardRightPivot = buildGlassDoorLeaf(1);
+
+    // MAKTAB HOVLISI signboard centered above the double glass doors
+    const courtyardSignTex = trackTex(
+      createSignboardTexture('MAKTAB HOVLISI', '', '#16A34A', maxAnisotropy, 'exit')
+    );
+    const courtyardSign = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(4.2, 1.05, 0.2)),
+      trackMat(new THREE.MeshStandardMaterial({ map: courtyardSignTex, roughness: 0.34, metalness: 0.08 }))
+    );
+    courtyardSign.position.set(0, 4.58, 0.02);
+    entryGroup.add(courtyardSign);
+
+    courtyardRing = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.75, 0.11, 12, 42)),
+      trackMat(
+        new THREE.MeshStandardMaterial({
+          color: 0x16a34a,
+          emissive: 0x16a34a,
+          emissiveIntensity: 0.55,
+          roughness: 0.25,
+          metalness: 0.35,
+        })
+      )
+    );
+    courtyardRing.rotation.x = Math.PI / 2;
+    courtyardRing.position.set(cTriggerX, 0.085, cTriggerZ);
+    group.add(courtyardRing);
+
+    courtyardDisc = new THREE.Mesh(
+      trackGeo(new THREE.CircleGeometry(1.68, 36)),
+      trackMat(
+        new THREE.MeshBasicMaterial({
+          color: 0x22c55e,
+          transparent: true,
+          opacity: 0.18,
+          depthWrite: false,
+        })
+      )
+    );
+    courtyardDisc.rotation.x = -Math.PI / 2;
+    courtyardDisc.position.set(cTriggerX, 0.03, cTriggerZ);
+    group.add(courtyardDisc);
+  }
+
+  // =========================================================================
+  // FLOOR 1 WEST-SOUTH KUTUBXONA ENTRANCE ("KUTUBXONA")
+  // =========================================================================
+  let libraryRing: THREE.Mesh | null = null;
+  let libraryDisc: THREE.Mesh | null = null;
+  let libraryLeftPivot: THREE.Group | null = null;
+  let libraryRightPivot: THREE.Group | null = null;
+  let libraryDoorOpenAmount = 0;
+  const libraryTriggerX = -12.0;
+  const libraryTriggerZ = 6.8;
+
+  if (floor === 1) {
+    const libraryZone = floorZones.find((z) => z.id === 'library');
+    const lTriggerX = libraryZone?.triggerX ?? libraryTriggerX;
+    const lTriggerZ = libraryZone?.triggerZ ?? libraryTriggerZ;
+
+    const libEntryGroup = new THREE.Group();
+    libEntryGroup.position.set(-HALL_W / 2, 0, libraryZone?.z ?? 6.8);
+    libEntryGroup.rotation.y = Math.PI / 2;
+    group.add(libEntryGroup);
+
+    const oakFrameMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.42, metalness: 0.08 })
+    );
+    const oakLeafMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.44, metalness: 0.06 })
+    );
+    const warmInteriorMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.88 })
+    );
+    const warmGlowMat = trackMat(
+      new THREE.MeshBasicMaterial({ color: 0xfef3c7 })
+    );
+    const brassKnobMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.2, metalness: 0.86 })
+    );
+
+    const leftPost = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.45, 3.85, 0.56)), oakFrameMat);
+    leftPost.position.set(-1.55, 1.92, 0.2);
+    leftPost.castShadow = castShadow;
+    libEntryGroup.add(leftPost);
+
+    const rightPost = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.45, 3.85, 0.56)), oakFrameMat);
+    rightPost.position.set(1.55, 1.92, 0.2);
+    rightPost.castShadow = castShadow;
+    libEntryGroup.add(rightPost);
+
+    const topLintel = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.55, 0.46, 0.62)), oakFrameMat);
+    topLintel.position.set(0, 3.92, 0.22);
+    topLintel.castShadow = castShadow;
+    libEntryGroup.add(topLintel);
+
+    const libBacking = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(2.68, 3.64)), warmInteriorMat);
+    libBacking.position.set(0, 1.82, 0.04);
+    libEntryGroup.add(libBacking);
+
+    const libWarmGlow = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(2.4, 2.2)), warmGlowMat);
+    libWarmGlow.position.set(0, 1.3, 0.055);
+    libEntryGroup.add(libWarmGlow);
+
+    libraryLeftPivot = new THREE.Group();
+    libraryLeftPivot.position.set(-1.3, 0, 0.18);
+    libEntryGroup.add(libraryLeftPivot);
+
+    libraryRightPivot = new THREE.Group();
+    libraryRightPivot.position.set(1.3, 0, 0.18);
+    libEntryGroup.add(libraryRightPivot);
+
+    (
+      [
+        { pivot: libraryLeftPivot, offsetX: 0.64, handleX: 1.06 },
+        { pivot: libraryRightPivot, offsetX: -0.64, handleX: -1.06 },
+      ] as const
+    ).forEach(({ pivot, offsetX, handleX }) => {
+      const leaf = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.24, 3.56, 0.16)), oakLeafMat);
+      leaf.position.set(offsetX, 1.78, 0);
+      leaf.castShadow = castShadow;
+      pivot.add(leaf);
+
+      const glassPane = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 1.45, 0.2)), glassMat);
+      glassPane.position.set(offsetX, 2.35, 0);
+      pivot.add(glassPane);
+
+      const handle = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.09, 10, 10)), brassKnobMat);
+      handle.position.set(handleX, 1.6, 0.13);
+      pivot.add(handle);
+    });
+
+    const libSignTex = trackTex(
+      createSignboardTexture('KUTUBXONA', '', '#B45309', maxAnisotropy, 'library')
+    );
+    const libSignBoard = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(4.6, 1.15, 0.22)),
+      trackMat(new THREE.MeshStandardMaterial({ map: libSignTex, roughness: 0.35, metalness: 0.06 }))
+    );
+    libSignBoard.position.set(0, 4.78, 0.32);
+    libSignBoard.castShadow = castShadow;
+    libEntryGroup.add(libSignBoard);
+
+    libraryRing = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.75, 0.12, 12, 42)),
+      trackMat(
+        new THREE.MeshStandardMaterial({
+          color: 0xd97706,
+          emissive: 0xd97706,
+          emissiveIntensity: 0.45,
+          roughness: 0.25,
+          metalness: 0.25,
+        })
+      )
+    );
+    libraryRing.rotation.x = Math.PI / 2;
+    libraryRing.position.set(lTriggerX, 0.085, lTriggerZ);
+    group.add(libraryRing);
+
+    libraryDisc = new THREE.Mesh(
+      trackGeo(new THREE.CircleGeometry(1.68, 36)),
+      trackMat(
+        new THREE.MeshBasicMaterial({
+          color: 0xf59e0b,
+          transparent: true,
+          opacity: 0.16,
+          depthWrite: false,
+        })
+      )
+    );
+    libraryDisc.rotation.x = -Math.PI / 2;
+    libraryDisc.position.set(lTriggerX, 0.03, lTriggerZ);
+    group.add(libraryDisc);
+  }
+
   const classroomZones = floorZones.filter(
     (z) =>
       z.id !== 'elevator' &&
       z.id !== 'shop' &&
       z.id !== 'schedule' &&
-      z.id !== 'leaderboard'
+      z.id !== 'leaderboard' &&
+      z.id !== 'courtyard' &&
+      z.id !== 'library'
   );
 
   const placedBoardWorldZsWest: number[] = [];
   const placedBoardWorldZsEast: number[] = [];
+  const posters: SchoolWallPosterHandle[] = [];
 
   classroomZones.forEach((zone) => {
     const subjId = zone.id as SubjectId;
@@ -1075,7 +1330,7 @@ export function buildSchoolWorld(
     };
 
     const signTex = trackTex(
-      createSignboardTexture(zone.title.toUpperCase(), visual.subtitle, zone.color, maxAnisotropy)
+      createSignboardTexture(zone.title.toUpperCase(), '', zone.color, maxAnisotropy)
     );
     const signBoard = new THREE.Mesh(
       trackGeo(new THREE.BoxGeometry(5.0, 1.25, 0.22)),
@@ -1119,15 +1374,17 @@ export function buildSchoolWorld(
 
     doorFloorPads[subjId] = { ring, glowDisc, color: zone.color, zone };
 
-    // Side chalkboard & mini desk display beside each doorway (skip/flip cleanly if colliding with another door/plant)
+    // Side wall poster beside every classroom doorway across Floors 1, 2, and 3
     const sameWallDoors = classroomZones.filter((other) => (other.x < 0) === isWest);
     const placedBoards = isWest ? placedBoardWorldZsWest : placedBoardWorldZsEast;
-    const candidateOffsets = [visual.boardOffsetX, -visual.boardOffsetX];
+    const rawCandidates = [visual.boardOffsetX, -visual.boardOffsetX, 3.4, -3.4, 3.25, -3.25, 3.02, -3.02];
+    const candidateOffsets = rawCandidates.filter((v, idx, arr) => arr.indexOf(v) === idx);
     const chosenOffsetX = candidateOffsets.find((offsetX) => {
       const worldZ = isWest ? zone.z - offsetX : zone.z + offsetX;
-      if (Math.abs(worldZ) > 9.2) return false;
-      if (sameWallDoors.some((d) => Math.abs(worldZ - d.z) < 3.4)) return false;
-      if (placedBoards.some((pz) => Math.abs(worldZ - pz) < 2.8)) return false;
+      if (Math.abs(worldZ) > 10.1) return false;
+      if (sameWallDoors.some((d) => Math.abs(worldZ - d.z) < 2.96)) return false;
+      if (placedBoards.some((pz) => Math.abs(worldZ - pz) < 2.55)) return false;
+      if (floor === 1 && worldZ > 2.8 && worldZ < 9.5) return false;
       return true;
     });
 
@@ -1135,27 +1392,55 @@ export function buildSchoolWorld(
       const worldZ = isWest ? zone.z - chosenOffsetX : zone.z + chosenOffsetX;
       placedBoards.push(worldZ);
 
-      const boardTex = trackTex(createChalkboardTexture(visual.formula, visual.boardLabel, maxAnisotropy));
+      const posterInfo = SCHOOL_WALL_POSTERS[subjId];
+      const boardTex = trackTex(createWallPosterTexture(posterInfo, maxAnisotropy));
       const boardMesh = new THREE.Mesh(
-        trackGeo(new THREE.BoxGeometry(2.4, 1.32, 0.12)),
-        trackMat(new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.8, metalness: 0.02 }))
+        trackGeo(new THREE.BoxGeometry(2.1, 1.38, 0.1)),
+        trackMat(new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.42, metalness: 0.04 }))
       );
       boardMesh.position.set(chosenOffsetX, 2.65, 0.16);
       doorGroup.add(boardMesh);
 
-      const boardFrame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.58, 1.48, 0.08)), woodTrimMat);
-      boardFrame.position.set(chosenOffsetX, 2.65, 0.1);
+      const posterAccentTrim = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(2.18, 1.46, 0.09)),
+        accentMat
+      );
+      posterAccentTrim.position.set(chosenOffsetX, 2.65, 0.13);
+      doorGroup.add(posterAccentTrim);
+
+      const boardFrame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.3, 1.58, 0.08)), woodTrimMat);
+      boardFrame.position.set(chosenOffsetX, 2.65, 0.09);
       doorGroup.add(boardFrame);
 
-      const deskTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.35, 0.1, 0.7)), deskWoodMat);
-      deskTop.position.set(chosenOffsetX, 1.05, 0.65);
-      deskTop.castShadow = castShadow;
-      doorGroup.add(deskTop);
-      [-0.54, 0.54].forEach((lx) => {
-        const leg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.08, 1.02, 0.54)), metalLegMat);
-        leg.position.set(chosenOffsetX + lx, 0.51, 0.65);
-        doorGroup.add(leg);
+      const posterWorldX = isWest ? -HALL_W / 2 + 0.16 : HALL_W / 2 - 0.16;
+      posters.push({
+        subject: subjId,
+        triggerX: isWest ? -13.65 : 13.65,
+        triggerZ: worldZ,
+        lookAtX: posterWorldX,
+        lookAtY: 2.65,
+        lookAtZ: worldZ,
+        camX: isWest ? -12.65 : 12.65,
+        camY: 2.64,
+        camZ: worldZ,
       });
+
+      if (Math.abs(worldZ) < 8.6) {
+        const deskTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.32, 0.1, 0.66)), deskWoodMat);
+        deskTop.position.set(chosenOffsetX, 1.05, 0.62);
+        deskTop.castShadow = castShadow;
+        doorGroup.add(deskTop);
+        [-0.52, 0.52].forEach((lx) => {
+          const leg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.08, 1.02, 0.5)), metalLegMat);
+          leg.position.set(chosenOffsetX + lx, 0.51, 0.62);
+          doorGroup.add(leg);
+        });
+      } else {
+        const wallLedge = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.32, 0.08, 0.34)), deskWoodMat);
+        wallLedge.position.set(chosenOffsetX, 1.62, 0.24);
+        wallLedge.castShadow = castShadow;
+        doorGroup.add(wallLedge);
+      }
     }
   });
 
@@ -1186,24 +1471,24 @@ export function buildSchoolWorld(
     trunk.castShadow = castShadow;
     p.add(trunk);
 
-    const bush1 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.15, 0.82, 1.15)), leafDarkMat);
+    const bush1 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.95, 0.78, 0.95)), leafDarkMat);
     bush1.position.y = 1.95;
     bush1.castShadow = castShadow;
     p.add(bush1);
 
-    const bush2 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.84, 0.62, 0.84)), leafLightMat);
-    bush2.position.set(0.05, 2.52, -0.05);
+    const bush2 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.72, 0.56, 0.72)), leafLightMat);
+    bush2.position.set(0.04, 2.48, -0.04);
     bush2.castShadow = castShadow;
     p.add(bush2);
 
     group.add(p);
-    colliders.push({ minX: x - 0.85, maxX: x + 0.85, minZ: z - 0.85, maxZ: z + 0.85 });
+    colliders.push({ minX: x - 0.75, maxX: x + 0.75, minZ: z - 0.75, maxZ: z + 0.75 });
   };
 
-  addPottedPlant(-12.8, -11.2);
-  addPottedPlant(12.8, -11.2);
-  addPottedPlant(-12.8, 11.2);
-  addPottedPlant(12.8, 11.2);
+  addPottedPlant(-12.65, -11.72);
+  addPottedPlant(12.65, -11.72);
+  addPottedPlant(-12.65, 11.72);
+  addPottedPlant(12.65, 11.72);
 
   // Floor-themed lockers placed cleanly on open wall bays with zero doorway overlap
   const lockerMat = trackMat(
@@ -1222,12 +1507,7 @@ export function buildSchoolWorld(
     | { axis: 'north'; centerX: number };
 
   const lockerBays: LockerBay[] =
-    floor === 1
-      ? [
-          { axis: 'side', side: -1, centerZ: 6.2 },
-          { axis: 'side', side: 1, centerZ: 6.2 },
-        ]
-      : [{ axis: 'north', centerX: 4.2 }];
+    floor === 1 ? [{ axis: 'side', side: 1, centerZ: 6.2 }] : [];
 
   lockerBays.forEach((bay) => {
     if (bay.axis === 'side') {
@@ -1420,7 +1700,7 @@ export function buildSchoolWorld(
 
   addTrashBin(`floor${floor}_bin_sw`, -9.6, 11.0, Math.PI);
   addTrashBin(`floor${floor}_bin_se`, 9.6, 11.0, Math.PI);
-  addTrashBin(`floor${floor}_bin_n`, floor === 1 ? 3.5 : -3.6, -12.1, 0);
+  addTrashBin(`floor${floor}_bin_n`, 3.5, -12.1, 0);
 
   // =========================================================================
   // SINGLE POOLED 3D INTERACTIVE FLOOR LITTER (1 active item at a time!)
@@ -1640,6 +1920,163 @@ export function buildSchoolWorld(
   const getActiveTrash = () => activeTrash;
 
   // =========================================================================
+  // POOLED 3D LOST BOOKS FOR "YO'QOLGAN KITOBLARNI YIG'ISH" BREAK MINI-GAME
+  // =========================================================================
+  const BOOK_HUNT_SPOTS: { x: number; z: number }[] = [
+    { x: -6.8, z: -3.2 },
+    { x: 6.8, z: -3.2 },
+    { x: -7.2, z: 3.4 },
+    { x: 7.2, z: 3.4 },
+    { x: -3.6, z: 7.6 },
+    { x: 3.6, z: 7.6 },
+    { x: -3.4, z: -4.2 },
+    { x: 3.4, z: -4.2 },
+    { x: 0.0, z: 5.4 },
+    { x: 0.0, z: -1.8 },
+  ];
+
+  const BOOK_HUNT_TITLES = [
+    'Matematika darsligi',
+    'Ona tili kitobi',
+    'Ingliz tili lug‘ati',
+    'Tabiatshunoslik atlasi',
+    'Tarix ensiklopediyasi',
+  ];
+
+  const BOOK_COVER_COLORS = [0x2563eb, 0x10b981, 0xe11d48, 0x6366f1, 0xd97706];
+  const bookPagesMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.72, metalness: 0.02 })
+  );
+  const bookGoldMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xfacc15,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.35,
+      roughness: 0.25,
+      metalness: 0.72,
+    })
+  );
+
+  const bookCoverGeo = trackGeo(new THREE.BoxGeometry(0.46, 0.095, 0.62));
+  const bookPagesGeo = trackGeo(new THREE.BoxGeometry(0.41, 0.072, 0.56));
+  const bookRibbonGeo = trackGeo(new THREE.BoxGeometry(0.08, 0.105, 0.64));
+  const bookSparkGeo = trackGeo(new THREE.OctahedronGeometry(0.14, 0));
+  const bookRingGeo = trackGeo(new THREE.RingGeometry(0.44, 0.62, 24));
+
+  interface PooledBookVisual {
+    root: THREE.Group;
+    prop: THREE.Group;
+    ring: THREE.Mesh;
+    ringMat: THREE.MeshBasicMaterial;
+    spark: THREE.Mesh;
+  }
+
+  const pooledBookVisuals: PooledBookVisual[] = BOOK_COVER_COLORS.map((hex) => {
+    const root = new THREE.Group();
+    root.visible = false;
+
+    const prop = new THREE.Group();
+    prop.position.y = 0.58;
+    prop.rotation.z = 0.22;
+
+    const coverMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: hex,
+        emissive: hex,
+        emissiveIntensity: 0.28,
+        roughness: 0.38,
+        metalness: 0.15,
+      })
+    );
+    const coverMesh = new THREE.Mesh(bookCoverGeo, coverMat);
+    coverMesh.castShadow = castShadow;
+    prop.add(coverMesh);
+
+    const pagesMesh = new THREE.Mesh(bookPagesGeo, bookPagesMat);
+    pagesMesh.position.x = 0.032;
+    prop.add(pagesMesh);
+
+    const ribbonMesh = new THREE.Mesh(bookRibbonGeo, bookGoldMat);
+    ribbonMesh.position.x = -0.11;
+    prop.add(ribbonMesh);
+
+    const spark = new THREE.Mesh(bookSparkGeo, bookGoldMat);
+    spark.position.set(0, 0.44, 0);
+    prop.add(spark);
+
+    root.add(prop);
+
+    const ringMat = trackMat(
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.65,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      })
+    );
+    const ring = new THREE.Mesh(bookRingGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.035;
+    root.add(ring);
+
+    group.add(root);
+    return { root, prop, ring, ringMat, spark };
+  });
+
+  let activeBooks: ActiveFloorBook[] = [];
+  let bookHuntSeq = 0;
+
+  const clearBookHunt = () => {
+    activeBooks = [];
+    for (let i = 0; i < pooledBookVisuals.length; i++) {
+      pooledBookVisuals[i].root.visible = false;
+    }
+  };
+
+  const startBookHunt = (playerPos?: { x: number; z: number }): ActiveFloorBook[] => {
+    bookHuntSeq += 1;
+    const candidates = BOOK_HUNT_SPOTS.filter((spot) => {
+      if (!playerPos) return true;
+      return Math.hypot(spot.x - playerPos.x, spot.z - playerPos.z) >= 2.2;
+    });
+    const sourcePool = candidates.length >= 5 ? [...candidates] : [...BOOK_HUNT_SPOTS];
+    for (let i = sourcePool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [sourcePool[i], sourcePool[j]] = [sourcePool[j], sourcePool[i]];
+    }
+    const chosen = sourcePool.slice(0, 5);
+    activeBooks = chosen.map((spot, idx) => {
+      const vis = pooledBookVisuals[idx];
+      vis.root.position.set(spot.x, 0, spot.z);
+      vis.root.visible = true;
+      return {
+        id: `floor${floor}_book_${bookHuntSeq}_${idx}`,
+        title: BOOK_HUNT_TITLES[idx % BOOK_HUNT_TITLES.length],
+        x: spot.x,
+        z: spot.z,
+        collected: false,
+      };
+    });
+    return activeBooks;
+  };
+
+  const getActiveBooks = () => activeBooks;
+
+  const collectBook = (bookId: string): boolean => {
+    const idx = activeBooks.findIndex((b) => b.id === bookId && !b.collected);
+    if (idx < 0) return false;
+    activeBooks[idx].collected = true;
+    if (pooledBookVisuals[idx]) {
+      pooledBookVisuals[idx].root.visible = false;
+    }
+    return true;
+  };
+
+  // =========================================================================
   // GUIDANCE ARROW BEACON (Points to Active Lesson Room OR to Lift!)
   // =========================================================================
   const guideArrowGroup = new THREE.Group();
@@ -1687,7 +2124,7 @@ export function buildSchoolWorld(
     npcDoorRequests?: Partial<Record<SubjectId, number>>,
     isHoldingTrash = false
   ) => {
-    // Floor 1 shopkeeper & schedule animations (if present on this floor)
+    // Shopkeeper, schedule & leaderboard animations (present on all floors)
     if (npcWaveArm) {
       npcWaveArm.rotation.z = -2.2 + Math.sin(elapsed * 5.2) * 0.38;
     }
@@ -1727,6 +2164,48 @@ export function buildSchoolWorld(
     );
     liftLeftDoor.position.x = -0.77 - elevatorSlideAmount * 0.65;
     liftRightDoor.position.x = 0.77 + elevatorSlideAmount * 0.65;
+
+    // Floor 1 Courtyard entrance ring & swinging glass doors
+    if (courtyardRing && courtyardDisc) {
+      courtyardRing.rotation.z = elapsed * 0.75;
+      const cPulse = 1 + Math.sin(elapsed * 3.4) * 0.06;
+      courtyardRing.scale.set(cPulse, cPulse, 1);
+      (courtyardDisc.material as THREE.MeshBasicMaterial).opacity =
+        0.16 + Math.sin(elapsed * 3.4) * 0.06;
+    }
+    if (courtyardLeftPivot && courtyardRightPivot) {
+      const cDist = Math.hypot(playerPos.x, playerPos.z - 11.4);
+      const targetOpen = cDist < 4.5 ? THREE.MathUtils.clamp((4.5 - cDist) / 2.2, 0, 0.85) : 0;
+      courtyardDoorOpenAmount = THREE.MathUtils.lerp(
+        courtyardDoorOpenAmount,
+        targetOpen,
+        Math.min(1, dt * 6.5)
+      );
+      const swingRad = courtyardDoorOpenAmount * (Math.PI * 0.45);
+      courtyardLeftPivot.rotation.y = -swingRad;
+      courtyardRightPivot.rotation.y = swingRad;
+    }
+
+    // Floor 1 Kutubxona entrance ring & swinging warm wooden doors
+    if (libraryRing && libraryDisc) {
+      libraryRing.rotation.z = -elapsed * 0.7;
+      const lPulse = 1 + Math.sin(elapsed * 3.1 + 0.5) * 0.06;
+      libraryRing.scale.set(lPulse, lPulse, 1);
+      (libraryDisc.material as THREE.MeshBasicMaterial).opacity =
+        0.15 + Math.sin(elapsed * 3.1 + 0.5) * 0.05;
+    }
+    if (libraryLeftPivot && libraryRightPivot) {
+      const lDist = Math.hypot(playerPos.x - libraryTriggerX, playerPos.z - libraryTriggerZ);
+      const targetOpen = lDist < 4.5 ? THREE.MathUtils.clamp((4.5 - lDist) / 2.2, 0, 0.85) : 0;
+      libraryDoorOpenAmount = THREE.MathUtils.lerp(
+        libraryDoorOpenAmount,
+        targetOpen,
+        Math.min(1, dt * 6.5)
+      );
+      const swingRad = libraryDoorOpenAmount * (Math.PI * 0.46);
+      libraryLeftPivot.rotation.y = -swingRad;
+      libraryRightPivot.rotation.y = swingRad;
+    }
 
     // Determine whether active lesson is on THIS floor or ANOTHER floor (guide to Lift!)
     const activeMeta = SUBJECT_META[activeSubject];
@@ -1861,6 +2340,20 @@ export function buildSchoolWorld(
         trashBinVisuals[i].beaconGroup.visible = false;
       }
     }
+
+    // Animate active 3D Lost Books for Break-Time Book Hunt
+    for (let i = 0; i < activeBooks.length; i++) {
+      const book = activeBooks[i];
+      const vis = pooledBookVisuals[i];
+      if (!vis || !vis.root.visible || book.collected) continue;
+      vis.prop.position.y = 0.58 + Math.sin(elapsed * 3.4 + i * 1.1) * 0.14;
+      vis.prop.rotation.y = elapsed * 1.7 + i * 0.9;
+      vis.spark.rotation.y = -elapsed * 2.8;
+      const ringScale = 1 + Math.sin(elapsed * 4.2 + i) * 0.12;
+      vis.ring.scale.set(ringScale, ringScale, 1);
+      vis.ringMat.opacity = 0.45 + Math.sin(elapsed * 4.2 + i) * 0.22;
+    }
+
   };
 
   const updateLeaderboardBoard = (entries: LeaderboardRow[]) => {
@@ -1886,9 +2379,14 @@ export function buildSchoolWorld(
     },
     colliders,
     trashBins,
+    posters,
     getActiveTrash,
     spawnRandomTrash,
     clearActiveTrash,
+    startBookHunt,
+    getActiveBooks,
+    collectBook,
+    clearBookHunt,
     updateLeaderboardBoard,
     updateWorld,
     dispose,
