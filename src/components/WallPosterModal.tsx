@@ -35,7 +35,7 @@ export const WallPosterModal: React.FC<WallPosterModalProps> = ({ subject, onClo
 
   return (
     <div
-      className="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 pointer-events-none flex items-center gap-2"
+      className="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 pointer-events-none flex flex-wrap justify-end items-center gap-2 max-w-[calc(100vw-24px)]"
       onPointerDown={stopCanvasPropagation}
       onWheel={stopCanvasPropagation}
     >
@@ -43,7 +43,7 @@ export const WallPosterModal: React.FC<WallPosterModalProps> = ({ subject, onClo
         type="button"
         onClick={handleListen}
         aria-label={`${poster.scholarName} haqida tinglash`}
-        className="pointer-events-auto h-9 sm:h-10 px-3.5 sm:px-4 rounded-full bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white border border-sky-400/70 shadow-lg font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
+        className="pointer-events-auto min-h-[44px] h-11 sm:h-10 px-3.5 sm:px-4 rounded-full bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white border border-sky-400/70 shadow-lg font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors touch-none select-none"
       >
         <Volume2 className="w-4 h-4 shrink-0" />
         <span>Tinglash</span>
@@ -53,7 +53,7 @@ export const WallPosterModal: React.FC<WallPosterModalProps> = ({ subject, onClo
         type="button"
         onClick={handleClose}
         aria-label="Plakatni yopish"
-        className="pointer-events-auto h-9 sm:h-10 px-3.5 sm:px-4 rounded-full bg-slate-900/95 hover:bg-slate-800 active:bg-slate-950 text-white border border-slate-600/80 shadow-lg font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
+        className="pointer-events-auto min-h-[44px] h-11 sm:h-10 px-3.5 sm:px-4 rounded-full bg-slate-900/95 hover:bg-slate-800 active:bg-slate-950 text-white border border-slate-600/80 shadow-lg font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors touch-none select-none"
       >
         <X className="w-4 h-4 shrink-0" />
         <span>Yopish (Esc)</span>

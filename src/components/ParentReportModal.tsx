@@ -5,6 +5,7 @@ import {
   BarChart3,
   BookOpen,
   CheckCircle2,
+  Clock,
   Coins,
   Flame,
   GraduationCap,
@@ -14,7 +15,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { PlayerProfile, SubjectId } from '../types';
+import { DAILY_PLAYTIME_LIMIT_SEC, PlayerProfile, SubjectId } from '../types';
 import { SUBJECT_META } from '../data/curriculum';
 import { getLevelProgress, getLocalDateKey } from '../data/gamification';
 import { getSubjectOrderForGrade } from '../utils/storage';
@@ -23,6 +24,7 @@ import { ProfileBackupSection } from './ProfileBackupSection';
 
 interface ParentReportModalProps {
   profile: PlayerProfile;
+  livePlaytimeSec?: number;
   onRestoreProfile: (restored: PlayerProfile) => void;
   onClose: () => void;
 }
@@ -70,6 +72,7 @@ function evaluateEtiquetteGrade(
 
 export const ParentReportModal: React.FC<ParentReportModalProps> = ({
   profile,
+  livePlaytimeSec,
   onRestoreProfile,
   onClose,
 }) => {
@@ -90,6 +93,18 @@ export const ParentReportModal: React.FC<ParentReportModalProps> = ({
     coinsEarned: 0,
   };
   const levelInfo = getLevelProgress(profile.xp);
+  const rawPlaytimeSec =
+    typeof livePlaytimeSec === 'number'
+      ? livePlaytimeSec
+      : profile.playtimeDate === todayKey
+      ? profile.playtimeSecondsToday ?? 0
+      : 0;
+  const clampedPlaytimeSec = Math.max(0, Math.min(DAILY_PLAYTIME_LIMIT_SEC, Math.floor(rawPlaytimeSec)));
+  const playedMinutes = Math.floor(clampedPlaytimeSec / 60);
+  const playtimePct = Math.min(
+    100,
+    Math.round((clampedPlaytimeSec / DAILY_PLAYTIME_LIMIT_SEC) * 100)
+  );
 
   const subjectRows = useMemo(() => {
     const gradeSubjects = getSubjectOrderForGrade(profile.grade);
@@ -325,6 +340,26 @@ export const ParentReportModal: React.FC<ParentReportModalProps> = ({
                   <div className="text-xl font-mono-num font-extrabold text-orange-600 mt-0.5 tabular-nums">
                     {Math.max(1, profile.streakDays || 1)} kun
                   </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-slate-700 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                    <span>Bugun o&apos;ynalgan vaqt:</span>
+                  </span>
+                  <span className="font-mono-num font-extrabold text-sky-900 tabular-nums">
+                    {playedMinutes} daqiqa / 3 soat
+                  </span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-white border border-sky-200/80 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      playtimePct >= 90 ? 'bg-amber-500' : 'bg-sky-500'
+                    }`}
+                    style={{ width: `${playtimePct}%` }}
+                  />
                 </div>
               </div>
             </section>

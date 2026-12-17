@@ -1022,21 +1022,21 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     genderAllowedItems.filter((item) => item.category === cat && isEquipped(item)).length;
 
   return (
-    <AutoFitModal overlayClassName="z-40 bg-slate-900/60">
-      <div className="w-[min(960px,94vw)] max-h-[90dvh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+    <AutoFitModal overlayClassName="z-40 bg-slate-900/60 p-2 sm:p-4">
+      <div className="w-[min(960px,95vw)] max-h-[90dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-gradient-to-r from-amber-50 via-white to-sky-50 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-sm shrink-0">
-              <ShoppingBag className="w-6 h-6" />
+        <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-4 bg-gradient-to-r from-amber-50 via-white to-sky-50 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-sm shrink-0">
+              <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-display font-extrabold text-slate-900">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h2 className="text-lg sm:text-2xl font-display font-extrabold text-slate-900">
                   Maktab Do&apos;koni
                 </h2>
                 <span
-                  className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-lg border ${
+                  className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg border ${
                     isGirl
                       ? 'bg-pink-50 text-pink-700 border-pink-200'
                       : 'bg-blue-50 text-blue-700 border-blue-200'
@@ -1046,23 +1046,23 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   <span>{isGirl ? 'Qiz bola' : "O'g'il bola"}</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600">
+              <p className="text-xs sm:text-sm text-slate-600 truncate">
                 Sotib olingan va kiyilgan buyumlar 3D personajingizda darhol ko&apos;rinadi.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="bg-white border border-amber-300 rounded-xl px-4 py-2 flex items-center gap-2 shadow-sm">
-              <Coins className="w-5 h-5 text-amber-500" />
-              <span className="font-mono-num font-bold text-base text-amber-950">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
+            <div className="min-h-[40px] bg-white border border-amber-300 rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 shadow-sm">
+              <Coins className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500 shrink-0" />
+              <span className="font-mono-num font-bold text-sm sm:text-base text-amber-950 whitespace-nowrap">
                 {DEV_UNLIMITED_COINS ? Math.max(999999, profile.coins) : profile.coins} ball
               </span>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="w-10 h-10 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center cursor-pointer transition-colors"
+              className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center cursor-pointer transition-colors"
               aria-label="Do'konni yopish"
             >
               <X className="w-5 h-5" />
@@ -1071,8 +1071,8 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         </div>
 
         {/* 4 Category Tabs */}
-        <div className="px-6 pt-4 pb-3 bg-slate-50/80 border-b border-slate-200 shrink-0">
-          <div className="grid grid-cols-4 gap-2.5">
+        <div className="px-3 sm:px-6 pt-3 sm:pt-4 pb-2.5 sm:pb-3 bg-slate-50/80 border-b border-slate-200 shrink-0">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
             {shopTabs.map((tab) => {
               const active = activeTab === tab.id;
               const eqCount = countEquippedInCategory(tab.id);
@@ -1081,7 +1081,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-3 py-2.5 rounded-2xl border-2 font-display font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                  className={`min-h-[44px] px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-2xl border-2 font-display font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${
                     active
                       ? 'bg-blue-600 border-blue-600 text-white shadow-md'
                       : 'bg-white border-slate-200 text-slate-700 hover:border-blue-300 hover:bg-blue-50/40'
@@ -1102,7 +1102,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               );
             })}
           </div>
-          <p className="text-xs text-slate-500 font-medium mt-2.5 px-1">
+          <p className="text-xs text-slate-500 font-medium mt-2 sm:mt-2.5 px-1">
             {currentTabInfo.hint}
           </p>
         </div>
@@ -1110,7 +1110,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         {/* Filtered Item Grid (scrollable when many outfits) */}
         <div
           className={`flex-1 min-h-0 overflow-y-auto bg-white ${
-            tabItems.length > 3 ? 'p-4 sm:p-5' : 'p-5 sm:p-6'
+            tabItems.length > 3 ? 'p-3 sm:p-5' : 'p-3 sm:p-6'
           }`}
         >
           <div
@@ -1216,7 +1216,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                         <button
                           type="button"
                           disabled
-                          className="w-full py-2.5 px-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-1.5"
+                          className="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-1.5"
                         >
                           <Lock className="w-4 h-4 shrink-0" />
                           <span>Shart bajarilmagan</span>
@@ -1226,7 +1226,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                           type="button"
                           disabled={!canAfford}
                           onClick={() => onBuy(item)}
-                          className={`w-full py-2.5 px-4 rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-1.5 ${
+                          className={`min-h-[44px] w-full py-2.5 px-4 rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-1.5 ${
                             canAfford
                               ? 'bg-amber-500 hover:bg-amber-600 text-white cursor-pointer shadow-sm'
                               : 'bg-slate-100 text-slate-400 cursor-not-allowed'
@@ -1243,7 +1243,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       <button
                         type="button"
                         onClick={() => onToggleEquip(item)}
-                        className="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         Yechish
                       </button>
@@ -1251,7 +1251,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                       <button
                         type="button"
                         onClick={() => onToggleEquip(item)}
-                        className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition-colors cursor-pointer shadow-sm"
+                        className="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition-colors cursor-pointer shadow-sm"
                       >
                         {item.category === 'accessory' ? 'Taqish' : 'Kiyish'}
                       </button>
@@ -1264,14 +1264,14 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-4 text-xs text-slate-500 shrink-0">
+        <div className="px-3 sm:px-6 py-3 sm:py-3.5 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 text-xs text-slate-500 shrink-0">
           <span>
             Darslarni bajarib ko&apos;proq ball to&apos;plang (+20 har bir javob, +30 dars bonusi).
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs cursor-pointer transition-colors whitespace-nowrap"
+            className="min-h-[44px] px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs cursor-pointer transition-colors whitespace-nowrap"
           >
             Koridorga qaytish
           </button>

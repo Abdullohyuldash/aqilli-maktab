@@ -463,19 +463,6 @@ export const WORLD_ZONES: WorldZone[] = [
     triggerRadius: 2.55,
     facingAngle: Math.PI / 2,
   },
-  {
-    id: 'cafeteria',
-    floor: 1,
-    title: 'Maktab Bufeti',
-    shortTitle: 'Bufet',
-    color: '#EA580C',
-    x: 14.8,
-    z: 6.8,
-    triggerX: 11.8,
-    triggerZ: 6.8,
-    triggerRadius: 2.55,
-    facingAngle: -Math.PI / 2,
-  },
 
   // ==================== 2-QAVAT (Tillar, Sport, San'at va Ijtimoiy fanlar) ====================
   {

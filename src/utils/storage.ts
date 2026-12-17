@@ -1,6 +1,8 @@
 import {
+  DAILY_PLAYTIME_LIMIT_SEC,
   DailyActivityStat,
   EquippedAccessories,
+  MANDATORY_LESSONS_PER_DAY,
   PlayerGender,
   PlayerProfile,
   PlayerStats,
@@ -10,6 +12,8 @@ import {
   SubjectAccuracyStat,
   SubjectId,
 } from '../types';
+
+export { DAILY_PLAYTIME_LIMIT_SEC, MANDATORY_LESSONS_PER_DAY };
 import { ALL_AWARDS, VALID_AWARD_IDS } from '../data/awards';
 import {
   createDefaultDailyQuests,
@@ -1143,7 +1147,10 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   unlockedAwards: [],
   breakGameState: createDefaultBreakGameState(),
   gameDay: 1,
+  dayLessonsCompleted: 0,
   needsCrosswalkEntry: true,
+  playtimeDate: '',
+  playtimeSecondsToday: 0,
   readStoryIds: [],
 };
 
@@ -1426,8 +1433,20 @@ export function sanitizeProfile(raw: unknown): PlayerProfile | null {
         parsed.gameDay >= 1
           ? Math.floor(parsed.gameDay)
           : 1,
+      dayLessonsCompleted: sanitizeNonNegInt(parsed.dayLessonsCompleted),
       needsCrosswalkEntry:
         typeof parsed.needsCrosswalkEntry === 'boolean' ? parsed.needsCrosswalkEntry : true,
+      playtimeDate: (() => {
+        const todayKey = getLocalDateKey();
+        const stored = cleanDateStr(parsed.playtimeDate);
+        return stored === todayKey ? stored : todayKey;
+      })(),
+      playtimeSecondsToday: (() => {
+        const todayKey = getLocalDateKey();
+        const stored = cleanDateStr(parsed.playtimeDate);
+        if (stored !== todayKey) return 0;
+        return Math.min(DAILY_PLAYTIME_LIMIT_SEC, sanitizeNonNegInt(parsed.playtimeSecondsToday));
+      })(),
       readStoryIds: Array.from(
         new Set(
           Array.isArray(parsed.readStoryIds)

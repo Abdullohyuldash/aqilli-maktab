@@ -5,6 +5,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   AvatarEmote,
   BookHuntHudState,
+  CafeteriaPromptState,
+  CampusBuildingId,
   CourtyardTrafficState,
   EmoteRequest,
   EquippedAccessories,
@@ -28,9 +30,11 @@ import {
   SchoolWallPosterHandle,
   SchoolWorldHandle,
 } from '../three/schoolWorld';
+import { clearPosterImageCache } from '../three/textures';
 import type { GymWorldHandle } from '../three/gymWorld';
 import type { CourtyardWorldHandle } from '../three/courtyardWorld';
 import type { LibraryStepCallbacks, LibraryWorldHandle } from '../three/libraryWorld';
+import type { CafeteriaStepCallbacks, CafeteriaWorldHandle } from '../three/cafeteriaWorld';
 import { soundEngine } from '../utils/sound';
 import {
   NpcDoorRequests,
@@ -55,10 +59,13 @@ interface SchoolCanvas3DProps {
   inGym: boolean;
   inCourtyard?: boolean;
   inLibrary?: boolean;
+  inCafeteria?: boolean;
   courtyardSpawnAtStreetSide?: boolean;
+  courtyardSpawnOrigin?: CampusBuildingId | 'street';
   courtyardSpawnToken?: number;
   courtyardActionToken?: number;
   libraryActionToken?: number;
+  cafeteriaActionToken?: number;
   gymWearEquipped: boolean;
   gymFreeMode?: boolean;
   activePeLessonIndex: number;
@@ -77,6 +84,8 @@ interface SchoolCanvas3DProps {
   activeInspectPoster?: SubjectId | null;
   virtualControlsRef: React.MutableRefObject<VirtualControlsState>;
   onEnterZone: (zone: ZoneId) => void;
+  onEnterCampusBuilding?: (building: CampusBuildingId) => void;
+  onNearbyZoneChange?: (zone: WorldZone | null) => void;
   onNearbyInactiveZone: (zone: ZoneId | null) => void;
   onNearbyComingSoon: (zone: WorldZone | null) => void;
   onTeacherGreetingPromptChange: (prompt: TeacherGreetingPrompt | null) => void;
@@ -97,6 +106,8 @@ interface SchoolCanvas3DProps {
   onLibraryOpenBookReader?: () => void;
   onLibraryShelveComplete?: () => void;
   onLibraryQuietViolation?: (isPenalty: boolean) => void;
+  onCafeteriaPromptChange?: (prompt: CafeteriaPromptState | null) => void;
+  onCafeteriaOpenMenu?: () => void;
   speedMultiplier?: number;
   sinkTriggerToken?: number;
   onSinkPromptChange?: (near: boolean) => void;
@@ -150,10 +161,13 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   inGym,
   inCourtyard = false,
   inLibrary = false,
+  inCafeteria = false,
   courtyardSpawnAtStreetSide = false,
+  courtyardSpawnOrigin = 'school',
   courtyardSpawnToken = 0,
   courtyardActionToken = 0,
   libraryActionToken = 0,
+  cafeteriaActionToken = 0,
   gymWearEquipped,
   gymFreeMode = false,
   activePeLessonIndex,
@@ -172,6 +186,8 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   activeInspectPoster = null,
   virtualControlsRef,
   onEnterZone,
+  onEnterCampusBuilding,
+  onNearbyZoneChange,
   onNearbyInactiveZone,
   onNearbyComingSoon,
   onTeacherGreetingPromptChange,
@@ -188,6 +204,8 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   onLibraryOpenBookReader,
   onLibraryShelveComplete,
   onLibraryQuietViolation,
+  onCafeteriaPromptChange,
+  onCafeteriaOpenMenu,
   speedMultiplier = 1,
   sinkTriggerToken = 0,
   onSinkPromptChange,
@@ -226,6 +244,8 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   const speedMultiplierRef = useRef<number>(speedMultiplier);
   const sinkTriggerTokenRef = useRef<number>(sinkTriggerToken);
   const onEnterZoneRef = useRef(onEnterZone);
+  const onEnterCampusBuildingRef = useRef(onEnterCampusBuilding);
+  const onNearbyZoneChangeRef = useRef(onNearbyZoneChange);
   const onNearbyRef = useRef(onNearbyInactiveZone);
   const onComingSoonRef = useRef(onNearbyComingSoon);
   const onTrashPromptChangeRef = useRef(onTrashPromptChange);
@@ -240,6 +260,8 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   const onLibraryOpenBookReaderRef = useRef(onLibraryOpenBookReader);
   const onLibraryShelveCompleteRef = useRef(onLibraryShelveComplete);
   const onLibraryQuietViolationRef = useRef(onLibraryQuietViolation);
+  const onCafeteriaPromptChangeRef = useRef(onCafeteriaPromptChange);
+  const onCafeteriaOpenMenuRef = useRef(onCafeteriaOpenMenu);
   const onSinkPromptChangeRef = useRef(onSinkPromptChange);
   const onWashHandsRef = useRef(onWashHands);
   const onGymSnapshotRef = useRef(onGymSnapshot);
@@ -340,6 +362,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   }, [onEnterZone]);
 
   useEffect(() => {
+    onNearbyZoneChangeRef.current = onNearbyZoneChange;
+  }, [onNearbyZoneChange]);
+
+  useEffect(() => {
     onNearbyRef.current = onNearbyInactiveZone;
   }, [onNearbyInactiveZone]);
 
@@ -379,11 +405,20 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   const prevInCourtyardSwapRef = useRef<boolean>(inCourtyard);
   const courtyardHandleRef = useRef<CourtyardWorldHandle | null>(null);
   const courtyardSpawnAtStreetSideRef = useRef<boolean>(courtyardSpawnAtStreetSide);
+  const courtyardSpawnOriginRef = useRef<CampusBuildingId | 'street'>(courtyardSpawnOrigin);
   const courtyardActionTokenRef = useRef<number>(courtyardActionToken);
   const inLibraryRef = useRef<boolean>(inLibrary);
   const prevInLibrarySwapRef = useRef<boolean>(inLibrary);
   const libraryHandleRef = useRef<LibraryWorldHandle | null>(null);
   const libraryActionTokenRef = useRef<number>(libraryActionToken);
+  const inCafeteriaRef = useRef<boolean>(inCafeteria);
+  const prevInCafeteriaSwapRef = useRef<boolean>(inCafeteria);
+  const cafeteriaHandleRef = useRef<CafeteriaWorldHandle | null>(null);
+  const cafeteriaActionTokenRef = useRef<number>(cafeteriaActionToken);
+
+  useEffect(() => {
+    onEnterCampusBuildingRef.current = onEnterCampusBuilding;
+  }, [onEnterCampusBuilding]);
 
   useEffect(() => {
     onLibraryPromptChangeRef.current = onLibraryPromptChange;
@@ -400,6 +435,14 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   useEffect(() => {
     onLibraryQuietViolationRef.current = onLibraryQuietViolation;
   }, [onLibraryQuietViolation]);
+
+  useEffect(() => {
+    onCafeteriaPromptChangeRef.current = onCafeteriaPromptChange;
+  }, [onCafeteriaPromptChange]);
+
+  useEffect(() => {
+    onCafeteriaOpenMenuRef.current = onCafeteriaOpenMenu;
+  }, [onCafeteriaOpenMenu]);
 
   useEffect(() => {
     speedMultiplierRef.current = speedMultiplier;
@@ -430,8 +473,16 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   }, [inLibrary]);
 
   useEffect(() => {
+    inCafeteriaRef.current = inCafeteria;
+  }, [inCafeteria]);
+
+  useEffect(() => {
     courtyardSpawnAtStreetSideRef.current = courtyardSpawnAtStreetSide;
   }, [courtyardSpawnAtStreetSide]);
+
+  useEffect(() => {
+    courtyardSpawnOriginRef.current = courtyardSpawnOrigin;
+  }, [courtyardSpawnOrigin]);
 
   useEffect(() => {
     courtyardActionTokenRef.current = courtyardActionToken;
@@ -440,6 +491,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   useEffect(() => {
     libraryActionTokenRef.current = libraryActionToken;
   }, [libraryActionToken]);
+
+  useEffect(() => {
+    cafeteriaActionTokenRef.current = cafeteriaActionToken;
+  }, [cafeteriaActionToken]);
 
   useEffect(() => {
     gymWearRef.current = gymWearEquipped;
@@ -478,12 +533,12 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
 
   useEffect(() => {
     leaderboardRowsRef.current = leaderboardRows;
-    if (!inGym && !inCourtyard && !inLibrary) {
+    if (!inGym && !inCourtyard && !inLibrary && !inCafeteria) {
       worldRef.current?.updateLeaderboardBoard?.(leaderboardRows);
     }
-  }, [leaderboardRows, inGym, inCourtyard, inLibrary, currentFloor, sceneHandle]);
+  }, [leaderboardRows, inGym, inCourtyard, inLibrary, inCafeteria, currentFloor, sceneHandle]);
 
-  // Swap active world (school floor vs gymnasium vs outdoor courtyard vs library)
+  // Swap active world (school floor vs gymnasium vs outdoor campus vs library vs cafeteria)
   useEffect(() => {
     if (!sceneHandle) return;
     let cancelled = false;
@@ -491,9 +546,11 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     const wasInGym = prevInGymSwapRef.current;
     const wasInCourtyard = prevInCourtyardSwapRef.current;
     const wasInLibrary = prevInLibrarySwapRef.current;
+    const wasInCafeteria = prevInCafeteriaSwapRef.current;
     prevInGymSwapRef.current = inGym;
     prevInCourtyardSwapRef.current = inCourtyard;
     prevInLibrarySwapRef.current = inLibrary;
+    prevInCafeteriaSwapRef.current = inCafeteria;
 
     if (worldRef.current) {
       scene.remove(worldRef.current.group);
@@ -502,12 +559,16 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       gymHandleRef.current = null;
       courtyardHandleRef.current = null;
       libraryHandleRef.current = null;
+      cafeteriaHandleRef.current = null;
     }
 
     if (inGym) {
+      clearPosterImageCache();
       scene.background = new THREE.Color(0xcbe5ff);
       scene.fog = new THREE.Fog(0xcbe5ff, 38, 78);
       onCourtyardTrafficChangeRef.current?.(null);
+      onLibraryPromptChangeRef.current?.(null);
+      onCafeteriaPromptChangeRef.current?.(null);
 
       void (async () => {
         const { buildGymWorld } = await import('../three/gymWorld');
@@ -555,14 +616,23 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
             controlsRef.current.update();
           }
         }
+        onNearbyZoneChangeRef.current?.(null);
+        onNearbyRef.current(null);
+        onComingSoonRef.current(null);
+        onPosterPromptChangeRef.current?.(null);
         onGymSnapshotRef.current(gym.getSnapshot());
       })();
     } else if (inCourtyard) {
+      clearPosterImageCache();
       scene.background = new THREE.Color(0x7dd3fc);
-      scene.fog = new THREE.Fog(0xbae6fd, 42, 92);
+      scene.fog = new THREE.Fog(0xbae6fd, 62, 132);
+      onLibraryPromptChangeRef.current?.(null);
+      onCafeteriaPromptChangeRef.current?.(null);
 
       void (async () => {
-        const { buildCourtyardWorld } = await import('../three/courtyardWorld');
+        const { buildCourtyardWorld, getCourtyardSpawnForOrigin } = await import(
+          '../three/courtyardWorld'
+        );
         if (cancelled || !inCourtyardRef.current) return;
 
         const courtyard = buildCourtyardWorld(maxAnisotropy, castShadow);
@@ -576,15 +646,13 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         courtyardHandleRef.current = courtyard;
 
         const pos = playerPosRef.current;
-        const streetSide = courtyardSpawnAtStreetSideRef.current;
-        if (streetSide) {
-          pos.set(0, 0, 15.5);
-          facingYawRef.current = Math.PI; // Facing North (-Z) toward crosswalk, Svetofor & school gate
-        } else {
-          pos.set(0, 0, -5.2);
-          facingYawRef.current = 0; // Facing South (+Z) toward walkway, crosswalk & street
-        }
-        zoneCooldownRef.current = 1.3;
+        const spawnOrigin: CampusBuildingId | 'street' = courtyardSpawnAtStreetSideRef.current
+          ? 'street'
+          : courtyardSpawnOriginRef.current;
+        const spawn = getCourtyardSpawnForOrigin(spawnOrigin);
+        pos.set(spawn.x, 0, spawn.z);
+        facingYawRef.current = spawn.yaw;
+        zoneCooldownRef.current = 1.4;
         if (avatarRef.current) {
           avatarRef.current.setGymWear(false);
           avatarRef.current.root.position.copy(pos);
@@ -595,27 +663,33 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
           controlsRef.current.maxPolarAngle = MAX_POLAR_ANGLE;
         }
         if (cameraRef.current) {
+          const campusDist = spawnOrigin === 'street' ? 9.8 : 10.6;
           _currentLookAt.set(pos.x, pos.y + 1.85, pos.z);
-          if (streetSide) {
-            cameraRef.current.position.set(2.4, 5.4, 21.8);
-          } else {
-            cameraRef.current.position.set(3.6, 5.6, -11.2);
-          }
+          const horiz = campusDist * Math.cos(DEFAULT_PITCH);
+          cameraRef.current.position.set(
+            _currentLookAt.x - Math.sin(spawn.yaw) * horiz,
+            _currentLookAt.y + campusDist * Math.sin(DEFAULT_PITCH),
+            _currentLookAt.z - Math.cos(spawn.yaw) * horiz
+          );
           if (controlsRef.current) {
             controlsRef.current.target.copy(_currentLookAt);
             controlsRef.current.update();
           }
         }
+        onNearbyZoneChangeRef.current?.(null);
         onNearbyRef.current(null);
         onComingSoonRef.current(null);
         onPosterPromptChangeRef.current?.(null);
         onLibraryPromptChangeRef.current?.(null);
+        onCafeteriaPromptChangeRef.current?.(null);
         onCourtyardTrafficChangeRef.current?.(courtyard.getTrafficLightState());
       })();
     } else if (inLibrary) {
+      clearPosterImageCache();
       scene.background = new THREE.Color(0xfef3c7);
       scene.fog = new THREE.Fog(0xfef3c7, 34, 72);
       onCourtyardTrafficChangeRef.current?.(null);
+      onCafeteriaPromptChangeRef.current?.(null);
 
       void (async () => {
         const { buildLibraryWorld } = await import('../three/libraryWorld');
@@ -658,6 +732,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
             controlsRef.current.update();
           }
         }
+        onNearbyZoneChangeRef.current?.(null);
         onNearbyRef.current(null);
         onComingSoonRef.current(null);
         onPosterPromptChangeRef.current?.(null);
@@ -668,11 +743,66 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
           carryingBook: false,
         });
       })();
+    } else if (inCafeteria) {
+      clearPosterImageCache();
+      scene.background = new THREE.Color(0xfff7ed);
+      scene.fog = new THREE.Fog(0xfff7ed, 34, 72);
+      onCourtyardTrafficChangeRef.current?.(null);
+      onLibraryPromptChangeRef.current?.(null);
+
+      void (async () => {
+        const { buildCafeteriaWorld } = await import('../three/cafeteriaWorld');
+        if (cancelled || !inCafeteriaRef.current) return;
+
+        const cafe = buildCafeteriaWorld(maxAnisotropy, castShadow);
+        if (cancelled || !inCafeteriaRef.current) {
+          cafe.dispose();
+          return;
+        }
+
+        scene.add(cafe.group);
+        worldRef.current = cafe;
+        cafeteriaHandleRef.current = cafe;
+
+        const pos = playerPosRef.current;
+        pos.set(0, 0, 5.8);
+        facingYawRef.current = Math.PI;
+        zoneCooldownRef.current = 1.3;
+        if (avatarRef.current) {
+          avatarRef.current.setGymWear(false);
+          avatarRef.current.root.position.copy(pos);
+          avatarRef.current.root.rotation.y = facingYawRef.current;
+        }
+        if (controlsRef.current) {
+          controlsRef.current.maxDistance = 14.5;
+          controlsRef.current.maxPolarAngle = THREE.MathUtils.degToRad(70);
+        }
+        if (cameraRef.current) {
+          const cafeZoom = 9.8;
+          _currentLookAt.set(pos.x, pos.y + 1.85, pos.z);
+          const horiz = cafeZoom * Math.cos(DEFAULT_PITCH);
+          cameraRef.current.position.set(
+            _currentLookAt.x,
+            _currentLookAt.y + cafeZoom * Math.sin(DEFAULT_PITCH),
+            _currentLookAt.z + horiz
+          );
+          if (controlsRef.current) {
+            controlsRef.current.target.copy(_currentLookAt);
+            controlsRef.current.update();
+          }
+        }
+        onNearbyZoneChangeRef.current?.(null);
+        onNearbyRef.current(null);
+        onComingSoonRef.current(null);
+        onPosterPromptChangeRef.current?.(null);
+        onCafeteriaPromptChangeRef.current?.({ kind: null });
+      })();
     } else {
       scene.background = new THREE.Color(0xcbe5ff);
       scene.fog = new THREE.Fog(0xcbe5ff, 38, 78);
       onCourtyardTrafficChangeRef.current?.(null);
       onLibraryPromptChangeRef.current?.(null);
+      onCafeteriaPromptChangeRef.current?.(null);
 
       if (controlsRef.current) {
         controlsRef.current.maxDistance = MAX_ZOOM_DIST;
@@ -729,6 +859,29 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
             controlsRef.current.update();
           }
         }
+      } else if (wasInCafeteria) {
+        const pos = playerPosRef.current;
+        pos.set(11.2, 0, 6.8);
+        facingYawRef.current = -Math.PI / 2;
+        zoneCooldownRef.current = 1.4;
+        if (avatarRef.current) {
+          avatarRef.current.setGymWear(false);
+          avatarRef.current.root.position.copy(pos);
+          avatarRef.current.root.rotation.y = facingYawRef.current;
+        }
+        if (cameraRef.current) {
+          _currentLookAt.set(pos.x, pos.y + 1.85, pos.z);
+          const horiz = DEFAULT_ZOOM_DIST * Math.cos(DEFAULT_PITCH);
+          cameraRef.current.position.set(
+            _currentLookAt.x + horiz,
+            _currentLookAt.y + DEFAULT_ZOOM_DIST * Math.sin(DEFAULT_PITCH),
+            _currentLookAt.z
+          );
+          if (controlsRef.current) {
+            controlsRef.current.target.copy(_currentLookAt);
+            controlsRef.current.update();
+          }
+        }
       } else if (wasInCourtyard) {
         const pos = playerPosRef.current;
         pos.set(0, 0, 8.6);
@@ -755,6 +908,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       } else {
         avatarRef.current?.setGymWear(false);
       }
+      onNearbyZoneChangeRef.current?.(null);
       onNearbyRef.current(null);
       onComingSoonRef.current(null);
       onPosterPromptChangeRef.current?.(null);
@@ -763,7 +917,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [sceneHandle, inGym, inCourtyard, inLibrary, currentFloor, grade]);
+  }, [sceneHandle, inGym, inCourtyard, inLibrary, inCafeteria, currentFloor, grade]);
 
   // Teleport player right in front of the Lift facing into the corridor when switching floors
   useEffect(() => {
@@ -883,7 +1037,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       54,
       (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight),
       0.1,
-      140
+      185
     );
     const initPos = playerPosRef.current;
     _currentLookAt.set(initPos.x, initPos.y + 1.85, initPos.z);
@@ -1061,6 +1215,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     let verticalVel = 0;
     let isGrounded = true;
     let stepSoundTimer = 0;
+    let lastNearbyZoneKey = 'none';
     let lastNearbyInactive: ZoneId | null = null;
     let lastComingSoonId: ZoneId | null = null;
     let lastPosterPrompt: SubjectId | null = null;
@@ -1071,6 +1226,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     let lastGymSpaceToken = gymSpaceTokenRef.current;
     let lastCourtyardActionToken = courtyardActionTokenRef.current;
     let lastLibraryActionToken = libraryActionTokenRef.current;
+    let lastCafeteriaActionToken = cafeteriaActionTokenRef.current;
     let lastSinkTriggerToken = sinkTriggerTokenRef.current;
     let lastNearReqPost = false;
 
@@ -1086,6 +1242,18 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       },
       onQuietViolation: (isPenalty) => {
         onLibraryQuietViolationRef.current?.(isPenalty);
+      },
+    };
+
+    const cafeteriaCallbacks: CafeteriaStepCallbacks = {
+      onPromptChange: (prompt) => {
+        onCafeteriaPromptChangeRef.current?.(prompt);
+      },
+      onOpenMenu: () => {
+        onCafeteriaOpenMenuRef.current?.();
+      },
+      onWashHands: () => {
+        onWashHandsRef.current?.();
       },
     };
     let wasCameraOverridden = false;
@@ -1168,6 +1336,14 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       if (sig !== bookHuntCycle.lastHudSig) {
         bookHuntCycle.lastHudSig = sig;
         onBookHuntStateChangeRef.current?.(next);
+      }
+    };
+
+    const emitNearbyZone = (zone: WorldZone | null) => {
+      const key = zone ? `${zone.floor}:${zone.id}:${zone.title}` : 'none';
+      if (key !== lastNearbyZoneKey) {
+        lastNearbyZoneKey = key;
+        onNearbyZoneChangeRef.current?.(zone);
       }
     };
 
@@ -1439,18 +1615,13 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
           );
           clearTrashPrompt();
           emitPosterPrompt(null);
+          emitNearbyZone(null);
           emitSinkPrompt(false);
           lastSinkTriggerToken = sinkTriggerTokenRef.current;
           lastCourtyardActionToken = courtyardActionTokenRef.current;
+          lastCafeteriaActionToken = cafeteriaActionTokenRef.current;
         } else if (inCourtyardRef.current && courtyardHandleRef.current) {
           const cWorld = courtyardHandleRef.current;
-          const ez = cWorld.exitTrigger;
-          const distToExit = Math.hypot(pos.x - ez.x, pos.z - ez.z);
-          if (distToExit <= ez.radius && zoneCooldownRef.current <= 0) {
-            zoneCooldownRef.current = 1.4;
-            onEnterZoneRef.current('exit_courtyard');
-          }
-
           const nearReq = cWorld.isNearRequestPost(pos.x, pos.z);
 
           if (courtyardActionTokenRef.current !== lastCourtyardActionToken) {
@@ -1478,6 +1649,15 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
               pos.set(rx, 0, rz);
               avatar.root.position.copy(pos);
             },
+            onEnterBuilding: (building) => {
+              if (zoneCooldownRef.current > 0) return;
+              zoneCooldownRef.current = 1.4;
+              if (onEnterCampusBuildingRef.current) {
+                onEnterCampusBuildingRef.current(building);
+              } else if (building === 'school') {
+                onEnterZoneRef.current('exit_courtyard');
+              }
+            },
           });
 
           if (nearReq !== lastNearReqPost) {
@@ -1489,9 +1669,11 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
 
           clearTrashPrompt();
           emitPosterPrompt(null);
+          emitNearbyZone(null);
           emitSinkPrompt(false);
           lastSinkTriggerToken = sinkTriggerTokenRef.current;
           lastLibraryActionToken = libraryActionTokenRef.current;
+          lastCafeteriaActionToken = cafeteriaActionTokenRef.current;
         } else if (inLibraryRef.current && libraryHandleRef.current) {
           const libWorld = libraryHandleRef.current;
           const ez = libWorld.exitTrigger;
@@ -1509,62 +1691,83 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
           libWorld.stepLibrary(dt, elapsed, pos, libraryCallbacks);
           clearTrashPrompt();
           emitPosterPrompt(null);
+          emitNearbyZone(null);
           emitSinkPrompt(false);
           lastSinkTriggerToken = sinkTriggerTokenRef.current;
           lastCourtyardActionToken = courtyardActionTokenRef.current;
+          lastCafeteriaActionToken = cafeteriaActionTokenRef.current;
+        } else if (inCafeteriaRef.current && cafeteriaHandleRef.current) {
+          const cafeWorld = cafeteriaHandleRef.current;
+          const ez = cafeWorld.exitTrigger;
+          const distToExit = Math.hypot(pos.x - ez.x, pos.z - ez.z);
+          if (distToExit <= ez.radius && zoneCooldownRef.current <= 0) {
+            zoneCooldownRef.current = 1.4;
+            onEnterZoneRef.current('exit_cafeteria');
+          }
+
+          if (cafeteriaActionTokenRef.current !== lastCafeteriaActionToken) {
+            lastCafeteriaActionToken = cafeteriaActionTokenRef.current;
+            cafeWorld.handleAction(cafeteriaCallbacks);
+          }
+
+          cafeWorld.stepCafeteria(dt, elapsed, pos, cafeteriaCallbacks);
+          clearTrashPrompt();
+          emitPosterPrompt(null);
+          emitNearbyZone(null);
+          emitSinkPrompt(false);
+          lastSinkTriggerToken = sinkTriggerTokenRef.current;
+          lastCourtyardActionToken = courtyardActionTokenRef.current;
+          lastLibraryActionToken = libraryActionTokenRef.current;
         } else {
           lastCourtyardActionToken = courtyardActionTokenRef.current;
           lastLibraryActionToken = libraryActionTokenRef.current;
+          lastCafeteriaActionToken = cafeteriaActionTokenRef.current;
           const floorZones = getZonesForFloor(currentFloorRef.current, gradeRef.current);
+          let foundActiveZone: WorldZone | null = null;
           let foundComingSoon: WorldZone | null = null;
+          let foundInactive: ZoneId | null = null;
 
-          if (zoneCooldownRef.current <= 0 && !inspectPoster) {
-            let foundInactive: ZoneId | null = null;
+          if (!inspectPoster) {
+            let closestZone: WorldZone | null = null;
+            let closestDist = Infinity;
             for (let i = 0; i < floorZones.length; i++) {
               const z = floorZones[i];
               const dist = Math.hypot(pos.x - z.triggerX, pos.z - z.triggerZ);
-              if (dist <= z.triggerRadius) {
-                if (z.comingSoon) {
-                  foundComingSoon = z;
-                } else if (
-                  z.id === 'elevator' ||
-                  z.id === 'shop' ||
-                  z.id === 'schedule' ||
-                  z.id === 'leaderboard' ||
-                  z.id === 'pe' ||
-                  z.id === 'courtyard' ||
-                  z.id === 'library' ||
-                  z.id === 'cafeteria' ||
-                  z.id === activeSubjectRef.current
-                ) {
-                  zoneCooldownRef.current = 1.4;
-                  if (lastNearbyInactive !== null) {
-                    lastNearbyInactive = null;
-                    onNearbyRef.current(null);
-                  }
-                  if (lastComingSoonId !== null) {
-                    lastComingSoonId = null;
-                    onComingSoonRef.current(null);
-                  }
-                  onEnterZoneRef.current(z.id);
-                  foundInactive = null;
-                  foundComingSoon = null;
-                  break;
-                } else {
-                  foundInactive = z.id;
-                }
+              if (dist <= z.triggerRadius && dist < closestDist) {
+                closestDist = dist;
+                closestZone = z;
               }
             }
 
-            if (foundInactive !== lastNearbyInactive) {
-              lastNearbyInactive = foundInactive;
-              onNearbyRef.current(foundInactive);
+            if (closestZone) {
+              if (closestZone.comingSoon) {
+                foundComingSoon = closestZone;
+              } else if (
+                closestZone.id === 'elevator' ||
+                closestZone.id === 'shop' ||
+                closestZone.id === 'schedule' ||
+                closestZone.id === 'leaderboard' ||
+                closestZone.id === 'pe' ||
+                closestZone.id === 'courtyard' ||
+                closestZone.id === 'library' ||
+                closestZone.id === activeSubjectRef.current
+              ) {
+                foundActiveZone = closestZone;
+              } else {
+                foundInactive = closestZone.id;
+              }
             }
-            const nextCsId = foundComingSoon?.id ?? null;
-            if (nextCsId !== lastComingSoonId) {
-              lastComingSoonId = nextCsId;
-              onComingSoonRef.current(foundComingSoon);
-            }
+          }
+
+          emitNearbyZone(foundActiveZone);
+          if (foundInactive !== lastNearbyInactive) {
+            lastNearbyInactive = foundInactive;
+            onNearbyRef.current(foundInactive);
+          }
+          const nextCsId = foundComingSoon?.id ?? null;
+          if (nextCsId !== lastComingSoonId) {
+            lastComingSoonId = nextCsId;
+            onComingSoonRef.current(foundComingSoon);
           }
 
           // Detect nearest Uzbek School Wall Poster within 2.45 units
@@ -1581,21 +1784,12 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
             }
           }
           emitPosterPrompt(nearestPoster);
+          emitSinkPrompt(false);
+          lastSinkTriggerToken = sinkTriggerTokenRef.current;
 
-          // Floor 1 Handwashing Sink ("Qo'l yuvish chashmasi") proximity & action trigger
-          const sink = 'handwashingSink' in activeWorld ? activeWorld.handwashingSink : undefined;
-          const nearSink = Boolean(
-            !inspectPoster &&
-              sink &&
-              Math.hypot(pos.x - sink.triggerX, pos.z - sink.triggerZ) <= sink.triggerRadius
-          );
-          emitSinkPrompt(nearSink);
-          if (sinkTriggerTokenRef.current !== lastSinkTriggerToken) {
-            lastSinkTriggerToken = sinkTriggerTokenRef.current;
-            if (nearSink) {
-              onWashHandsRef.current?.();
-            }
-          }
+          const timersFrozen = Boolean(inspectPoster || activeInspectPosterRef.current);
+
+          if (!timersFrozen) {
 
           // 2-Stage Single-Trash Cleanliness Cycle (only inside school corridors)
           if (trashCycle.activeFloor !== activeWorld.floor) {
@@ -1831,8 +2025,16 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
               }
             }
           }
+          } else {
+            trashCycle.lastHandledToken = trashPickupTokenRef.current;
+            bookHuntCycle.lastStartToken = bookHuntStartTokenRef.current;
+            bookHuntCycle.lastCollectToken = bookCollectTokenRef.current;
+          }
         }
       } else {
+        trashCycle.lastHandledToken = trashPickupTokenRef.current;
+        bookHuntCycle.lastStartToken = bookHuntStartTokenRef.current;
+        bookHuntCycle.lastCollectToken = bookCollectTokenRef.current;
         avatar.updateAnimation(dt, 0, false, pos.y);
       }
 
@@ -1975,6 +2177,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     return () => {
       disposed = true;
       clearTrashPrompt();
+      emitNearbyZone(null);
       emitPosterPrompt(null);
       emitBookHuntHud({
         active: false,
@@ -2003,6 +2206,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         worldRef.current.dispose();
         worldRef.current = null;
       }
+      clearPosterImageCache();
       envTarget.dispose();
       renderer.dispose();
       avatarRef.current = null;
@@ -2035,6 +2239,8 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         inGym={inGym}
         inCourtyard={inCourtyard}
         inLibrary={inLibrary}
+        inCafeteria={inCafeteria}
+        paused={isPaused || activeInspectPoster !== null}
         npcUpdateRef={npcUpdateRef}
         greetTriggerToken={greetTriggerToken}
         onTeacherGreetingPromptChange={onTeacherGreetingPromptChange}

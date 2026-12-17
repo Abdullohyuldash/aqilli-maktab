@@ -9,8 +9,8 @@ import {
   BarChart3,
   Bell,
   BookOpen,
-  Building2,
   CalendarDays,
+  Clock,
   Coins,
   DoorOpen,
   Droplets,
@@ -20,7 +20,6 @@ import {
   GraduationCap,
   Hand,
   Heart,
-  Home,
   LayoutGrid,
   Lock,
   Music,
@@ -32,8 +31,8 @@ import {
   Star,
   Target,
   Trash2,
-  Trees,
   Trophy,
+  UtensilsCrossed,
   Volume2,
   VolumeX,
   X,
@@ -42,6 +41,7 @@ import {
   ActiveFoodBuff,
   AvatarEmote,
   BookHuntHudState,
+  CafeteriaPromptState,
   CourtyardTrafficState,
   EthicsFeedbackToast,
   FloorNumber,
@@ -59,7 +59,16 @@ import { SCHOOL_WALL_POSTERS } from '../data/wallPosters';
 import { ALL_AWARDS } from '../data/awards';
 import { formatCooldownMmSs } from '../data/breakGames';
 import { getLevelProgress } from '../data/gamification';
-import { DEV_UNLIMITED_COINS } from '../utils/storage';
+import { DAILY_PLAYTIME_LIMIT_SEC, DEV_UNLIMITED_COINS } from '../utils/storage';
+
+function formatPlaytimeCompact(remainingSec: number): string {
+  const safe = Math.max(0, Math.floor(remainingSec));
+  const hours = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  if (hours > 0) return `${hours}s ${mins}d`;
+  if (mins > 0) return `${mins}d`;
+  return `${safe}s`;
+}
 
 const EMOTE_MENU_ITEMS: {
   id: AvatarEmote;
@@ -80,6 +89,7 @@ interface HudOverlayProps {
   muted: boolean;
   isPaused: boolean;
   activeEmote: AvatarEmote | null;
+  nearbyZone?: WorldZone | null;
   nearbyInactiveZone: ZoneId | null;
   nearbyComingSoon: WorldZone | null;
   teacherGreetingPrompt: TeacherGreetingPrompt | null;
@@ -94,7 +104,10 @@ interface HudOverlayProps {
   courtyardTraffic?: CourtyardTrafficState | null;
   inLibrary?: boolean;
   libraryPrompt?: LibraryPromptState | null;
+  inCafeteria?: boolean;
+  cafeteriaPrompt?: CafeteriaPromptState | null;
   gameDay?: number;
+  playtimeRemainingSec?: number;
   activeBuff?: ActiveFoodBuff | null;
   nearHandwashingSink?: boolean;
   virtualControlsRef: React.MutableRefObject<VirtualControlsState>;
@@ -108,20 +121,19 @@ interface HudOverlayProps {
   onOpenInspector: () => void;
   onOpenParentReport: () => void;
   onOpenSettings: () => void;
-  onOpenEndOfDay?: () => void;
+  onOpenXarita: () => void;
+  onEnterZone?: (zone: ZoneId) => void;
   onEnterSpecificSubject: (subject: SubjectId) => void;
   onTriggerEmote: (emote: AvatarEmote, durationSec?: number) => void;
   onGreetTeacher: () => void;
   onPickupTrash: () => void;
   onCollectBook: () => void;
   onInspectPoster?: (subject: SubjectId) => void;
-  onEnterCourtyard?: () => void;
-  onExitCourtyard?: () => void;
   onRequestCourtyardGreen?: () => void;
-  onEnterLibrary?: () => void;
-  onExitLibrary?: () => void;
   onLibraryAction?: () => void;
   onOpenLibraryBooks?: () => void;
+  onCafeteriaAction?: () => void;
+  onOpenCafeteriaMenu?: () => void;
   onWashHands?: () => void;
 }
 
@@ -132,6 +144,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   muted,
   isPaused,
   activeEmote,
+  nearbyZone = null,
   nearbyInactiveZone,
   nearbyComingSoon,
   teacherGreetingPrompt,
@@ -146,7 +159,10 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   courtyardTraffic = null,
   inLibrary = false,
   libraryPrompt = null,
+  inCafeteria = false,
+  cafeteriaPrompt = null,
   gameDay = 1,
+  playtimeRemainingSec = DAILY_PLAYTIME_LIMIT_SEC,
   activeBuff = null,
   nearHandwashingSink = false,
   virtualControlsRef,
@@ -160,20 +176,19 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   onOpenInspector,
   onOpenParentReport,
   onOpenSettings,
-  onOpenEndOfDay,
+  onOpenXarita,
+  onEnterZone,
   onEnterSpecificSubject,
   onTriggerEmote,
   onGreetTeacher,
   onPickupTrash,
   onCollectBook,
   onInspectPoster,
-  onEnterCourtyard,
-  onExitCourtyard,
   onRequestCourtyardGreen,
-  onEnterLibrary,
-  onExitLibrary,
   onLibraryAction,
   onOpenLibraryBooks,
+  onCafeteriaAction,
+  onOpenCafeteriaMenu,
   onWashHands,
 }) => {
   const [emotesOpen, setEmotesOpen] = useState(false);
@@ -240,6 +255,13 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   const showProfilePopover = (profileOpen || profileHovered) && !isPaused;
   const levelInfo = getLevelProgress(profile.xp);
   const streakDays = Math.max(1, profile.streakDays || 1);
+  const currentPlaceShort = inCourtyard
+    ? 'Hovli'
+    : inLibrary
+    ? 'Kutubxona'
+    : inCafeteria
+    ? 'Oshxona'
+    : `${currentFloor}-qavat`;
 
   const bannerMessage = isLessonOnThisFloor
     ? `Hozir ${activeMeta.name} darsi — ${activeMeta.roomName}ga kiring`
@@ -338,7 +360,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         <button
           type="button"
           onClick={onLibraryAction}
-          className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 active:bg-amber-900 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 active:bg-amber-900 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none"
         >
           <BookOpen className="w-4 h-4 shrink-0" />
           <span>
@@ -361,6 +383,58 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           Kitobni «Kitob javoni»ga olib boring ({libraryPrompt.shelvedCount}/{libraryPrompt.totalBooks})
         </span>
       </div>
+    ) : inCafeteria && cafeteriaPrompt?.kind && !isPaused ? (
+      cafeteriaPrompt.kind === 'counter' ? (
+        <div
+          {...hudGuardProps}
+          role="dialog"
+          aria-label="Maktab Oshxonasi peshtaxtasi"
+          className="pointer-events-auto mx-auto bg-white border-2 border-orange-500 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center justify-between gap-2.5 sm:gap-3 w-full max-w-sm sm:max-w-md"
+        >
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-orange-700 flex items-center gap-1.5">
+              <UtensilsCrossed className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Maktab Oshxonasi</span>
+            </div>
+            <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
+              E — Bufet menyusini ochish
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onCafeteriaAction}
+            className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none"
+          >
+            <UtensilsCrossed className="w-4 h-4 shrink-0" />
+            <span>Menyu (E)</span>
+          </button>
+        </div>
+      ) : (
+        <div
+          {...hudGuardProps}
+          role="dialog"
+          aria-label="Qo'lni yuvish"
+          className="pointer-events-auto mx-auto bg-white border-2 border-sky-500 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center justify-between gap-2.5 sm:gap-3 w-full max-w-sm sm:max-w-md"
+        >
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-sky-700 flex items-center gap-1.5">
+              <Droplets className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Qo&apos;l yuvish chashmasi</span>
+            </div>
+            <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
+              E — Qo&apos;lni yuvish (Tozalik bonusi)
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onCafeteriaAction}
+            className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none"
+          >
+            <Droplets className="w-4 h-4 shrink-0" />
+            <span>Yuvish (E)</span>
+          </button>
+        </div>
+      )
     ) : inCourtyard && courtyardTraffic?.nearRequestPost && !isPaused ? (
       courtyardTraffic.canRequestGreen ? (
         <div
@@ -381,7 +455,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           <button
             type="button"
             onClick={onRequestCourtyardGreen}
-            className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none"
           >
             <Hand className="w-4 h-4 shrink-0" />
             <span>So&apos;rash (E)</span>
@@ -434,7 +508,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           <button
             type="button"
             onClick={onGreetTeacher}
-            className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
             <Hand className="w-4 h-4 shrink-0" />
             <span>Salom berish (E)</span>
@@ -493,7 +567,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           <button
             type="button"
             onClick={onPickupTrash}
-            className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
             <Trash2 className="w-4 h-4 shrink-0" />
             <span>Tashlash (E)</span>
@@ -528,7 +602,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             <button
               type="button"
               onClick={onPickupTrash}
-              className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <Hand className="w-4 h-4 shrink-0" />
               <span>Olish (E)</span>
@@ -575,7 +649,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         <button
           type="button"
           onClick={onCollectBook}
-          className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         >
           <BookOpen className="w-4 h-4 shrink-0" />
           <span>Olish (E)</span>
@@ -613,7 +687,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         <button
           type="button"
           onClick={onWashHands}
-          className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
         >
           <Droplets className="w-4 h-4 shrink-0" />
           <span>Yuvish (E)</span>
@@ -645,11 +719,56 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         <button
           type="button"
           onClick={() => onInspectPoster?.(nearbyPoster.subject)}
-          className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-opacity hover:opacity-90 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-opacity hover:opacity-90 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none"
           style={{ backgroundColor: nearbyPoster.accentHex }}
         >
           <Eye className="w-4 h-4 shrink-0" />
           <span>O&apos;qish (E)</span>
+        </button>
+      </div>
+    ) : nearbyZone && !isPaused ? (
+      <div
+        {...hudGuardProps}
+        role="dialog"
+        aria-label={`${nearbyZone.title}ga kirish`}
+        className="pointer-events-auto mx-auto bg-white border-2 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center justify-between gap-2.5 sm:gap-3 w-full max-w-sm sm:max-w-md"
+        style={{ borderColor: nearbyZone.color }}
+      >
+        <div className="min-w-0">
+          <div
+            className="text-xs font-bold flex items-center gap-1.5"
+            style={{ color: nearbyZone.color }}
+          >
+            <DoorOpen className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{nearbyZone.title}</span>
+          </div>
+          <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
+            {nearbyZone.id === activeSubject
+              ? 'E — Darsga kirish'
+              : nearbyZone.id === 'schedule'
+              ? `E — "${nearbyZone.title}"ni ochish`
+              : nearbyZone.id === 'leaderboard'
+              ? `E — "${nearbyZone.title}"ni ko‘rish`
+              : nearbyZone.id === 'courtyard'
+              ? `E — "${nearbyZone.title}"ga chiqish`
+              : `E — "${nearbyZone.title}"ga kirish`}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onEnterZone?.(nearbyZone.id)}
+          className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-opacity hover:opacity-90 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none focus-visible:outline-none focus-visible:ring-2"
+          style={{ backgroundColor: nearbyZone.color }}
+        >
+          <DoorOpen className="w-4 h-4 shrink-0" />
+          <span>
+            {nearbyZone.id === 'courtyard'
+              ? 'Chiqish (E)'
+              : nearbyZone.id === 'schedule' || nearbyZone.id === 'leaderboard'
+              ? 'Ochish (E)'
+              : 'Kirish (E)'}
+          </span>
         </button>
       </div>
     ) : nearbyMeta ? (
@@ -665,12 +784,12 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         </div>
         <button
           type="button"
-          onClick={() => onEnterSpecificSubject(nearbyMeta.id)}
-          className="px-3.5 py-2 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
+          onClick={() => (onEnterZone ? onEnterZone(nearbyMeta.id) : onEnterSpecificSubject(nearbyMeta.id))}
+          className="min-h-[44px] px-3.5 py-2 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-opacity hover:opacity-90 touch-none select-none"
           style={{ backgroundColor: nearbyMeta.color }}
         >
           <DoorOpen className="w-4 h-4" />
-          Kirish
+          <span>Kirish (E)</span>
         </button>
       </div>
     ) : null;
@@ -728,28 +847,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       iconBg: 'bg-orange-500',
       onClick: onOpenShop,
     },
-    ...(!inCourtyard && onEnterCourtyard
-      ? [
-          {
-            id: 'courtyard',
-            label: 'Maktab hovlisi',
-            icon: <Trees className="w-4 h-4 text-white" />,
-            iconBg: 'bg-emerald-600',
-            onClick: onEnterCourtyard,
-          },
-        ]
-      : []),
-    ...(!inLibrary && onEnterLibrary
-      ? [
-          {
-            id: 'library',
-            label: 'Kutubxona',
-            icon: <BookOpen className="w-4 h-4 text-white" />,
-            iconBg: 'bg-amber-700',
-            onClick: onEnterLibrary,
-          },
-        ]
-      : []),
     ...(inLibrary && onOpenLibraryBooks
       ? [
           {
@@ -758,6 +855,17 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             icon: <BookOpen className="w-4 h-4 text-white" />,
             iconBg: 'bg-amber-700',
             onClick: onOpenLibraryBooks,
+          },
+        ]
+      : []),
+    ...(inCafeteria && onOpenCafeteriaMenu
+      ? [
+          {
+            id: 'cafeteria_menu',
+            label: 'Bufet menyusi',
+            icon: <UtensilsCrossed className="w-4 h-4 text-white" />,
+            iconBg: 'bg-orange-600',
+            onClick: onOpenCafeteriaMenu,
           },
         ]
       : []),
@@ -782,24 +890,13 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       iconBg: 'bg-slate-100 border border-slate-200',
       onClick: onOpenSettings,
     },
-    ...(onOpenEndOfDay
-      ? [
-          {
-            id: 'end_of_day',
-            label: '🏠 Uyga qaytish',
-            icon: <Home className="w-4 h-4 text-white" />,
-            iconBg: 'bg-indigo-700',
-            onClick: onOpenEndOfDay,
-          },
-        ]
-      : []),
   ];
 
   return (
-    <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2.5 sm:p-3 lg:p-4">
-      {/* TOP BAR: Strictly Single-Row on ALL screen sizes (Mobile Portrait, Mobile Landscape, Tablet, Desktop) */}
+    <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2 sm:p-3 lg:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
+      {/* TOP BAR: Wraps gracefully below 640px so Coins, Level, Mute & Menu stay unobstructed */}
       <div className="flex flex-col items-center gap-1.5 w-full">
-        <div className="w-full flex flex-nowrap items-center justify-between gap-2 sm:gap-3">
+        <div className="w-full flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-3">
           {/* Top-Left: Profile Chip + Level/XP Badge + Streak */}
           <div
             ref={profileMenuRef}
@@ -813,7 +910,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               onClick={() => setProfileOpen((prev) => !prev)}
               aria-expanded={showProfilePopover}
               aria-haspopup="dialog"
-              className="h-9 sm:h-10 pl-1.5 pr-2.5 sm:pr-3 rounded-2xl bg-white/95 hover:bg-white border border-slate-200 shadow-sm transition-colors flex items-center gap-1.5 sm:gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 pl-1.5 pr-2.5 sm:pr-3 rounded-2xl bg-white/95 hover:bg-white border border-slate-200 shadow-sm transition-colors flex items-center gap-1.5 sm:gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 touch-none"
               title="O'quvchi ma'lumotlari"
             >
               <span
@@ -824,7 +921,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               </span>
               <div className="flex flex-col items-start leading-none min-w-0">
                 <div className="flex items-center gap-1 sm:gap-1.5">
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 truncate max-w-[68px] sm:max-w-[110px] lg:max-w-[140px] whitespace-nowrap">
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 truncate max-w-[60px] sm:max-w-[110px] lg:max-w-[140px] whitespace-nowrap">
                     {profile.name}
                   </span>
                   <span className="inline-flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-[11px] font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-1 sm:px-1.5 py-0.5 rounded-md whitespace-nowrap">
@@ -833,7 +930,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                     <span className="hidden sm:inline">{levelInfo.level}-daraja</span>
                   </span>
                 </div>
-                <div className="w-full min-w-[68px] sm:min-w-[90px] h-1 rounded-full bg-slate-200/80 overflow-hidden mt-1">
+                <div className="w-full min-w-[64px] sm:min-w-[90px] h-1 rounded-full bg-slate-200/80 overflow-hidden mt-1">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-500 transition-all duration-300"
                     style={{ width: `${levelInfo.progressPct}%` }}
@@ -845,7 +942,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             <button
               type="button"
               onClick={onOpenQuests}
-              className="h-9 sm:h-10 px-2 sm:px-2.5 rounded-2xl bg-orange-50/95 hover:bg-orange-100 border border-orange-300/90 shadow-sm flex items-center gap-1 text-orange-700 font-mono-num font-extrabold text-xs cursor-pointer transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+              className="min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] h-11 sm:h-10 px-2 sm:px-2.5 rounded-2xl bg-orange-50/95 hover:bg-orange-100 border border-orange-300/90 shadow-sm flex items-center justify-center gap-1 text-orange-700 font-mono-num font-extrabold text-xs cursor-pointer transition-colors shrink-0 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
               title={`Ketma-ket faollik: ${streakDays} kun`}
             >
               <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0" />
@@ -857,6 +954,22 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               title={`${gameDay}-o'quv kuni`}
             >
               {gameDay}-kun
+            </div>
+
+            <div
+              className={`hidden sm:flex h-9 sm:h-10 px-2.5 rounded-2xl border shadow-sm items-center gap-1 font-mono-num font-extrabold text-xs whitespace-nowrap shrink-0 tabular-nums ${
+                playtimeRemainingSec <= 900
+                  ? 'bg-amber-50/95 border-amber-300 text-amber-800'
+                  : 'bg-white/95 border-slate-200 text-slate-700'
+              }`}
+              title={`Bugungi o'yin vaqtidan qolgan: ${formatPlaytimeCompact(playtimeRemainingSec)}`}
+            >
+              <Clock
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  playtimeRemainingSec <= 900 ? 'text-amber-600' : 'text-sky-600'
+                }`}
+              />
+              <span>{formatPlaytimeCompact(playtimeRemainingSec)}</span>
             </div>
 
             {showProfilePopover && (
@@ -904,6 +1017,16 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">O&apos;quv kuni</span>
                     <span className="font-bold text-indigo-700">{gameDay}-kun</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">Bugungi qolgan vaqt</span>
+                    <span
+                      className={`font-bold ${
+                        playtimeRemainingSec <= 900 ? 'text-amber-600' : 'text-sky-700'
+                      }`}
+                    >
+                      {formatPlaytimeCompact(playtimeRemainingSec)}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Joriy qavat</span>
@@ -964,6 +1087,17 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                   Javon: {libraryPrompt?.shelvedCount ?? 0}/{libraryPrompt?.totalBooks ?? 3}
                 </span>
               </div>
+            ) : inCafeteria ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="h-9 sm:h-10 bg-orange-50 border-2 border-orange-400 text-orange-950 rounded-full pl-3 pr-4 shadow-sm flex items-center gap-2 max-w-full lg:max-w-xl min-w-0"
+              >
+                <UtensilsCrossed className="w-4 h-4 text-orange-600 shrink-0" />
+                <span className="text-xs lg:text-sm font-display font-extrabold truncate whitespace-nowrap">
+                  🍽️ Maktab Oshxonasi · Sog‘lom ovqatlanish
+                </span>
+              </div>
             ) : inCourtyard ? (
               <div
                 role="status"
@@ -1003,10 +1137,10 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           {/* Top-Right: Coins + Compact Quick Menu (Mobile/Tablet < xl) + Full Desktop Toolbar (xl+) */}
           <div
             {...hudGuardProps}
-            className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 shrink-0"
+            className="pointer-events-auto flex flex-wrap sm:flex-nowrap items-center justify-end gap-1.5 sm:gap-2 shrink-0 ml-auto"
           >
             <div
-              className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-amber-50/95 border border-amber-300/90 shadow-sm flex items-center gap-1.5 shrink-0"
+              className="min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-amber-50/95 border border-amber-300/90 shadow-sm flex items-center gap-1.5 shrink-0"
               title="Tangalar"
             >
               <Coins className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
@@ -1019,7 +1153,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <button
                 type="button"
                 onClick={onOpenLibraryBooks}
-                className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                className="min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 title="Kitoblar javoni va mutolaa"
               >
                 <BookOpen className="w-4 h-4 shrink-0" />
@@ -1028,57 +1162,37 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               </button>
             )}
 
-            {inLibrary && onExitLibrary && (
+            {inCafeteria && onOpenCafeteriaMenu && (
               <button
                 type="button"
-                onClick={onExitLibrary}
-                className="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                title="Maktab ichiga qaytish"
+                onClick={onOpenCafeteriaMenu}
+                className="min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                title="Bufet menyusi"
               >
-                <Building2 className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">Maktabga qaytish</span>
-                <span className="sm:hidden">Maktab</span>
+                <UtensilsCrossed className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">🍽️ Menyu</span>
+                <span className="sm:hidden">Menyu</span>
               </button>
             )}
 
-            {inCourtyard && onExitCourtyard && (
-              <button
-                type="button"
-                onClick={onExitCourtyard}
-                className="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                title="Maktab ichiga qaytish"
-              >
-                <Building2 className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">Maktabga qaytish</span>
-                <span className="sm:hidden">Maktab</span>
-              </button>
-            )}
-
-            {!inCourtyard && !inLibrary && onEnterLibrary && (
-              <button
-                type="button"
-                onClick={onEnterLibrary}
-                className="hidden lg:flex h-10 px-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white shadow-sm transition-colors items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                title="Maktab kutubxonasiga kirish"
-                aria-label="Kutubxona"
-              >
-                <BookOpen className="w-4 h-4 shrink-0" />
-                <span>Kutubxona</span>
-              </button>
-            )}
-
-            {!inCourtyard && !inLibrary && onEnterCourtyard && (
-              <button
-                type="button"
-                onClick={onEnterCourtyard}
-                className="hidden lg:flex h-10 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                title="Maktab hovlisiga chiqish"
-                aria-label="Maktab hovlisi"
-              >
-                <Trees className="w-4 h-4 shrink-0" />
-                <span>Hovli</span>
-              </button>
-            )}
+            {/* Single Unified Interactive Map Button */}
+            <button
+              type="button"
+              onClick={onOpenXarita}
+              className="min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-2.5 sm:px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-sm transition-colors flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0 whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              title="Maktab va kampus xaritasi"
+              aria-label="Xarita"
+            >
+              <span className="text-sm sm:text-base leading-none" aria-hidden="true">
+                🗺️
+              </span>
+              <span className="flex flex-col items-start leading-none">
+                <span className="font-display font-extrabold text-xs sm:text-sm">Xarita</span>
+                <span className="text-[10px] font-semibold text-emerald-100 hidden sm:inline mt-0.5">
+                  {currentPlaceShort}
+                </span>
+              </span>
+            </button>
 
             {/* Tablet landscape quick shortcuts (lg only, hidden on smaller mobile & replaced by full bar on xl) */}
             <button
@@ -1114,17 +1228,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             >
               <ShoppingBag className="w-4 h-4" />
             </button>
-
-            {onOpenEndOfDay && (
-              <button
-                type="button"
-                onClick={onOpenEndOfDay}
-                className="hidden lg:flex xl:hidden h-10 px-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white shadow-sm transition-colors items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                title="O'quv kunini yakunlab uyga qaytish"
-              >
-                <span>🏠 Uyga qaytish</span>
-              </button>
-            )}
 
             {/* Full inline desktop toolbar (xl >= 1280px) */}
             <div className="hidden xl:flex items-center gap-2 shrink-0">
@@ -1213,14 +1316,14 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             <button
               type="button"
               onClick={onToggleMute}
-              className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-white/95 hover:bg-slate-100 border border-slate-200 text-slate-700 shadow-sm transition-colors flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] h-11 w-11 sm:h-10 sm:w-10 rounded-xl bg-white/95 hover:bg-slate-100 border border-slate-200 text-slate-700 shadow-sm transition-colors flex items-center justify-center cursor-pointer shrink-0 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               title={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
               aria-label={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
             >
               {muted ? <VolumeX className="w-4 h-4 text-rose-600" /> : <Volume2 className="w-4 h-4" />}
             </button>
 
-            {/* Desktop Parent Report, Settings & End of Day */}
+            {/* Desktop Parent Report & Settings */}
             <div className="hidden xl:flex items-center gap-2 shrink-0">
               <button
                 type="button"
@@ -1241,17 +1344,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               >
                 <Settings className="w-4 h-4" />
               </button>
-
-              {onOpenEndOfDay && (
-                <button
-                  type="button"
-                  onClick={onOpenEndOfDay}
-                  className="h-10 px-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                  title="O'quv kunini yakunlab uyga qaytish"
-                >
-                  <span>🏠 Uyga qaytish</span>
-                </button>
-              )}
             </div>
 
             {/* Mobile & Tablet Quick Menu Button (< xl) */}
@@ -1261,7 +1353,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
-                className={`relative h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl border shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer font-display font-bold text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`relative min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] h-11 sm:h-10 px-3 rounded-xl border shadow-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer font-display font-bold text-xs whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   menuOpen
                     ? 'bg-slate-900 border-slate-900 text-white'
                     : 'bg-white/95 hover:bg-slate-100 border-slate-200 text-slate-800'
@@ -1348,6 +1440,17 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 🤫 Kutubxona · Tinchlik saqlang ({libraryPrompt?.shelvedCount ?? 0}/{libraryPrompt?.totalBooks ?? 3})
               </span>
             </div>
+          ) : inCafeteria ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="h-7 bg-orange-50 border border-orange-400 text-orange-950 rounded-full pl-2.5 pr-3 shadow-xs flex items-center gap-1.5 max-w-full min-w-0"
+            >
+              <UtensilsCrossed className="w-3 h-3 text-orange-600 shrink-0" />
+              <span className="text-[11px] font-display font-extrabold truncate whitespace-nowrap">
+                🍽️ Maktab Oshxonasi · Sog‘lom ovqatlanish
+              </span>
+            </div>
           ) : inCourtyard ? (
             <div
               role="status"
@@ -1425,7 +1528,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           key={ethicsFeedback.id}
           role="status"
           aria-live="polite"
-          className="pointer-events-none fixed top-20 sm:top-14 left-1/2 -translate-x-1/2 z-30 px-3 max-w-[calc(100vw-24px)]"
+          className="pointer-events-none fixed top-24 sm:top-16 left-1/2 -translate-x-1/2 z-30 px-3 max-w-[calc(100vw-24px)]"
         >
           <div
             className={`rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 shadow-xl border-2 flex items-center gap-3 transition-transform duration-300 ${
@@ -1472,13 +1575,13 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 
         <div className="flex items-end justify-between gap-2.5 sm:gap-4">
           {/* Bottom-Left: Ergonomic Left-Thumb Movement D-Pad */}
-          <div {...hudGuardProps} className="pointer-events-auto select-none shrink-0">
+          <div {...hudGuardProps} className="pointer-events-auto touch-none select-none shrink-0">
             <div className="grid grid-cols-3 gap-1 sm:gap-1.5 bg-white/95 border border-slate-200 p-1.5 sm:p-2 rounded-2xl shadow-md">
               <div />
               <button
                 type="button"
                 {...makeHoldHandlers('up')}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-blue-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-blue-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
                 aria-label="Oldinga yurish"
               >
                 <ArrowUp className="w-5 h-5" />
@@ -1487,7 +1590,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <button
                 type="button"
                 {...makeHoldHandlers('left')}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-blue-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-blue-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
                 aria-label="Chapga yurish"
               >
                 <ArrowLeft className="w-5 h-5" />
@@ -1495,7 +1598,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <button
                 type="button"
                 {...makeHoldHandlers('down')}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-blue-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-blue-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
                 aria-label="Orqaga yurish"
               >
                 <ArrowDown className="w-5 h-5" />
@@ -1503,7 +1606,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <button
                 type="button"
                 {...makeHoldHandlers('right')}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-blue-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-blue-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
                 aria-label="O'ngga yurish"
               >
                 <ArrowRight className="w-5 h-5" />
@@ -1519,7 +1622,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           {/* Bottom-Right: Right-Hand Emotes & Jump Controls */}
           <div
             {...hudGuardProps}
-            className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2 select-none shrink-0"
+            className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2 touch-none select-none shrink-0"
           >
             {/* Compact Emotes Trigger & Popover Menu */}
             <div ref={emoteMenuRef} className="relative">
@@ -1534,7 +1637,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                     <button
                       type="button"
                       onClick={() => setEmotesOpen(false)}
-                      className="w-6 h-6 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer transition-colors"
+                      className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer transition-colors"
                       aria-label="Menyuni yopish"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -1552,7 +1655,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                           onTriggerEmote(item.id, item.durationSec);
                           setEmotesOpen(false);
                         }}
-                        className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-left text-sm font-semibold flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                        className={`w-full min-h-[44px] px-3 py-2 rounded-xl text-left text-sm font-semibold flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                           isCurrent
                             ? 'bg-amber-50 text-amber-900 border border-amber-300'
                             : 'text-slate-800 hover:bg-slate-100 active:bg-slate-200 border border-transparent'
@@ -1573,7 +1676,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 onClick={() => setEmotesOpen((prev) => !prev)}
                 aria-expanded={emotesOpen}
                 aria-haspopup="menu"
-                className={`h-10 sm:h-11 px-3 sm:px-3.5 rounded-2xl border font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                className={`min-h-[44px] h-11 px-3.5 rounded-2xl border font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                   emotesOpen || activeEmote
                     ? 'bg-amber-400 hover:bg-amber-500 border-amber-500 text-slate-950'
                     : 'bg-white/95 hover:bg-amber-50 border-slate-200 text-slate-800'
@@ -1588,7 +1691,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             <button
               type="button"
               {...makeHoldHandlers('jump')}
-              className="h-12 sm:h-14 w-full px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer touch-none whitespace-nowrap"
+              className="min-h-[48px] min-w-[88px] h-12 sm:h-14 w-full px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer touch-none select-none whitespace-nowrap"
             >
               Sakrash
             </button>

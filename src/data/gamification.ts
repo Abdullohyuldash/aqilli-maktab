@@ -1,4 +1,5 @@
 import {
+  DAILY_PLAYTIME_LIMIT_SEC,
   DailyQuestId,
   DailyQuestState,
   LeaderboardCategory,
@@ -189,12 +190,25 @@ export function syncProfileDailyState(profile: PlayerProfile, now = new Date()):
     !profile.breakGameState || profile.breakGameState.dailyDate !== todayStr;
   const nextBreakState = syncBreakGameStateDaily(profile.breakGameState, todayStr);
 
+  const shouldResetPlaytime = profile.playtimeDate !== todayStr;
+  const rawPlaytimeSec =
+    typeof profile.playtimeSecondsToday === 'number' &&
+    Number.isFinite(profile.playtimeSecondsToday) &&
+    profile.playtimeSecondsToday > 0
+      ? Math.floor(profile.playtimeSecondsToday)
+      : 0;
+  const nextPlaytimeSec = shouldResetPlaytime
+    ? 0
+    : Math.min(DAILY_PLAYTIME_LIMIT_SEC, rawPlaytimeSec);
+
   if (
     profile.lastVisitDate === todayStr &&
     profile.streakDays === nextStreak &&
     profile.questsDate === todayStr &&
     !shouldResetQuests &&
-    !shouldSyncBreakState
+    !shouldSyncBreakState &&
+    !shouldResetPlaytime &&
+    profile.playtimeSecondsToday === nextPlaytimeSec
   ) {
     return profile;
   }
@@ -206,6 +220,8 @@ export function syncProfileDailyState(profile: PlayerProfile, now = new Date()):
     questsDate: todayStr,
     dailyQuests: nextQuests,
     breakGameState: nextBreakState,
+    playtimeDate: todayStr,
+    playtimeSecondsToday: nextPlaytimeSec,
   };
 }
 

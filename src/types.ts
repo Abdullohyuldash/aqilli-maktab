@@ -322,9 +322,15 @@ export interface PlayerProfile {
   unlockedAwards: string[];
   breakGameState: BreakGameState;
   gameDay?: number;
+  dayLessonsCompleted?: number;
   needsCrosswalkEntry?: boolean;
+  playtimeDate?: string;
+  playtimeSecondsToday?: number;
   readStoryIds?: string[];
 }
+
+export const DAILY_PLAYTIME_LIMIT_SEC = 3 * 60 * 60; // 3 hours (10,800s)
+export const MANDATORY_LESSONS_PER_DAY = 3;
 
 export interface ShirtColorOption {
   id: string;
@@ -346,7 +352,10 @@ export type ZoneId =
   | 'exit_courtyard'
   | 'library'
   | 'exit_library'
-  | 'cafeteria';
+  | 'cafeteria'
+  | 'exit_cafeteria';
+
+export type CampusBuildingId = 'school' | 'gym' | 'library' | 'cafeteria';
 
 export type TrafficLightPhase = 'red' | 'yellow' | 'green';
 
@@ -474,6 +483,10 @@ export interface LibraryPromptState {
   shelvedCount: number;
   totalBooks: number;
   carryingBook: boolean;
+}
+
+export interface CafeteriaPromptState {
+  kind: 'counter' | 'sink' | null;
 }
 
 export interface ActiveFoodBuff {

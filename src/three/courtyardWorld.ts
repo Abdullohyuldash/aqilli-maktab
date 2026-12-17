@@ -1,7 +1,17 @@
 import * as THREE from 'three';
-import { CourtyardTrafficState, SubjectId, TrafficLightPhase } from '../types';
+import {
+  CampusBuildingId,
+  CourtyardTrafficState,
+  SubjectId,
+  TrafficLightPhase,
+} from '../types';
 import { ColliderBox, SchoolWorldHandle } from './schoolWorld';
-import { createSignboardTexture } from './textures';
+import {
+  createAwningTexture,
+  createHallMedallionTexture,
+  createSignboardTexture,
+  SignboardIconKind,
+} from './textures';
 import { soundEngine } from '../utils/sound';
 
 export type CrosswalkPenaltyReason = 'red_light' | 'jaywalking';
@@ -11,10 +21,19 @@ export interface CourtyardStepCallbacks {
   onCrosswalkReward?: () => void;
   onCrosswalkPenalty?: (reason: CrosswalkPenaltyReason) => void;
   onResetPlayerPos?: (x: number, z: number) => void;
+  onEnterBuilding?: (building: CampusBuildingId) => void;
+}
+
+export interface CourtyardBuildingTrigger {
+  id: CampusBuildingId;
+  x: number;
+  z: number;
+  radius: number;
 }
 
 export interface CourtyardWorldHandle extends SchoolWorldHandle {
   exitTrigger: { x: number; z: number; radius: number };
+  buildingTriggers: CourtyardBuildingTrigger[];
   requestPost: { x: number; z: number; radius: number };
   isNearRequestPost: (x: number, z: number) => boolean;
   getTrafficLightState: () => CourtyardTrafficState;
@@ -26,6 +45,27 @@ export interface CourtyardWorldHandle extends SchoolWorldHandle {
     playerPos: THREE.Vector3,
     callbacks: CourtyardStepCallbacks
   ) => void;
+}
+
+export function getCourtyardSpawnForOrigin(origin: CampusBuildingId | 'street'): {
+  x: number;
+  z: number;
+  yaw: number;
+} {
+  if (origin === 'street') {
+    return { x: 0, z: 15.5, yaw: Math.PI };
+  }
+  if (origin === 'gym') {
+    return { x: -16.8, z: -10.5, yaw: Math.PI / 2 };
+  }
+  if (origin === 'library') {
+    return { x: 17.0, z: -20.5, yaw: -Math.PI / 2 };
+  }
+  if (origin === 'cafeteria') {
+    return { x: 17.0, z: -6.0, yaw: -Math.PI / 2 };
+  }
+  // 'school' (exited main school Floor 1 south door)
+  return { x: 0, z: -21.0, yaw: 0 };
 }
 
 type CycleStep = 'ped_red' | 'to_green_yellow' | 'ped_green' | 'to_red_yellow';
@@ -46,7 +86,6 @@ function createGrassTexture(maxAnisotropy: number): THREE.CanvasTexture {
   ctx.fillStyle = '#4ADE80';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle mowed grass stripes and natural speckles
   for (let i = 0; i < 8; i++) {
     ctx.fillStyle = i % 2 === 0 ? 'rgba(22, 163, 74, 0.14)' : 'rgba(134, 239, 172, 0.14)';
     ctx.fillRect(0, i * 64, 512, 64);
@@ -62,7 +101,7 @@ function createGrassTexture(maxAnisotropy: number): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(14, 14);
+  tex.repeat.set(18, 16);
   tex.anisotropy = maxAnisotropy;
   return tex;
 }
@@ -94,7 +133,7 @@ function createPaverTexture(maxAnisotropy: number): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 6);
+  tex.repeat.set(2, 8);
   tex.anisotropy = maxAnisotropy;
   return tex;
 }
@@ -119,7 +158,7 @@ function createAsphaltTexture(maxAnisotropy: number): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(18, 1);
+  tex.repeat.set(20, 1);
   tex.anisotropy = maxAnisotropy;
   return tex;
 }
@@ -137,7 +176,6 @@ function createRequestSignTexture(maxAnisotropy: number): THREE.CanvasTexture {
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(22, 22, 212, 212);
 
-  // Walking pedestrian icon
   ctx.fillStyle = '#0F172A';
   ctx.beginPath();
   ctx.arc(128, 72, 18, 0, Math.PI * 2);
@@ -178,6 +216,7 @@ export function buildCourtyardWorld(
   const geometries: THREE.BufferGeometry[] = [];
   const materials: THREE.Material[] = [];
   const textures: THREE.Texture[] = [];
+  const instancedMeshes: THREE.InstancedMesh[] = [];
 
   const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
     geometries.push(g);
@@ -202,6 +241,11 @@ export function buildCourtyardWorld(
   const paverTex = trackTex(createPaverTexture(maxAnisotropy));
   const paverMat = trackMat(
     new THREE.MeshStandardMaterial({ map: paverTex, roughness: 0.78, metalness: 0.04 })
+  );
+  const branchPaverTex = trackTex(createPaverTexture(maxAnisotropy));
+  branchPaverTex.repeat.set(5, 2);
+  const branchPaverMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: branchPaverTex, roughness: 0.78, metalness: 0.04 })
   );
   const concreteMat = trackMat(
     new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.82, metalness: 0.04 })
@@ -242,6 +286,7 @@ export function buildCourtyardWorld(
       metalness: 0.12,
       transparent: true,
       opacity: 0.55,
+      depthWrite: false,
     })
   );
   const darkMetalMat = trackMat(
@@ -273,43 +318,101 @@ export function buildCourtyardWorld(
   );
 
   // =========================================================================
-  // 1. OUTDOOR GROUND, CENTRAL COURTYARD WALKWAY, SIDEWALKS & ASPHALT ROAD
+  // 1. CAMPUS GROUNDS, WALKWAYS, CENTRAL PLAZA, SIDEWALKS & ASPHALT ROAD
   // =========================================================================
-  const groundPlane = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(130, 120)), grassMat);
+  const groundPlane = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(160, 145)), grassMat);
   groundPlane.rotation.x = -Math.PI / 2;
-  groundPlane.position.set(0, -0.02, 8);
+  groundPlane.position.set(0, -0.02, -6);
   groundPlane.receiveShadow = true;
   group.add(groundPlane);
 
-  // Central stone paver walkway from school entrance (z = -12) to North sidewalk (z = 4.6)
-  const walkway = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(5.6, 0.06, 16.8)), paverMat);
-  walkway.position.set(0, 0.01, -3.6);
-  walkway.receiveShadow = true;
-  group.add(walkway);
+  // Main North-South Spine Walkway (from Main School door z = -26.3 to School Gate z = 1.9)
+  const mainWalkway = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(5.6, 0.06, 28.2)), paverMat);
+  mainWalkway.position.set(0, 0.01, -12.2);
+  mainWalkway.receiveShadow = true;
+  group.add(mainWalkway);
 
-  // North & South Sidewalks flanking the East-West road
-  const northSidewalk = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(116, 0.1, 1.5)), concreteMat);
-  northSidewalk.position.set(0, 0.03, 5.25);
+  // Central Campus Plaza
+  const centralPlaza = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(10.5, 0.065, 10.5)), concreteMat);
+  centralPlaza.position.set(0, 0.012, -10.5);
+  centralPlaza.receiveShadow = true;
+  group.add(centralPlaza);
+
+  const plazaMedallionTex = trackTex(
+    createHallMedallionTexture(maxAnisotropy, '#EFF6FF', '#2563EB', 'MAKTAB KAMPUSI')
+  );
+  const plazaMedallion = new THREE.Mesh(
+    trackGeo(new THREE.CircleGeometry(3.4, 48)),
+    trackMat(
+      new THREE.MeshStandardMaterial({
+        map: plazaMedallionTex,
+        roughness: 0.72,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      })
+    )
+  );
+  plazaMedallion.rotation.x = -Math.PI / 2;
+  plazaMedallion.position.set(0, 0.052, -10.5);
+  plazaMedallion.receiveShadow = true;
+  group.add(plazaMedallion);
+
+  // West Branch Walkway -> Sport Zali (-22.0 .. -3.0 at z = -10.5)
+  const gymWalkway = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(19.2, 0.06, 4.4)),
+    branchPaverMat
+  );
+  gymWalkway.position.set(-12.6, 0.01, -10.5);
+  gymWalkway.receiveShadow = true;
+  group.add(gymWalkway);
+
+  // East-North Branch Walkway -> Kutubxona (2.6 .. 22.4 at z = -20.5)
+  const libraryWalkway = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(19.8, 0.06, 4.2)),
+    branchPaverMat
+  );
+  libraryWalkway.position.set(12.5, 0.01, -20.5);
+  libraryWalkway.receiveShadow = true;
+  group.add(libraryWalkway);
+
+  // East-South Branch Walkway -> Maktab Oshxonasi (2.6 .. 22.4 at z = -6.0)
+  const cafeWalkway = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(19.8, 0.06, 4.2)),
+    branchPaverMat
+  );
+  cafeWalkway.position.set(12.5, 0.01, -6.0);
+  cafeWalkway.receiveShadow = true;
+  group.add(cafeWalkway);
+
+  // Wide North Sidewalk & Waiting Plaza (z = 1.8 .. 6.0) + South Sidewalk flanking the road
+  const northSidewalk = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(136, 0.1, 4.2)), concreteMat);
+  northSidewalk.position.set(0, 0.03, 3.9);
   northSidewalk.receiveShadow = true;
   group.add(northSidewalk);
 
-  const northCurb = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(116, 0.12, 0.22)), curbMat);
+  const gateApproachPad = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(6.8, 0.08, 4.1)), paverMat);
+  gateApproachPad.position.set(0, 0.048, 3.85);
+  gateApproachPad.receiveShadow = true;
+  group.add(gateApproachPad);
+
+  const northCurb = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(136, 0.12, 0.22)), curbMat);
   northCurb.position.set(0, 0.04, 5.95);
   northCurb.receiveShadow = true;
   group.add(northCurb);
 
-  const southSidewalk = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(116, 0.1, 4.6)), concreteMat);
+  const southSidewalk = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(136, 0.1, 4.6)), concreteMat);
   southSidewalk.position.set(0, 0.03, 14.3);
   southSidewalk.receiveShadow = true;
   group.add(southSidewalk);
 
-  const southCurb = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(116, 0.12, 0.22)), curbMat);
+  const southCurb = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(136, 0.12, 0.22)), curbMat);
   southCurb.position.set(0, 0.04, 12.05);
   southCurb.receiveShadow = true;
   group.add(southCurb);
 
   // East-West Asphalt Road (z = 6.0 .. 12.0)
-  const roadMesh = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(120, 6.0)), asphaltMat);
+  const roadMesh = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(140, 6.0)), asphaltMat);
   roadMesh.rotation.x = -Math.PI / 2;
   roadMesh.position.set(0, 0.005, 9.0);
   roadMesh.receiveShadow = true;
@@ -317,8 +420,8 @@ export function buildCourtyardWorld(
 
   // White dashed center lane divider
   const dashGeo = trackGeo(new THREE.PlaneGeometry(2.2, 0.16));
-  for (let x = -52; x <= 52; x += 4.6) {
-    if (Math.abs(x) < 3.6) continue; // Keep crosswalk area clean
+  for (let x = -56; x <= 56; x += 4.6) {
+    if (Math.abs(x) < 3.6) continue;
     const dash = new THREE.Mesh(dashGeo, roadLineMat);
     dash.rotation.x = -Math.PI / 2;
     dash.position.set(x, 0.02, 9.0);
@@ -338,133 +441,452 @@ export function buildCourtyardWorld(
 
   // White Vehicle Stop Lines before the crosswalk
   const stopLineGeo = trackGeo(new THREE.PlaneGeometry(0.32, 2.55));
-  // Eastbound lane (z = 10.5) stop line at x = -4.2
   const stopEast = new THREE.Mesh(stopLineGeo, roadLineMat);
   stopEast.rotation.x = -Math.PI / 2;
   stopEast.position.set(-4.2, 0.022, 10.5);
   group.add(stopEast);
-  // Westbound lane (z = 7.5) stop line at x = +4.2
+
   const stopWest = new THREE.Mesh(stopLineGeo, roadLineMat);
   stopWest.rotation.x = -Math.PI / 2;
   stopWest.position.set(4.2, 0.022, 7.5);
   group.add(stopWest);
 
   // =========================================================================
-  // 2. NORTH SCHOOL BUILDING FACADE & RETURN DOOR ("MAKTABGA QAYTISH")
+  // 2. FOUR DISTINCT 3D CAMPUS BUILDINGS WITH ANIMATED ENTRANCE DOORS
   // =========================================================================
-  const exitTrigger = { x: 0, z: -10.35, radius: 2.25 };
+  interface CampusDoorPortal {
+    id: CampusBuildingId;
+    x: number;
+    z: number;
+    radius: number;
+    doorLeft: THREE.Group;
+    doorRight: THREE.Group;
+    ring: THREE.Mesh;
+    disc: THREE.Mesh;
+  }
 
-  const schoolFacade = new THREE.Group();
-  schoolFacade.position.set(0, 0, -13.4);
-  group.add(schoolFacade);
+  const portals: CampusDoorPortal[] = [];
 
-  const mainBuilding = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(36, 7.6, 3.0)), schoolWallMat);
-  mainBuilding.position.set(0, 3.8, 0);
-  mainBuilding.castShadow = castShadow;
-  mainBuilding.receiveShadow = true;
-  schoolFacade.add(mainBuilding);
+  const addPortalPadAndDoors = (
+    parent: THREE.Group,
+    doorLocalZ: number,
+    worldTriggerX: number,
+    worldTriggerZ: number,
+    accentHex: string,
+    accentHexNum: number,
+    signTitle: string,
+    signSub: string,
+    iconKind: SignboardIconKind,
+    signLocalY: number,
+    id: CampusBuildingId
+  ) => {
+    // Portico step & canopy
+    const step = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(5.2, 0.14, 1.6)), curbMat);
+    step.position.set(0, 0.07, doorLocalZ + 0.55);
+    step.receiveShadow = true;
+    parent.add(step);
 
-  const basePlinth = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(36.4, 0.75, 3.2)), schoolTrimMat);
-  basePlinth.position.set(0, 0.375, 0);
-  schoolFacade.add(basePlinth);
+    const canopy = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(5.6, 0.28, 2.0)),
+      trackMat(new THREE.MeshStandardMaterial({ color: accentHexNum, roughness: 0.45 }))
+    );
+    canopy.position.set(0, 4.15, doorLocalZ + 0.65);
+    canopy.castShadow = castShadow;
+    parent.add(canopy);
 
-  const roofOverhang = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(37.2, 0.65, 3.8)), schoolRoofMat);
-  roofOverhang.position.set(0, 7.85, 0.25);
-  roofOverhang.castShadow = castShadow;
-  schoolFacade.add(roofOverhang);
+    const signTex = trackTex(
+      createSignboardTexture(signTitle, signSub, accentHex, maxAnisotropy, iconKind)
+    );
+    const signMesh = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(4.8, 1.15, 0.22)),
+      trackMat(new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.34, metalness: 0.06 }))
+    );
+    signMesh.position.set(0, signLocalY, doorLocalZ + 0.72);
+    signMesh.castShadow = castShadow;
+    parent.add(signMesh);
 
-  // Classroom windows along the school front
-  const winXs = [-14.2, -9.8, -5.8, 5.8, 9.8, 14.2];
-  winXs.forEach((wx) => {
-    [2.35, 5.35].forEach((wy) => {
-      const frame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.35, 1.75, 0.16)), windowFrameMat);
-      frame.position.set(wx, wy, 1.52);
-      schoolFacade.add(frame);
-      const pane = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.05, 1.45, 0.19)), glassMat);
-      pane.position.set(wx, wy, 1.54);
-      schoolFacade.add(pane);
+    const buildLeaf = (side: -1 | 1) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(side * 1.65, 0.14, doorLocalZ + 0.04);
+      const lx = -side * 0.8;
+      const frame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.56, 3.3, 0.1)), steelMat);
+      frame.position.set(lx, 1.65, 0);
+      pivot.add(frame);
+      const pane = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.24, 2.55, 0.13)), glassMat);
+      pane.position.set(lx, 1.78, 0);
+      pivot.add(pane);
+      parent.add(pivot);
+      return pivot;
+    };
+
+    const doorLeft = buildLeaf(-1);
+    const doorRight = buildLeaf(1);
+
+    const ring = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(1.65, 0.1, 12, 42)),
+      trackMat(
+        new THREE.MeshStandardMaterial({
+          color: accentHexNum,
+          emissive: accentHexNum,
+          emissiveIntensity: 0.55,
+          roughness: 0.25,
+          metalness: 0.35,
+        })
+      )
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(worldTriggerX, 0.085, worldTriggerZ);
+    group.add(ring);
+
+    const disc = new THREE.Mesh(
+      trackGeo(new THREE.CircleGeometry(1.58, 36)),
+      trackMat(
+        new THREE.MeshBasicMaterial({
+          color: accentHexNum,
+          transparent: true,
+          opacity: 0.18,
+          depthWrite: false,
+        })
+      )
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(worldTriggerX, 0.04, worldTriggerZ);
+    group.add(disc);
+
+    portals.push({
+      id,
+      x: worldTriggerX,
+      z: worldTriggerZ,
+      radius: 2.3,
+      doorLeft,
+      doorRight,
+      ring,
+      disc,
+    });
+  };
+
+  // --- BUILDING 1: ASOSIY MAKTAB BINOSI (Center-North, z = -29.8) ---
+  const schoolBuilding = new THREE.Group();
+  schoolBuilding.position.set(0, 0, -29.8);
+  group.add(schoolBuilding);
+
+  const mainSchoolBody = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(30, 9.2, 6.4)),
+    schoolWallMat
+  );
+  mainSchoolBody.position.set(0, 4.6, 0);
+  mainSchoolBody.castShadow = castShadow;
+  mainSchoolBody.receiveShadow = true;
+  schoolBuilding.add(mainSchoolBody);
+
+  const mainSchoolPlinth = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(30.5, 0.85, 6.6)),
+    schoolTrimMat
+  );
+  mainSchoolPlinth.position.set(0, 0.425, 0);
+  schoolBuilding.add(mainSchoolPlinth);
+
+  const mainSchoolRoof = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(31.4, 0.72, 7.2)),
+    schoolRoofMat
+  );
+  mainSchoolRoof.position.set(0, 9.56, 0.15);
+  mainSchoolRoof.castShadow = castShadow;
+  schoolBuilding.add(mainSchoolRoof);
+
+  // Central pediment & school clock crest
+  const schoolPediment = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(9.2, 2.2, 2.2)),
+    schoolWallMat
+  );
+  schoolPediment.position.set(0, 10.6, 2.25);
+  schoolPediment.castShadow = castShadow;
+  schoolBuilding.add(schoolPediment);
+
+  const schoolPedimentCap = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(9.8, 0.42, 2.5)),
+    schoolRoofMat
+  );
+  schoolPedimentCap.position.set(0, 11.85, 2.25);
+  schoolBuilding.add(schoolPedimentCap);
+
+  const clockRim = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.85, 0.85, 0.16, 20)),
+    schoolTrimMat
+  );
+  clockRim.rotation.x = Math.PI / 2;
+  clockRim.position.set(0, 10.7, 3.36);
+  schoolBuilding.add(clockRim);
+
+  const clockFace = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.7, 0.7, 0.18, 20)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }))
+  );
+  clockFace.rotation.x = Math.PI / 2;
+  clockFace.position.set(0, 10.7, 3.38);
+  schoolBuilding.add(clockFace);
+
+  // 3 rows of classroom windows on Asosiy Maktab
+  [-11.8, -7.8, -4.0, 4.0, 7.8, 11.8].forEach((wx) => {
+    [2.35, 5.15, 7.75].forEach((wy) => {
+      const frame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.2, 1.55, 0.16)), windowFrameMat);
+      frame.position.set(wx, wy, 3.22);
+      schoolBuilding.add(frame);
+      const pane = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.9, 1.25, 0.19)), glassMat);
+      pane.position.set(wx, wy, 3.24);
+      schoolBuilding.add(pane);
     });
   });
 
-  // Grand School Return Portico & Double Glass Doors
-  const porticoStep = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(5.6, 0.14, 1.8)), curbMat);
-  porticoStep.position.set(0, 0.07, 1.9);
-  porticoStep.receiveShadow = true;
-  schoolFacade.add(porticoStep);
-
   [-2.35, 2.35].forEach((px) => {
-    const col = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.24, 0.28, 4.3, 12)), schoolWallMat);
-    col.position.set(px, 2.15, 2.45);
+    const col = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.24, 0.28, 4.1, 12)),
+      schoolWallMat
+    );
+    col.position.set(px, 2.05, 4.05);
     col.castShadow = castShadow;
-    schoolFacade.add(col);
+    schoolBuilding.add(col);
   });
 
-  const canopy = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(5.8, 0.34, 2.2)), schoolRoofMat);
-  canopy.position.set(0, 4.38, 1.85);
-  canopy.castShadow = castShadow;
-  schoolFacade.add(canopy);
-
-  const returnSignTex = trackTex(
-    createSignboardTexture('MAKTABGA QAYTISH', '', '#2563EB', maxAnisotropy, 'exit')
+  addPortalPadAndDoors(
+    schoolBuilding,
+    3.2,
+    0,
+    -24.4,
+    '#2563EB',
+    0x2563eb,
+    'ASOSIY MAKTAB',
+    'SINFLARGA KIRISH',
+    'school',
+    5.15,
+    'school'
   );
-  const returnSign = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(4.4, 1.05, 0.22)),
-    trackMat(new THREE.MeshStandardMaterial({ map: returnSignTex, roughness: 0.34, metalness: 0.08 }))
+  colliders.push({ minX: -15.4, maxX: 15.4, minZ: -33.2, maxZ: -26.3 });
+
+  // --- BUILDING 2: SPORT ZALI BINOSI (West Wing, x = -26.5, z = -10.5) ---
+  const gymBuilding = new THREE.Group();
+  gymBuilding.position.set(-26.5, 0, -10.5);
+  gymBuilding.rotation.y = Math.PI / 2;
+  group.add(gymBuilding);
+
+  const gymWallMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.64, metalness: 0.04 })
   );
-  returnSign.position.set(0, 5.28, 1.88);
-  schoolFacade.add(returnSign);
-
-  const buildReturnDoorLeaf = (side: -1 | 1) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(side * 1.65, 0.14, 1.52);
-    const lx = -side * 0.8;
-    const frame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.56, 3.3, 0.1)), steelMat);
-    frame.position.set(lx, 1.65, 0);
-    pivot.add(frame);
-    const pane = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.24, 2.55, 0.13)), glassMat);
-    pane.position.set(lx, 1.78, 0);
-    pivot.add(pane);
-    schoolFacade.add(pivot);
-    return pivot;
-  };
-  const returnDoorLeft = buildReturnDoorLeaf(-1);
-  const returnDoorRight = buildReturnDoorLeaf(1);
-
-  const exitRing = new THREE.Mesh(
-    trackGeo(new THREE.TorusGeometry(1.65, 0.1, 12, 42)),
-    trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x2563eb,
-        emissive: 0x2563eb,
-        emissiveIntensity: 0.55,
-        roughness: 0.25,
-        metalness: 0.35,
-      })
-    )
+  const gymBlueMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.42, metalness: 0.14 })
   );
-  exitRing.rotation.x = Math.PI / 2;
-  exitRing.position.set(exitTrigger.x, 0.085, exitTrigger.z);
-  group.add(exitRing);
-
-  const exitDisc = new THREE.Mesh(
-    trackGeo(new THREE.CircleGeometry(1.58, 36)),
-    trackMat(
-      new THREE.MeshBasicMaterial({
-        color: 0x3b82f6,
-        transparent: true,
-        opacity: 0.18,
-        depthWrite: false,
-      })
-    )
+  const gymAccentMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.46, metalness: 0.06 })
   );
-  exitDisc.rotation.x = -Math.PI / 2;
-  exitDisc.position.set(exitTrigger.x, 0.04, exitTrigger.z);
-  group.add(exitDisc);
 
-  colliders.push({ minX: -20.5, maxX: 20.5, minZ: -15.5, maxZ: -11.75 });
+  const gymBody = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(14.5, 6.4, 8.5)), gymWallMat);
+  gymBody.position.set(0, 3.2, 0);
+  gymBody.castShadow = castShadow;
+  gymBody.receiveShadow = true;
+  gymBuilding.add(gymBody);
+
+  const gymPlinth = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(14.9, 0.85, 8.8)), gymBlueMat);
+  gymPlinth.position.set(0, 0.425, 0);
+  gymBuilding.add(gymPlinth);
+
+  // Sporty barrel/curved roof crown
+  const gymRoofCrown = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(4.4, 4.4, 14.8, 16, 1, false, 0, Math.PI)),
+    gymBlueMat
+  );
+  gymRoofCrown.rotation.z = Math.PI / 2;
+  gymRoofCrown.rotation.y = Math.PI / 2;
+  gymRoofCrown.scale.set(1, 0.48, 1);
+  gymRoofCrown.position.set(0, 6.4, 0);
+  gymRoofCrown.castShadow = castShadow;
+  gymBuilding.add(gymRoofCrown);
+
+  // Sporty orange stripe & tall clerestory windows
+  const gymStripe = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(14.65, 0.34, 8.65)), gymAccentMat);
+  gymStripe.position.set(0, 3.9, 0);
+  gymBuilding.add(gymStripe);
+
+  [-5.2, 5.2].forEach((wx) => {
+    const frame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.6, 2.2, 0.18)), gymBlueMat);
+    frame.position.set(wx, 2.4, 4.26);
+    gymBuilding.add(frame);
+    const pane = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.25, 1.85, 0.21)), glassMat);
+    pane.position.set(wx, 2.4, 4.28);
+    gymBuilding.add(pane);
+  });
+
+  // Decorative basketball emblem on roof gable
+  const hoopBoard = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(1.5, 1.0, 0.12)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }))
+  );
+  hoopBoard.position.set(0, 7.25, 4.28);
+  gymBuilding.add(hoopBoard);
+  const hoopRim = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.32, 0.05, 8, 18)), gymAccentMat);
+  hoopRim.rotation.x = Math.PI / 2;
+  hoopRim.position.set(0, 6.95, 4.55);
+  gymBuilding.add(hoopRim);
+
+  addPortalPadAndDoors(
+    gymBuilding,
+    4.25,
+    -20.0,
+    -10.5,
+    '#0284C7',
+    0x0284c7,
+    'SPORT ZALI',
+    'JISMONIY TARBIYA',
+    'sport',
+    5.15,
+    'gym'
+  );
+  colliders.push({ minX: -31.0, maxX: -21.9, minZ: -18.0, maxZ: -3.0 });
+
+  // --- BUILDING 3: KUTUBXONA BINOSI (East-North, x = 26.5, z = -20.5) ---
+  const libraryBuilding = new THREE.Group();
+  libraryBuilding.position.set(26.5, 0, -20.5);
+  libraryBuilding.rotation.y = -Math.PI / 2;
+  group.add(libraryBuilding);
+
+  const libWallMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.72, metalness: 0.02 })
+  );
+  const libBrickMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.62, metalness: 0.05 })
+  );
+  const libRoofMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.56, metalness: 0.08 })
+  );
+  const libWarmGlassMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xfde68a,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.38,
+      roughness: 0.2,
+    })
+  );
+
+  const libBody = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(12.5, 6.2, 8.0)), libWallMat);
+  libBody.position.set(0, 3.1, 0);
+  libBody.castShadow = castShadow;
+  libBody.receiveShadow = true;
+  libraryBuilding.add(libBody);
+
+  const libPlinth = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(12.9, 0.8, 8.3)), libBrickMat);
+  libPlinth.position.set(0, 0.4, 0);
+  libraryBuilding.add(libPlinth);
+
+  const libRoof = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(8.6, 2.6, 4)), libRoofMat);
+  libRoof.rotation.y = Math.PI / 4;
+  libRoof.scale.set(1.25, 1, 0.85);
+  libRoof.position.set(0, 7.5, 0);
+  libRoof.castShadow = castShadow;
+  libraryBuilding.add(libRoof);
+
+  [-4.4, 4.4].forEach((wx) => {
+    const frame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.1, 2.8, 0.16)), libRoofMat);
+    frame.position.set(wx, 2.85, 4.02);
+    libraryBuilding.add(frame);
+    const pane = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.78, 2.45, 0.19)), libWarmGlassMat);
+    pane.position.set(wx, 2.85, 4.04);
+    libraryBuilding.add(pane);
+  });
+
+  [-2.2, 2.2].forEach((px) => {
+    const col = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.22, 0.25, 4.0, 12)), libBrickMat);
+    col.position.set(px, 2.0, 4.75);
+    col.castShadow = castShadow;
+    libraryBuilding.add(col);
+  });
+
+  addPortalPadAndDoors(
+    libraryBuilding,
+    4.0,
+    20.2,
+    -20.5,
+    '#B45309',
+    0xb45309,
+    'KUTUBXONA',
+    'KITOBLAR OLAMI',
+    'library',
+    5.15,
+    'library'
+  );
+  colliders.push({ minX: 22.1, maxX: 30.8, minZ: -27.0, maxZ: -14.0 });
+
+  // --- BUILDING 4: MAKTAB OSHXONASI BINOSI (East-South, x = 26.5, z = -6.0) ---
+  const cafeBuilding = new THREE.Group();
+  cafeBuilding.position.set(26.5, 0, -6.0);
+  cafeBuilding.rotation.y = -Math.PI / 2;
+  group.add(cafeBuilding);
+
+  const cafeWallMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xfff7ed, roughness: 0.72, metalness: 0.02 })
+  );
+  const cafeOrangeMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.44, metalness: 0.08 })
+  );
+  const cafeRoofMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.54, metalness: 0.1 })
+  );
+
+  const cafeBody = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(12.0, 5.6, 8.0)), cafeWallMat);
+  cafeBody.position.set(0, 2.8, 0);
+  cafeBody.castShadow = castShadow;
+  cafeBody.receiveShadow = true;
+  cafeBuilding.add(cafeBody);
+
+  const cafePlinth = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(12.4, 0.78, 8.3)), cafeOrangeMat);
+  cafePlinth.position.set(0, 0.39, 0);
+  cafeBuilding.add(cafePlinth);
+
+  const cafeRoof = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(12.8, 0.58, 8.7)), cafeRoofMat);
+  cafeRoof.position.set(0, 5.88, 0);
+  cafeRoof.castShadow = castShadow;
+  cafeBuilding.add(cafeRoof);
+
+  // Striped cafe awning across the front facade windows
+  const extAwningTex = trackTex(createAwningTexture(maxAnisotropy));
+  const extAwningMat = trackMat(new THREE.MeshStandardMaterial({ map: extAwningTex, roughness: 0.52 }));
+  [-4.1, 4.1].forEach((wx) => {
+    const winFrame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.4, 2.1, 0.16)), cafeRoofMat);
+    winFrame.position.set(wx, 2.35, 4.02);
+    cafeBuilding.add(winFrame);
+    const winGlass = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.08, 1.78, 0.19)), glassMat);
+    winGlass.position.set(wx, 2.35, 4.04);
+    cafeBuilding.add(winGlass);
+
+    const sideAwning = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.7, 0.18, 1.1)), extAwningMat);
+    sideAwning.position.set(wx, 3.55, 4.42);
+    sideAwning.rotation.x = 0.28;
+    cafeBuilding.add(sideAwning);
+  });
+
+  addPortalPadAndDoors(
+    cafeBuilding,
+    4.0,
+    20.2,
+    -6.0,
+    '#EA580C',
+    0xea580c,
+    'MAKTAB OSHXONASI',
+    'SOG‘LOM TAOMLAR',
+    'cafeteria',
+    5.0,
+    'cafeteria'
+  );
+  colliders.push({ minX: 22.1, maxX: 30.8, minZ: -12.3, maxZ: 0.3 });
+
+  const exitTrigger = { x: 0, z: -24.4, radius: 2.3 };
+  const buildingTriggers: CourtyardBuildingTrigger[] = portals.map((p) => ({
+    id: p.id,
+    x: p.x,
+    z: p.z,
+    radius: p.radius,
+  }));
 
   // =========================================================================
-  // 3. COMPOSITE COURTYARD TREES, BENCHES & NATURAL PERIMETER FENCE
+  // 3. COMPOSITE CAMPUS TREES, BENCHES, LAMP POSTS & PERIMETER FENCE
   // =========================================================================
   const addTree = (x: number, z: number, scale = 1, addCollider = true) => {
     const tree = new THREE.Group();
@@ -502,45 +924,49 @@ export function buildCourtyardWorld(
     }
   };
 
-  // Perimeter & outer-corner trees (leaving center lawns clear for Stage 2 gardens)
-  addTree(-16.5, -8.8, 1.05);
-  addTree(16.5, -8.8, 1.05);
-  addTree(-16.8, 1.8, 1.1);
-  addTree(16.8, 1.8, 1.1);
-  // Distant park & roadside backdrop trees (no collider needed)
-  [-24, -15, -7, 7, 15, 24].forEach((tx, idx) => {
-    addTree(tx, 17.6 + (idx % 2) * 2.4, 1.15, false);
-  });
-  addTree(-23.5, -3.5, 1.2, false);
-  addTree(23.5, -3.5, 1.2, false);
+  // Campus trees neatly framing lawns & corners (inside enclosed perimeter, clear of walkways & buildings)
+  addTree(-14.5, -22.5, 1.1);
+  addTree(14.5, -26.5, 1.08);
+  addTree(-14.8, -2.5, 1.1);
+  addTree(-9.8, -1.6, 1.0);
+  addTree(9.8, -1.6, 1.0);
+  addTree(14.8, -13.2, 1.05);
+  addTree(-28.5, -0.5, 0.95);
+  addTree(-28.5, -24.5, 1.15);
+  addTree(28.5, -29.8, 1.1);
 
-  // Courtyard flower bushes near school facade corners
-  [-11.8, -6.2, 6.2, 11.8].forEach((bx, i) => {
+  // Roadside South park backdrop trees
+  [-28, -18, -8, 8, 18, 28].forEach((tx, idx) => {
+    addTree(tx, 17.8 + (idx % 2) * 2.2, 1.15, false);
+  });
+
+  // Flower bushes near main school & inside front campus lawn
+  [-9.5, -5.8, 5.8, 9.5].forEach((bx, i) => {
     const bush = new THREE.Group();
-    bush.position.set(bx, 0, -10.9);
-    const shrub = new THREE.Mesh(trackGeo(new THREE.DodecahedronGeometry(0.75, 1)), foliageLightMat);
-    shrub.position.y = 0.55;
+    bush.position.set(bx, 0, -24.8);
+    const shrub = new THREE.Mesh(trackGeo(new THREE.DodecahedronGeometry(0.72, 1)), foliageLightMat);
+    shrub.position.y = 0.52;
     shrub.castShadow = castShadow;
     bush.add(shrub);
     const bloomMat = i % 2 === 0 ? flowerPinkMat : flowerGoldMat;
     [
-      [-0.3, 0.9, 0.35],
-      [0.32, 0.85, 0.28],
-      [0.05, 1.08, -0.15],
+      [-0.28, 0.88, 0.32],
+      [0.3, 0.82, 0.25],
+      [0.05, 1.04, -0.15],
     ].forEach(([fx, fy, fz]) => {
-      const fl = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.14, 8, 8)), bloomMat);
+      const fl = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.13, 8, 8)), bloomMat);
       fl.position.set(fx, fy, fz);
       bush.add(fl);
     });
     group.add(bush);
-    colliders.push({ minX: bx - 0.8, maxX: bx + 0.8, minZ: -11.7, maxZ: -10.1 });
+    colliders.push({ minX: bx - 0.78, maxX: bx + 0.78, minZ: -25.6, maxZ: -24.0 });
   });
 
-  // Two courtyard benches flanking the walkway
-  [-4.1, 4.1].forEach((bx) => {
+  // Campus benches along main & branch walkways
+  const addBench = (bx: number, bz: number, rotY: number) => {
     const bench = new THREE.Group();
-    bench.position.set(bx, 0, -4.4);
-    bench.rotation.y = bx < 0 ? Math.PI / 2 : -Math.PI / 2;
+    bench.position.set(bx, 0, bz);
+    bench.rotation.y = rotY;
 
     const seat = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.6, 0.14, 0.72)), woodMat);
     seat.position.y = 0.56;
@@ -559,29 +985,390 @@ export function buildCourtyardWorld(
       bench.add(leg);
     });
     group.add(bench);
-    colliders.push({ minX: bx - 0.55, maxX: bx + 0.55, minZ: -5.8, maxZ: -3.0 });
-  });
+    const halfX = Math.abs(Math.sin(rotY)) > 0.5 ? 0.55 : 1.35;
+    const halfZ = Math.abs(Math.sin(rotY)) > 0.5 ? 1.35 : 0.55;
+    colliders.push({ minX: bx - halfX, maxX: bx + halfX, minZ: bz - halfZ, maxZ: bz + halfZ });
+  };
 
-  // Natural low schoolyard perimeter fences along East & West courtyard edges
-  [-19.5, 19.5].forEach((fx) => {
-    for (let fz = -11.5; fz <= 3.5; fz += 3.0) {
-      const pillar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.42, 1.45, 0.42)), fenceBrickMat);
-      pillar.position.set(fx, 0.72, fz);
-      pillar.castShadow = castShadow;
-      group.add(pillar);
-      if (fz < 3.5) {
-        const railTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.1, 0.1, 2.7)), darkMetalMat);
-        railTop.position.set(fx, 1.15, fz + 1.5);
-        group.add(railTop);
-        const railLow = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.1, 0.1, 2.7)), darkMetalMat);
-        railLow.position.set(fx, 0.45, fz + 1.5);
-        group.add(railLow);
-      }
-    }
+  addBench(-4.2, -2.8, Math.PI / 2);
+  addBench(4.2, -16.0, -Math.PI / 2);
+  addBench(-11.5, -13.6, 0);
+  addBench(11.5, -2.6, Math.PI);
+
+  // Decorative campus lamp posts flanking the main walkway & plaza corners
+  const lampBulbMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xfef9c3,
+      emissive: 0xfef08a,
+      emissiveIntensity: 0.75,
+      roughness: 0.2,
+    })
+  );
+  [
+    [-3.6, -1.2],
+    [3.6, -1.2],
+    [-5.6, -5.8],
+    [5.6, -5.8],
+    [-5.6, -15.4],
+    [5.6, -15.4],
+  ].forEach(([lx, lz]) => {
+    const lamp = new THREE.Group();
+    lamp.position.set(lx, 0, lz);
+    const post = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.08, 0.12, 3.8, 10)), darkMetalMat);
+    post.position.y = 1.9;
+    post.castShadow = castShadow;
+    lamp.add(post);
+    const globe = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.24, 12, 10)), lampBulbMat);
+    globe.position.y = 3.95;
+    lamp.add(globe);
+    group.add(lamp);
+    colliders.push({ minX: lx - 0.24, maxX: lx + 0.24, minZ: lz - 0.24, maxZ: lz + 0.24 });
   });
 
   // =========================================================================
-  // 4. 3D TRAFFIC LIGHTS ("SVETOFOR") & PEDESTRIAN REQUEST POST
+  // 3B. FULL 4-SIDED ENCLOSED PERIMETER FENCE & GRAND SCHOOL GATE (z = 1.8)
+  // =========================================================================
+  const FENCE_FRONT_Z = 1.8;
+  const FENCE_BACK_Z = -34.6;
+  const FENCE_SIDE_X = 33.6;
+  const GATE_PIER_X = 3.45;
+  const GATE_HINGE_X = 3.05;
+
+  const fenceCapMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.66, metalness: 0.08 })
+  );
+  const fenceEmeraldMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.42, metalness: 0.24 })
+  );
+  const fenceGoldMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.34, metalness: 0.55 })
+  );
+
+  const pillarShaftGeo = trackGeo(new THREE.BoxGeometry(0.48, 1.78, 0.48));
+  const pillarCapGeo = trackGeo(new THREE.BoxGeometry(0.6, 0.14, 0.6));
+  const pillarPositions: [number, number][] = [];
+  const picketMatrices: THREE.Matrix4[] = [];
+  const _picketDummy = new THREE.Object3D();
+
+  const addFencePillarAt = (px: number, pz: number) => {
+    pillarPositions.push([px, pz]);
+  };
+
+  const addFenceRun = (x1: number, z1: number, x2: number, z2: number) => {
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.2) return;
+
+    const midX = (x1 + x2) * 0.5;
+    const midZ = (z1 + z2) * 0.5;
+    const isHorizontalX = Math.abs(dx) >= Math.abs(dz);
+
+    // Low brick/stone base wall + stone coping ledge
+    const baseWall = new THREE.Mesh(
+      trackGeo(
+        new THREE.BoxGeometry(isHorizontalX ? len : 0.34, 0.56, isHorizontalX ? 0.34 : len)
+      ),
+      fenceBrickMat
+    );
+    baseWall.position.set(midX, 0.28, midZ);
+    baseWall.castShadow = castShadow;
+    baseWall.receiveShadow = true;
+    group.add(baseWall);
+
+    const coping = new THREE.Mesh(
+      trackGeo(
+        new THREE.BoxGeometry(isHorizontalX ? len + 0.06 : 0.42, 0.1, isHorizontalX ? 0.42 : len + 0.06)
+      ),
+      fenceCapMat
+    );
+    coping.position.set(midX, 0.6, midZ);
+    group.add(coping);
+
+    // Top, emerald-accent, and bottom metal rails
+    const railLow = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(isHorizontalX ? len : 0.09, 0.08, isHorizontalX ? 0.09 : len)),
+      darkMetalMat
+    );
+    railLow.position.set(midX, 0.82, midZ);
+    group.add(railLow);
+
+    const railAccent = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(isHorizontalX ? len : 0.11, 0.09, isHorizontalX ? 0.11 : len)),
+      fenceEmeraldMat
+    );
+    railAccent.position.set(midX, 1.46, midZ);
+    group.add(railAccent);
+
+    const railTop = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(isHorizontalX ? len : 0.09, 0.08, isHorizontalX ? 0.09 : len)),
+      darkMetalMat
+    );
+    railTop.position.set(midX, 1.62, midZ);
+    group.add(railTop);
+
+    // Periodic brick/stone pillars (~4.2m apart)
+    const spanCount = Math.max(1, Math.round(len / 4.2));
+    for (let i = 0; i <= spanCount; i++) {
+      const t = i / spanCount;
+      addFencePillarAt(x1 + dx * t, z1 + dz * t);
+    }
+
+    // Vertical wrought-iron pickets along the run
+    const ux = dx / len;
+    const uz = dz / len;
+    const step = 0.38;
+    for (let d = 0.42; d <= len - 0.42; d += step) {
+      _picketDummy.position.set(x1 + ux * d, 1.15, z1 + uz * d);
+      _picketDummy.rotation.set(0, 0, 0);
+      _picketDummy.scale.set(1, 1, 1);
+      _picketDummy.updateMatrix();
+      picketMatrices.push(_picketDummy.matrix.clone());
+    }
+  };
+
+  // Build all 4 enclosed perimeter sides (leaving central opening at Front Gate x = -3.45 .. +3.45)
+  addFenceRun(-FENCE_SIDE_X, FENCE_FRONT_Z, -GATE_PIER_X, FENCE_FRONT_Z);
+  addFenceRun(GATE_PIER_X, FENCE_FRONT_Z, FENCE_SIDE_X, FENCE_FRONT_Z);
+  addFenceRun(-FENCE_SIDE_X, FENCE_BACK_Z, -FENCE_SIDE_X, FENCE_FRONT_Z);
+  addFenceRun(FENCE_SIDE_X, FENCE_BACK_Z, FENCE_SIDE_X, FENCE_FRONT_Z);
+  addFenceRun(-FENCE_SIDE_X, FENCE_BACK_Z, FENCE_SIDE_X, FENCE_BACK_Z);
+
+  // Deduplicate corner/shared fence pillars and render cleanly via InstancedMesh
+  const uniquePillars: [number, number][] = [];
+  for (let i = 0; i < pillarPositions.length; i++) {
+    const [px, pz] = pillarPositions[i];
+    if (Math.abs(pz - FENCE_FRONT_Z) < 0.05 && Math.abs(Math.abs(px) - GATE_PIER_X) < 0.05) {
+      continue;
+    }
+    const already = uniquePillars.some(
+      ([ux, uz]) => Math.hypot(ux - px, uz - pz) < 0.25
+    );
+    if (!already) uniquePillars.push([px, pz]);
+  }
+
+  if (uniquePillars.length > 0) {
+    const pillarInst = new THREE.InstancedMesh(pillarShaftGeo, fenceBrickMat, uniquePillars.length);
+    const capInst = new THREE.InstancedMesh(pillarCapGeo, schoolTrimMat, uniquePillars.length);
+    pillarInst.castShadow = castShadow;
+    pillarInst.receiveShadow = true;
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < uniquePillars.length; i++) {
+      const [px, pz] = uniquePillars[i];
+      dummy.position.set(px, 0.89, pz);
+      dummy.updateMatrix();
+      pillarInst.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(px, 1.84, pz);
+      dummy.updateMatrix();
+      capInst.setMatrixAt(i, dummy.matrix);
+    }
+    pillarInst.instanceMatrix.needsUpdate = true;
+    capInst.instanceMatrix.needsUpdate = true;
+    pillarInst.computeBoundingSphere();
+    capInst.computeBoundingSphere();
+    group.add(pillarInst);
+    group.add(capInst);
+    instancedMeshes.push(pillarInst, capInst);
+  }
+
+  if (picketMatrices.length > 0) {
+    const picketGeo = trackGeo(new THREE.BoxGeometry(0.055, 1.0, 0.055));
+    const picketInst = new THREE.InstancedMesh(picketGeo, darkMetalMat, picketMatrices.length);
+    for (let i = 0; i < picketMatrices.length; i++) {
+      picketInst.setMatrixAt(i, picketMatrices[i]);
+    }
+    picketInst.instanceMatrix.needsUpdate = true;
+    picketInst.computeBoundingSphere();
+    group.add(picketInst);
+    instancedMeshes.push(picketInst);
+  }
+
+  // Continuous Fence Colliders along all 4 perimeter sides (leaving central front gate wide open!)
+  colliders.push(
+    { minX: -FENCE_SIDE_X - 0.35, maxX: -GATE_HINGE_X, minZ: FENCE_FRONT_Z - 0.3, maxZ: FENCE_FRONT_Z + 0.3 },
+    { minX: GATE_HINGE_X, maxX: FENCE_SIDE_X + 0.35, minZ: FENCE_FRONT_Z - 0.3, maxZ: FENCE_FRONT_Z + 0.3 },
+    { minX: -FENCE_SIDE_X - 0.35, maxX: -FENCE_SIDE_X + 0.35, minZ: FENCE_BACK_Z - 0.35, maxZ: FENCE_FRONT_Z + 0.35 },
+    { minX: FENCE_SIDE_X - 0.35, maxX: FENCE_SIDE_X + 0.35, minZ: FENCE_BACK_Z - 0.35, maxZ: FENCE_FRONT_Z + 0.35 },
+    { minX: -FENCE_SIDE_X - 0.35, maxX: FENCE_SIDE_X + 0.35, minZ: FENCE_BACK_Z - 0.35, maxZ: FENCE_BACK_Z + 0.35 }
+  );
+
+  // =========================================================================
+  // 3C. GRAND WELCOME SCHOOL GATE ("MAKTAB DARVOZASI") at x = 0, z = 1.8
+  // =========================================================================
+  const gateGroup = new THREE.Group();
+  gateGroup.position.set(0, 0, FENCE_FRONT_Z);
+  group.add(gateGroup);
+
+  // Two tall brick & stone gate pillars with warm top lanterns
+  [-GATE_PIER_X, GATE_PIER_X].forEach((gx) => {
+    const basePlinth = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.16, 0.46, 1.16)), fenceCapMat);
+    basePlinth.position.set(gx, 0.23, 0);
+    basePlinth.castShadow = castShadow;
+    basePlinth.receiveShadow = true;
+    gateGroup.add(basePlinth);
+
+    const shaft = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.88, 3.35, 0.88)), fenceBrickMat);
+    shaft.position.set(gx, 2.13, 0);
+    shaft.castShadow = castShadow;
+    shaft.receiveShadow = true;
+    gateGroup.add(shaft);
+
+    const trimBand = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.98, 0.22, 0.98)), fenceEmeraldMat);
+    trimBand.position.set(gx, 3.35, 0);
+    gateGroup.add(trimBand);
+
+    const cap = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.18, 0.24, 1.18)), schoolTrimMat);
+    cap.position.set(gx, 3.92, 0);
+    cap.castShadow = castShadow;
+    gateGroup.add(cap);
+
+    const lanternStem = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.08, 0.14, 0.36, 10)), darkMetalMat);
+    lanternStem.position.set(gx, 4.22, 0);
+    gateGroup.add(lanternStem);
+
+    const lanternGlobe = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.24, 12, 10)), lampBulbMat);
+    lanternGlobe.position.set(gx, 4.54, 0);
+    gateGroup.add(lanternGlobe);
+
+    const lanternHat = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.28, 0.2, 8)), darkMetalMat);
+    lanternHat.position.set(gx, 4.78, 0);
+    gateGroup.add(lanternHat);
+
+    colliders.push({
+      minX: gx - 0.56,
+      maxX: gx + 0.56,
+      minZ: FENCE_FRONT_Z - 0.56,
+      maxZ: FENCE_FRONT_Z + 0.56,
+    });
+  });
+
+  // Overhead arch beam & double-sided crisp Signboard ("3D BILIMLAR MAKTABI")
+  const archSpanWidth = GATE_PIER_X * 2 + 0.4;
+  const archLowerBeam = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(archSpanWidth, 0.18, 0.34)),
+    fenceEmeraldMat
+  );
+  archLowerBeam.position.set(0, 4.02, 0);
+  archLowerBeam.castShadow = castShadow;
+  gateGroup.add(archLowerBeam);
+
+  const archUpperBeam = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(archSpanWidth, 0.16, 0.3)),
+    darkMetalMat
+  );
+  archUpperBeam.position.set(0, 5.26, 0);
+  gateGroup.add(archUpperBeam);
+
+  const gateSignHousing = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(5.85, 1.18, 0.24)),
+    darkMetalMat
+  );
+  gateSignHousing.position.set(0, 4.64, 0);
+  gateSignHousing.castShadow = castShadow;
+  gateGroup.add(gateSignHousing);
+
+  const gateSignTex = trackTex(
+    createSignboardTexture(
+      '3D BILIMLAR MAKTABI',
+      'MAKTAB HOVLISI · XUSH KELIBSIZ!',
+      '#16A34A',
+      maxAnisotropy,
+      'school'
+    )
+  );
+  const gateSignMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: gateSignTex, roughness: 0.32, metalness: 0.06 })
+  );
+  const gateSignPlaneGeo = trackGeo(new THREE.PlaneGeometry(5.55, 1.04));
+
+  const gateSignFront = new THREE.Mesh(gateSignPlaneGeo, gateSignMat);
+  gateSignFront.position.set(0, 4.64, 0.13);
+  gateGroup.add(gateSignFront);
+
+  const gateSignBack = new THREE.Mesh(gateSignPlaneGeo, gateSignMat);
+  gateSignBack.position.set(0, 4.64, -0.13);
+  gateSignBack.rotation.y = Math.PI;
+  gateGroup.add(gateSignBack);
+
+  const archCrest = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.4, 0.28, 0.26)), fenceGoldMat);
+  archCrest.position.set(0, 5.46, 0);
+  gateGroup.add(archCrest);
+
+  // Two decorative wrought-iron gate wings swung wide open inward (5.6m clear central walkway!)
+  const gateWingWidth = 2.45;
+  ([-1, 1] as const).forEach((side) => {
+    const wingPivot = new THREE.Group();
+    wingPivot.position.set(side * GATE_HINGE_X, 0, 0);
+    // Swing cleanly inward (-Z) at 84 degrees so the central spine walkway stays completely open
+    wingPivot.rotation.y = -side * (Math.PI * 0.467);
+    gateGroup.add(wingPivot);
+
+    const dir = -side; // points from hinge toward center before rotation
+    const wingCenterX = dir * (gateWingWidth * 0.5);
+
+    const kickPlate = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(gateWingWidth, 0.62, 0.08)),
+      fenceEmeraldMat
+    );
+    kickPlate.position.set(wingCenterX, 0.42, 0);
+    kickPlate.castShadow = castShadow;
+    wingPivot.add(kickPlate);
+
+    const topBar = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(gateWingWidth, 0.09, 0.09)),
+      darkMetalMat
+    );
+    topBar.position.set(wingCenterX, 1.92, 0);
+    wingPivot.add(topBar);
+
+    const midBar = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(gateWingWidth, 0.07, 0.08)),
+      darkMetalMat
+    );
+    midBar.position.set(wingCenterX, 1.24, 0);
+    wingPivot.add(midBar);
+
+    const hingeStile = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.09, 1.96, 0.09)),
+      darkMetalMat
+    );
+    hingeStile.position.set(dir * 0.045, 1.04, 0);
+    wingPivot.add(hingeStile);
+
+    const latchStile = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.09, 1.84, 0.09)),
+      darkMetalMat
+    );
+    latchStile.position.set(dir * (gateWingWidth - 0.045), 0.98, 0);
+    wingPivot.add(latchStile);
+
+    for (let px = 0.35; px <= gateWingWidth - 0.3; px += 0.34) {
+      const bar = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(0.045, 1.32, 0.045)),
+        darkMetalMat
+      );
+      bar.position.set(dir * px, 1.35, 0);
+      wingPivot.add(bar);
+
+      const spear = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.045, 0.14, 6)), fenceGoldMat);
+      spear.position.set(dir * px, 2.08, 0);
+      wingPivot.add(spear);
+    }
+
+    // Collider along the swung-open gate leaf (leaves x = -2.8 .. +2.8 completely clear!)
+    const wxMin = side === -1 ? -GATE_HINGE_X - 0.16 : GATE_HINGE_X - 0.32;
+    const wxMax = side === -1 ? -GATE_HINGE_X + 0.32 : GATE_HINGE_X + 0.16;
+    colliders.push({
+      minX: wxMin,
+      maxX: wxMax,
+      minZ: FENCE_FRONT_Z - gateWingWidth - 0.12,
+      maxZ: FENCE_FRONT_Z + 0.12,
+    });
+  });
+
+  // =========================================================================
+  // 4. 3D TRAFFIC LIGHTS ("SVETOFOR") & PEDESTRIAN REQUEST POSTS
   // =========================================================================
   const bulbRedOnMat = trackMat(
     new THREE.MeshStandardMaterial({
@@ -693,7 +1480,6 @@ export function buildCourtyardWorld(
     arm.position.set(0, 4.45, armDirZ * 0.62);
     unit.add(arm);
 
-    // Vehicle traffic light head (3 lenses)
     const carHead = new THREE.Group();
     carHead.position.set(0, 4.1, armDirZ * 1.15);
     carHead.rotation.y = carFaceYaw;
@@ -708,12 +1494,11 @@ export function buildCourtyardWorld(
     const carYellow = new THREE.Mesh(lensGeo, bulbOffMat);
     carYellow.position.set(0, 0, 0.18);
     carHead.add(carYellow);
-    const carGreen = new THREE.Mesh(lensGeo, bulbOnMatFallback());
+    const carGreen = new THREE.Mesh(lensGeo, bulbGreenOnMat);
     carGreen.position.set(0, -0.36, 0.18);
     carHead.add(carGreen);
     unit.add(carHead);
 
-    // Pedestrian signal head + 3D digital LED countdown facing across the crosswalk
     const pedHead = new THREE.Group();
     pedHead.position.set(0, 2.7, 0);
     pedHead.rotation.y = armDirZ > 0 ? 0 : Math.PI;
@@ -741,14 +1526,9 @@ export function buildCourtyardWorld(
     svetoforUnits.push({ carRed, carYellow, carGreen, pedRed, pedGreen });
   };
 
-  function bulbOnMatFallback() {
-    return bulbGreenOnMat;
-  }
+  addSvetoforPole(-3.15, 5.45, 1, -Math.PI / 2);
+  addSvetoforPole(3.15, 12.55, -1, Math.PI / 2);
 
-  addSvetoforPole(-3.15, 5.45, 1, -Math.PI / 2); // Faces Eastbound traffic (-X -> +X)
-  addSvetoforPole(3.15, 12.55, -1, Math.PI / 2); // Faces Westbound traffic (+X -> -X)
-
-  // Pedestrian Request Posts on North & South sidewalks beside crosswalk
   const requestPost = { x: -3.2, z: 4.35, radius: 2.35 };
   const requestPostSouth = { x: -3.2, z: 13.05, radius: 2.45 };
   const isNearRequestPost = (px: number, pz: number) =>
@@ -817,7 +1597,7 @@ export function buildCourtyardWorld(
   addRequestPost(requestPostSouth.x, requestPostSouth.z);
 
   // =========================================================================
-  // 5. COMPOSITE 3D VEHICLES (SCHOOL BUS + CARS IN TWO LANES)
+  // 5. COMPOSITE 3D VEHICLES (SCHOOL BUS, AMBULANCE, YHX PATROL & CARS)
   // =========================================================================
   const tireMat = trackMat(
     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.05 })
@@ -848,7 +1628,7 @@ export function buildCourtyardWorld(
   interface RoadVehicle {
     root: THREE.Group;
     wheels: THREE.Mesh[];
-    laneDir: 1 | -1; // 1 = Eastbound (+X, z=10.5), -1 = Westbound (-X, z=7.5)
+    laneDir: 1 | -1;
     x: number;
     z: number;
     halfLen: number;
@@ -857,7 +1637,6 @@ export function buildCourtyardWorld(
     speed: number;
   }
 
-  // Bake PI/2 X-rotation into wheel & hub geometries once so tire.rotation.z rolls cleanly around local Z axle
   const wheelGeo = trackGeo(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 14));
   wheelGeo.rotateX(Math.PI / 2);
   const hubGeo = trackGeo(new THREE.CylinderGeometry(0.18, 0.18, 0.26, 8));
@@ -888,7 +1667,7 @@ export function buildCourtyardWorld(
     const root = new THREE.Group();
     const z = laneDir === 1 ? 10.5 : 7.5;
     root.position.set(initX, 0, z);
-    root.rotation.y = laneDir === 1 ? 0 : Math.PI; // Local +X is forward
+    root.rotation.y = laneDir === 1 ? 0 : Math.PI;
 
     const paintMat = trackMat(
       new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.32, metalness: 0.32 })
@@ -968,7 +1747,6 @@ export function buildCourtyardWorld(
     sideStripe.position.set(0, 1.02, 0);
     root.add(sideStripe);
 
-    // Front & side windows
     const frontWin = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.12, 0.68, 1.72)), carGlassMat);
     frontWin.position.set(2.77, 1.7, 0);
     root.add(frontWin);
@@ -1021,7 +1799,6 @@ export function buildCourtyardWorld(
     new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.32, metalness: 0.28 })
   );
 
-  // Tez Yordam (103) Ambulance
   const buildAmbulanceModel = (laneDir: 1 | -1, initX: number, maxSpeed: number): RoadVehicle => {
     const root = new THREE.Group();
     const z = laneDir === 1 ? 10.5 : 7.5;
@@ -1051,7 +1828,6 @@ export function buildCourtyardWorld(
     redStripe.position.set(0.02, 0.78, 0);
     root.add(redStripe);
 
-    // Side red cross emblems
     const crossH = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.56, 0.16, 1.88)), ambulanceRedMat);
     crossH.position.set(-0.6, 1.36, 0);
     root.add(crossH);
@@ -1059,7 +1835,6 @@ export function buildCourtyardWorld(
     crossV.position.set(-0.6, 1.36, 0);
     root.add(crossV);
 
-    // Roof light bar (red & blue)
     const barBase = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.32, 0.12, 1.1)), darkMetalMat);
     barBase.position.set(1.15, 1.9, 0);
     root.add(barBase);
@@ -1093,7 +1868,6 @@ export function buildCourtyardWorld(
     return { root, wheels, laneDir, x: initX, z, halfLen: 2.25, halfWidth: 0.94, maxSpeed, speed: maxSpeed };
   };
 
-  // YHX (GAI) Police Patrol Car
   const buildPolicePatrolModel = (laneDir: 1 | -1, initX: number, maxSpeed: number): RoadVehicle => {
     const root = new THREE.Group();
     const z = laneDir === 1 ? 10.5 : 7.5;
@@ -1127,7 +1901,6 @@ export function buildCourtyardWorld(
     windshield.position.set(-0.15, 1.15, 0);
     root.add(windshield);
 
-    // Police light bar on roof
     const barCenter = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.26, 0.12, 1.02)), darkMetalMat);
     barCenter.position.set(-0.1, 1.48, 0);
     root.add(barCenter);
@@ -1162,11 +1935,9 @@ export function buildCourtyardWorld(
   };
 
   const vehicles: RoadVehicle[] = [
-    // Eastbound lane (z = 10.5, -X -> +X)
     buildSchoolBusModel(1, -32, 6.0),
     buildPolicePatrolModel(1, -11, 7.1),
     buildCarModel(0x38bdf8, false, 1, 14, 7.2),
-    // Westbound lane (z = 7.5, +X -> -X)
     buildAmbulanceModel(-1, 28, 6.8),
     buildCarModel(0xf43f5e, false, -1, 8, 7.3),
     buildCarModel(0x10b981, true, -1, -18, 6.6),
@@ -1242,17 +2013,34 @@ export function buildCourtyardWorld(
   ) => {
     const safeDt = Math.min(0.05, dt);
 
-    // Animate return door opening & glowing ring
-    exitRing.rotation.z = elapsed * 0.75;
-    const exitPulse = 1 + Math.sin(elapsed * 3.4) * 0.06;
-    exitRing.scale.set(exitPulse, exitPulse, 1);
-    (exitDisc.material as THREE.MeshBasicMaterial).opacity = 0.16 + Math.sin(elapsed * 3.4) * 0.06;
+    // Animate all 4 Campus building double doors, trigger rings & floor glow discs
+    const ringPulse = 1 + Math.sin(elapsed * 3.4) * 0.06;
+    const discOpacity = 0.16 + Math.sin(elapsed * 3.4) * 0.06;
+    for (let i = 0; i < portals.length; i++) {
+      const p = portals[i];
+      p.ring.rotation.z = elapsed * 0.75;
+      p.ring.scale.set(ringPulse, ringPulse, 1);
+      (p.disc.material as THREE.MeshBasicMaterial).opacity = discOpacity;
 
-    const distToExit = Math.hypot(playerPos.x - exitTrigger.x, playerPos.z - exitTrigger.z);
-    const targetDoorOpen = distToExit < 4.5 ? THREE.MathUtils.clamp((4.5 - distToExit) / 2.2, 0, 0.85) : 0;
-    const swing = targetDoorOpen * (Math.PI * 0.44);
-    returnDoorLeft.rotation.y = THREE.MathUtils.lerp(returnDoorLeft.rotation.y, -swing, Math.min(1, safeDt * 6.5));
-    returnDoorRight.rotation.y = THREE.MathUtils.lerp(returnDoorRight.rotation.y, swing, Math.min(1, safeDt * 6.5));
+      const distToPortal = Math.hypot(playerPos.x - p.x, playerPos.z - p.z);
+      const targetDoorOpen =
+        distToPortal < 4.5 ? THREE.MathUtils.clamp((4.5 - distToPortal) / 2.2, 0, 0.85) : 0;
+      const swing = targetDoorOpen * (Math.PI * 0.44);
+      p.doorLeft.rotation.y = THREE.MathUtils.lerp(
+        p.doorLeft.rotation.y,
+        -swing,
+        Math.min(1, safeDt * 6.5)
+      );
+      p.doorRight.rotation.y = THREE.MathUtils.lerp(
+        p.doorRight.rotation.y,
+        swing,
+        Math.min(1, safeDt * 6.5)
+      );
+
+      if (distToPortal <= p.radius) {
+        callbacks.onEnterBuilding?.(p.id);
+      }
+    }
 
     // Request post subtle highlight
     if (requestFlashTimer > 0) {
@@ -1345,8 +2133,6 @@ export function buildCourtyardWorld(
       let targetSpeed = v.maxSpeed;
       let hardBlockedByAhead = false;
 
-      // 1) Check stop-line braking ONLY if front bumper has NOT crossed the stop line yet.
-      // Cars whose front bumper already passed the stop line keep going to clear the zebra cleanly!
       if (carsMustStop) {
         if (v.laneDir === 1) {
           const frontBumper = v.x + v.halfLen;
@@ -1367,7 +2153,6 @@ export function buildCourtyardWorld(
         }
       }
 
-      // 2) Maintain safe gap behind vehicle ahead in the same lane (prevent bumper overlap)
       for (let j = 0; j < vehicles.length; j++) {
         if (i === j || vehicles[j].laneDir !== v.laneDir) continue;
         const other = vehicles[j];
@@ -1441,22 +2226,26 @@ export function buildCourtyardWorld(
       walkStartSide = Math.abs(playerPos.x) <= 3.6 ? 'south' : null;
     } else if (onAsphalt) {
       if (!insideZebraX) {
-        // Strict Zebra-Only rule: penalize stepping onto road outside zebra EVEN on Green!
         wasLegallyCrossingInZebra = false;
         if (penaltyCooldown <= 0) {
           penaltyCooldown = 1.8;
           soundEngine.playCarHorn();
           callbacks.onCrosswalkPenalty?.('jaywalking');
           const returnToSouth = walkStartSide === 'south' || playerPos.z > 9.0;
-          const safeX = THREE.MathUtils.clamp(playerPos.x, -17.5, 17.5);
-          const safeZ = returnToSouth ? 12.8 : 5.0;
-          walkStartSide = returnToSouth && Math.abs(safeX) <= 3.6 ? 'south' : !returnToSouth && Math.abs(safeX) <= 3.6 ? 'north' : null;
+          const safeX = THREE.MathUtils.clamp(playerPos.x, -32.0, 32.0);
+          const safeZ = returnToSouth ? 12.8 : 4.8;
+          walkStartSide =
+            returnToSouth && Math.abs(safeX) <= 3.6
+              ? 'south'
+              : !returnToSouth && Math.abs(safeX) <= 3.6
+                ? 'north'
+                : null;
           callbacks.onResetPlayerPos?.(safeX, safeZ);
         }
       } else if (pedPhase === 'green') {
         wasLegallyCrossingInZebra = true;
       } else if (cycleStep === 'to_red_yellow' && wasLegallyCrossingInZebra) {
-        // Grace period: allow pedestrian already inside zebra when Green->Yellow happened to finish crossing!
+        // Mid-crossing grace period
       } else if (penaltyCooldown <= 0) {
         wasLegallyCrossingInZebra = false;
         penaltyCooldown = 1.8;
@@ -1464,7 +2253,7 @@ export function buildCourtyardWorld(
         callbacks.onCrosswalkPenalty?.('red_light');
         const returnToSouth = walkStartSide === 'south' || playerPos.z > 9.0;
         const safeX = THREE.MathUtils.clamp(playerPos.x, -3.4, 3.4);
-        const safeZ = returnToSouth ? 12.8 : 5.0;
+        const safeZ = returnToSouth ? 12.8 : 4.8;
         walkStartSide = returnToSouth ? 'south' : 'north';
         callbacks.onResetPlayerPos?.(safeX, safeZ);
       }
@@ -1505,17 +2294,17 @@ export function buildCourtyardWorld(
     }
   };
 
-  // Implement SchoolWorldHandle stub methods for clean polymorphism
   const updateWorld = (
     _dt: number,
     _elapsed: number,
     _activeSubject: SubjectId,
     _playerPos: THREE.Vector3
   ) => {
-    // Courtyard-specific updates run via stepCourtyard()
+    // Campus updates run via stepCourtyard()
   };
 
   const dispose = () => {
+    instancedMeshes.forEach((im) => im.dispose());
     geometries.forEach((g) => g.dispose());
     materials.forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
@@ -1525,15 +2314,16 @@ export function buildCourtyardWorld(
     floor: 1,
     group,
     bounds: {
-      minX: -18.8,
-      maxX: 18.8,
-      minZ: -11.35,
+      minX: -34.0,
+      maxX: 34.0,
+      minZ: -34.2,
       maxZ: 16.2,
     },
     colliders,
     trashBins: [],
     posters: [],
     exitTrigger,
+    buildingTriggers,
     requestPost,
     isNearRequestPost,
     getTrafficLightState,

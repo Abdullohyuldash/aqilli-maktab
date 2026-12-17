@@ -9,7 +9,6 @@ import {
   BookOpen,
   Clock,
   Coins,
-  DoorOpen,
   Gamepad2,
   GraduationCap,
   Moon,
@@ -45,6 +44,7 @@ interface GymHudOverlayProps {
   onActionTrigger: () => void;
   onSpaceTapTrigger: () => void;
   onExitGym: () => void;
+  onOpenXarita: () => void;
 }
 
 export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
@@ -61,6 +61,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
   onActionTrigger,
   onSpaceTapTrigger,
   onExitGym,
+  onOpenXarita,
 }) => {
   const [showSelector, setShowSelector] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -163,7 +164,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
           <button
             type="button"
             onClick={onActionTrigger}
-            className="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap"
+            className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap touch-none select-none"
           >
             Turish (E)
           </button>
@@ -210,7 +211,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                 onSpaceTapTrigger();
               }
             }}
-            className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-emerald-300 flex items-center gap-2 cursor-pointer transition max-w-full"
+            className="min-h-[44px] px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-emerald-300 flex items-center gap-2 cursor-pointer transition max-w-full touch-none select-none"
           >
             <Zap className="w-4 h-4 text-amber-300 shrink-0" />
             <span className="truncate">{snapshot.actionPrompt}</span>
@@ -228,7 +229,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 shrink-0" />
             <span>Barakalla! +25 tanga olindi!</span>
           </div>
-          <div className="flex items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -236,7 +237,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                 const nextIdx = (activePeLessonIndex + 1) % PE_GRADE_1_LESSONS.length;
                 onSelectLesson(nextIdx);
               }}
-              className="px-3.5 py-2 sm:px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-3.5 py-2 sm:px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer inline-flex items-center gap-1.5 touch-none select-none"
             >
               <span>Keyingi dars</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
@@ -244,7 +245,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <button
               type="button"
               onClick={onExitGym}
-              className="px-3 py-2 sm:px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition cursor-pointer"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition cursor-pointer touch-none select-none"
             >
               Zaldan chiqish
             </button>
@@ -255,15 +256,15 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
   ) : null;
 
   return (
-    <div className="fixed inset-0 pointer-events-none flex flex-col justify-between p-2.5 sm:p-3 lg:p-4 z-30 select-none">
+    <div className="fixed inset-0 pointer-events-none flex flex-col justify-between p-2 sm:p-3 lg:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] z-30 select-none">
       {/* TOP BAR & USTOZ RUSTAM LIVE COMMAND STRIP */}
       <div className="flex flex-col gap-1.5 sm:gap-2 items-center w-full">
-        {/* Top Header Bar (strictly single-row on all mobile/tablet sizes) */}
+        {/* Top Header Bar (wraps gracefully on ultra-narrow portrait screens) */}
         <div
           {...hudGuardProps}
-          className="w-full flex flex-nowrap items-center justify-between gap-2 bg-slate-900/95 text-white px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-2xl shadow-xl pointer-events-auto border border-sky-500/35"
+          className="w-full flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 bg-slate-900/95 text-white px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-2xl shadow-xl pointer-events-auto border border-sky-500/35"
         >
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center shrink-0">
               <Activity className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
@@ -320,7 +321,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-1.5 sm:gap-2 shrink-0 ml-auto">
             <button
               type="button"
               onClick={() => {
@@ -328,7 +329,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                 setShowSelector(false);
                 onToggleFreeMode(!isFreeMode);
               }}
-              className={`h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap touch-none ${
                 isFreeMode
                   ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
                   : 'bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-300'
@@ -345,7 +346,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                 soundEngine.playEquip();
                 setShowSelector((prev) => !prev);
               }}
-              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap touch-none"
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
               <span className="sm:hidden">Darslar</span>
@@ -353,7 +354,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             </button>
 
             <div
-              className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-mono-num font-bold border border-amber-500/35 flex items-center gap-1 sm:gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-2 sm:px-3 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-mono-num font-bold border border-amber-500/35 flex items-center gap-1 sm:gap-1.5 whitespace-nowrap"
               title="Tangalar"
             >
               <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -363,7 +364,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <button
               type="button"
               onClick={onToggleMute}
-              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition cursor-pointer shrink-0"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] h-11 w-11 sm:h-9 sm:w-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition cursor-pointer shrink-0 touch-none"
               title={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
               aria-label={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
             >
@@ -372,13 +373,20 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
 
             <button
               type="button"
-              onClick={onExitGym}
-              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-md flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-              title="Zaldan chiqish"
+              onClick={onOpenXarita}
+              className="min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-md flex items-center gap-1.5 cursor-pointer whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              title="Maktab va kampus xaritasi"
+              aria-label="Xarita"
             >
-              <DoorOpen className="w-3.5 h-3.5 shrink-0" />
-              <span className="sm:hidden">Chiqish</span>
-              <span className="hidden sm:inline">Zaldan chiqish</span>
+              <span className="text-sm leading-none" aria-hidden="true">
+                🗺️
+              </span>
+              <span className="flex flex-col items-start leading-none">
+                <span className="font-display font-extrabold">Xarita</span>
+                <span className="text-[9px] font-semibold text-emerald-100 hidden sm:inline">
+                  Sport Zali
+                </span>
+              </span>
             </button>
           </div>
         </div>
@@ -429,7 +437,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <button
               type="button"
               onClick={handleSpeakTeacher}
-              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold border border-sky-300 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold border border-sky-300 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap touch-none"
               title="Ustoz ko'rsatmasini tinglash"
             >
               <Volume2 className="w-4 h-4 shrink-0" />
@@ -443,7 +451,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
       {showSelector && (
         <div
           {...hudGuardProps}
-          className="fixed top-14 sm:top-20 left-3 right-3 sm:left-4 sm:right-4 max-w-2xl mx-auto bg-slate-900/98 border border-sky-500/45 rounded-2xl p-3 sm:p-4 shadow-2xl pointer-events-auto max-h-[calc(100vh-80px)] overflow-y-auto z-40"
+          className="fixed top-14 sm:top-20 left-3 right-3 sm:left-4 sm:right-4 max-w-2xl mx-auto bg-slate-900/98 border border-sky-500/45 rounded-2xl p-3 sm:p-4 shadow-2xl pointer-events-auto max-h-[90dvh] overflow-y-auto z-40"
         >
           <div className="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
             <h3 className="text-white font-display font-bold text-sm">
@@ -452,13 +460,13 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <button
               type="button"
               onClick={() => setShowSelector(false)}
-              className="text-slate-300 hover:text-white text-xs font-bold px-2.5 py-1 bg-slate-800 rounded-lg cursor-pointer inline-flex items-center gap-1"
+              className="min-h-[44px] sm:min-h-[32px] text-slate-300 hover:text-white text-xs font-bold px-3 py-1.5 bg-slate-800 rounded-lg cursor-pointer inline-flex items-center gap-1 touch-none"
             >
               <X className="w-3.5 h-3.5" />
               <span>Yopish</span>
             </button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
             {PE_GRADE_1_LESSONS.map((l, idx) => (
               <button
                 key={idx}
@@ -469,7 +477,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                   onSelectLesson(idx);
                   setShowSelector(false);
                 }}
-                className={`text-left p-2.5 rounded-xl text-xs transition border cursor-pointer ${
+                className={`min-h-[44px] text-left p-2.5 rounded-xl text-xs transition border cursor-pointer ${
                   !isFreeMode && activePeLessonIndex === idx
                     ? 'bg-sky-600 text-white border-sky-400 font-bold shadow-lg'
                     : 'bg-slate-800/85 text-slate-200 border-slate-700 hover:bg-slate-700'
@@ -537,13 +545,13 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
 
         <div className="flex items-end justify-between gap-2.5 sm:gap-3 w-full">
           {/* Bottom-Left: Movement D-Pad */}
-          <div {...hudGuardProps} className="pointer-events-auto select-none shrink-0">
+          <div {...hudGuardProps} className="pointer-events-auto touch-none select-none shrink-0">
             <div className="grid grid-cols-3 gap-1 sm:gap-1.5 bg-white/95 border border-slate-200 p-1.5 sm:p-2 rounded-2xl shadow-md">
               <div />
               <button
                 type="button"
                 {...makeHoldHandlers('up')}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
                 aria-label="Oldinga yurish"
               >
                 <ArrowUp className="w-5 h-5" />
@@ -552,7 +560,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
               <button
                 type="button"
                 {...makeHoldHandlers('left')}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
                 aria-label="Chapga yurish"
               >
                 <ArrowLeft className="w-5 h-5" />
@@ -560,7 +568,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
               <button
                 type="button"
                 {...makeHoldHandlers('down')}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
                 aria-label="Orqaga yurish"
               >
                 <ArrowDown className="w-5 h-5" />
@@ -568,7 +576,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
               <button
                 type="button"
                 {...makeHoldHandlers('right')}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none"
+                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
                 aria-label="O'ngga yurish"
               >
                 <ArrowRight className="w-5 h-5" />
@@ -584,13 +592,13 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
           {/* Bottom-Right: [E] Harakat + Space Sakrash/Bajarish */}
           <div
             {...hudGuardProps}
-            className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2 select-none shrink-0"
+            className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2 touch-none select-none shrink-0"
           >
             {snapshot?.actionPrompt && !completed && (
               <button
                 type="button"
                 onClick={onActionTrigger}
-                className="h-10 sm:h-11 px-3.5 sm:px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-display font-extrabold text-xs shadow-md border border-amber-500 cursor-pointer whitespace-nowrap"
+                className="min-h-[44px] h-11 px-3.5 sm:px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-display font-extrabold text-xs shadow-md border border-amber-500 cursor-pointer whitespace-nowrap touch-none select-none"
               >
                 Harakat (E)
               </button>
@@ -598,7 +606,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <button
               type="button"
               {...makeHoldHandlers('jump')}
-              className="h-12 sm:h-14 px-4 sm:px-5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer touch-none whitespace-nowrap"
+              className="min-h-[48px] min-w-[88px] h-12 sm:h-14 px-4 sm:px-5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer touch-none select-none whitespace-nowrap"
             >
               Sakrash
             </button>

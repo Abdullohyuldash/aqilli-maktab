@@ -631,7 +631,7 @@ export const BreakGamesModal: React.FC<BreakGamesModalProps> = ({
   return (
     <MotionConfig reducedMotion="user">
       <AutoFitModal
-        overlayClassName="z-50 bg-slate-950/65"
+        overlayClassName="z-50 bg-slate-950/65 p-2 sm:p-4"
         widthRatio={0.95}
         heightRatio={0.93}
       >
@@ -642,10 +642,10 @@ export const BreakGamesModal: React.FC<BreakGamesModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Tanaffus o'yinlari"
-          className="w-[min(94vw,800px)] bg-slate-100 rounded-3xl shadow-2xl border-2 border-indigo-300/60 overflow-hidden"
+          className="w-[min(95vw,800px)] max-h-[90dvh] flex flex-col bg-slate-100 rounded-2xl sm:rounded-3xl shadow-2xl border-2 border-indigo-300/60 overflow-hidden"
         >
           {/* GAME-CONSOLE HEADER */}
-          <div className="relative overflow-hidden bg-gradient-to-r from-indigo-900 via-blue-700 to-sky-600 px-5 py-4 text-white flex items-center justify-between gap-3 border-b-4 border-indigo-950/40">
+          <div className="relative overflow-hidden bg-gradient-to-r from-indigo-900 via-blue-700 to-sky-600 px-4 py-3 sm:px-5 sm:py-4 text-white flex items-center justify-between gap-2.5 sm:gap-3 border-b-4 border-indigo-950/40 shrink-0">
             {/* Subtle decorative arcade stars */}
             <div className="pointer-events-none absolute inset-0 opacity-20" aria-hidden="true">
               <Sparkles className="w-8 h-8 text-amber-300 absolute right-28 -top-1 rotate-12" />
@@ -653,18 +653,18 @@ export const BreakGamesModal: React.FC<BreakGamesModalProps> = ({
               <Star className="w-4 h-4 text-amber-200 fill-amber-200 absolute right-48 top-2" />
             </div>
 
-            <div className="relative flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 border-2 border-white/60 shadow-lg flex items-center justify-center shrink-0">
+            <div className="relative flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 border-2 border-white/60 shadow-lg flex items-center justify-center shrink-0">
                 {view === 'blitz' ? (
-                  <Zap className="w-6 h-6 text-slate-950 fill-slate-950" />
+                  <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-slate-950 fill-slate-950" />
                 ) : view === 'memory' ? (
-                  <Grid2x2 className="w-6 h-6 text-slate-950" />
+                  <Grid2x2 className="w-5 h-5 sm:w-6 sm:h-6 text-slate-950" />
                 ) : (
-                  <Gamepad2 className="w-6 h-6 text-slate-950" />
+                  <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6 text-slate-950" />
                 )}
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <h2 className="font-display font-extrabold text-base sm:text-xl leading-tight truncate text-balance">
                     {view === 'hub'
                       ? "Tanaffus O'yinlari"
@@ -673,7 +673,7 @@ export const BreakGamesModal: React.FC<BreakGamesModalProps> = ({
                       : 'Juftini Top'}
                   </h2>
                   {view === 'hub' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-300/60 text-emerald-100 font-mono-num font-extrabold text-[11px] whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-300/60 text-emerald-100 font-mono-num font-extrabold text-[11px] whitespace-nowrap">
                       <Sparkles className="w-3 h-3 text-emerald-300 shrink-0" />
                       {statuses.readyCount}/4 mukofot tayyor
                     </span>
@@ -697,7 +697,7 @@ export const BreakGamesModal: React.FC<BreakGamesModalProps> = ({
                     soundEngine.playEquip();
                     setView('hub');
                   }}
-                  className="h-9 px-3.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 border-b-2 text-white text-xs font-display font-extrabold cursor-pointer transition-all active:translate-y-0.5 whitespace-nowrap"
+                  className="min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-3.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 border-b-2 text-white text-xs font-display font-extrabold cursor-pointer transition-all active:translate-y-0.5 whitespace-nowrap"
                 >
                   Menyu
                 </button>
@@ -705,7 +705,7 @@ export const BreakGamesModal: React.FC<BreakGamesModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-9 h-9 rounded-xl bg-white/15 hover:bg-rose-500/80 border border-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-rose-500/80 border border-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
                 aria-label="Yopish"
               >
                 <X className="w-4 h-4" />
@@ -713,9 +713,10 @@ export const BreakGamesModal: React.FC<BreakGamesModalProps> = ({
             </div>
           </div>
 
+          <div className="flex-1 min-h-0 overflow-y-auto">
           {/* HUB VIEW: ROBLOX / ARCADE LOBBY */}
           {view === 'hub' && (
-            <div className="p-4 sm:p-5 space-y-3.5 bg-gradient-to-b from-slate-100 to-indigo-50/60">
+            <div className="p-3 sm:p-5 space-y-3 sm:space-y-3.5 bg-gradient-to-b from-slate-100 to-indigo-50/60">
               <div className="rounded-2xl bg-white border border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 shadow-xs">
                 <span className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
@@ -980,7 +981,7 @@ export const BreakGamesModal: React.FC<BreakGamesModalProps> = ({
 
           {/* BILIMDON BLITZ GAME ARENA */}
           {view === 'blitz' && (
-            <div className="p-4 sm:p-5 space-y-4 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white">
+            <div className="p-3 sm:p-5 space-y-3.5 sm:space-y-4 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white">
               {blitzPracticeMode && (
                 <div className="rounded-xl bg-amber-400/15 border border-amber-300/40 px-3.5 py-2 text-xs font-semibold text-amber-200 flex items-center justify-between gap-2">
                   <span>Mashq rejimi (mukofot keyingi tanaffusda)</span>
@@ -1244,7 +1245,7 @@ export const BreakGamesModal: React.FC<BreakGamesModalProps> = ({
 
           {/* JUFTINI TOP — 3D CARD-FLIP MEMORY TABLE */}
           {view === 'memory' && (
-            <div className="p-4 sm:p-5 space-y-3.5 bg-gradient-to-b from-indigo-950 via-slate-900 to-indigo-950 text-white">
+            <div className="p-3 sm:p-5 space-y-3 sm:space-y-3.5 bg-gradient-to-b from-indigo-950 via-slate-900 to-indigo-950 text-white">
               {memoryPracticeMode && (
                 <div className="rounded-xl bg-amber-400/15 border border-amber-300/40 px-3.5 py-2 text-xs font-semibold text-amber-200 flex items-center justify-between gap-2">
                   <span>Mashq rejimi (mukofot keyingi tanaffusda)</span>
@@ -1476,6 +1477,7 @@ export const BreakGamesModal: React.FC<BreakGamesModalProps> = ({
               )}
             </div>
           )}
+          </div>
         </motion.div>
       </AutoFitModal>
     </MotionConfig>
