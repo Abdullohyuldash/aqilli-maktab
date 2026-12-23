@@ -41,7 +41,7 @@ export const ConfettiCanvas: React.FC<ConfettiCanvasProps> = ({
     window.addEventListener('resize', resize);
 
     const particles: Particle[] = [];
-    for (let i = 0; i < 110; i++) {
+    for (let i = 0; i < 55; i++) {
       const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
       const speed = 7 + Math.random() * 11;
       particles.push({

@@ -430,6 +430,7 @@ export interface EthicsFeedbackToast {
   id: number;
   kind: 'reward' | 'penalty';
   deltaCoins: number;
+  deltaXp?: number;
   title: string;
   subtitle: string;
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
-  AlertTriangle,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -28,7 +28,6 @@ import {
   ShoppingBag,
   Smile,
   Sparkles,
-  Star,
   Target,
   Trash2,
   Trophy,
@@ -60,6 +59,7 @@ import { ALL_AWARDS } from '../data/awards';
 import { formatCooldownMmSs } from '../data/breakGames';
 import { getLevelProgress } from '../data/gamification';
 import { DAILY_PLAYTIME_LIMIT_SEC, DEV_UNLIMITED_COINS } from '../utils/storage';
+import { ArcadeFeedbackToast } from './ArcadeFeedbackToast';
 
 function formatPlaytimeCompact(remainingSec: number): string {
   const safe = Math.max(0, Math.floor(remainingSec));
@@ -109,7 +109,6 @@ interface HudOverlayProps {
   gameDay?: number;
   playtimeRemainingSec?: number;
   activeBuff?: ActiveFoodBuff | null;
-  nearHandwashingSink?: boolean;
   virtualControlsRef: React.MutableRefObject<VirtualControlsState>;
   onToggleMute: () => void;
   onOpenSchedule: () => void;
@@ -134,7 +133,6 @@ interface HudOverlayProps {
   onOpenLibraryBooks?: () => void;
   onCafeteriaAction?: () => void;
   onOpenCafeteriaMenu?: () => void;
-  onWashHands?: () => void;
 }
 
 export const HudOverlay: React.FC<HudOverlayProps> = ({
@@ -164,7 +162,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   gameDay = 1,
   playtimeRemainingSec = DAILY_PLAYTIME_LIMIT_SEC,
   activeBuff = null,
-  nearHandwashingSink = false,
   virtualControlsRef,
   onToggleMute,
   onOpenSchedule,
@@ -189,16 +186,65 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   onOpenLibraryBooks,
   onCafeteriaAction,
   onOpenCafeteriaMenu,
-  onWashHands,
 }) => {
   const [emotesOpen, setEmotesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileHovered, setProfileHovered] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [buffNowMs, setBuffNowMs] = useState(() => Date.now());
+  const [coinBouncePulse, setCoinBouncePulse] = useState(false);
+  const prevCoinsRef = useRef<number>(profile.coins);
+  const lastBouncedToastIdRef = useRef<number | null>(null);
+  const coinBounceTimerRef = useRef<number | null>(null);
+  const coinArriveDelayTimerRef = useRef<number | null>(null);
   const emoteMenuRef = useRef<HTMLDivElement | null>(null);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
+  const profilePopoverRef = useRef<HTMLDivElement | null>(null);
   const quickMenuRef = useRef<HTMLDivElement | null>(null);
+  const quickMenuDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  const triggerCoinPillPop = () => {
+    setCoinBouncePulse(false);
+    window.requestAnimationFrame(() => setCoinBouncePulse(true));
+    if (coinBounceTimerRef.current !== null) window.clearTimeout(coinBounceTimerRef.current);
+    coinBounceTimerRef.current = window.setTimeout(() => {
+      setCoinBouncePulse(false);
+      coinBounceTimerRef.current = null;
+    }, 450);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (coinBounceTimerRef.current !== null) window.clearTimeout(coinBounceTimerRef.current);
+      if (coinArriveDelayTimerRef.current !== null) window.clearTimeout(coinArriveDelayTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const coinsIncreased = profile.coins > prevCoinsRef.current;
+    prevCoinsRef.current = profile.coins;
+
+    if (
+      ethicsFeedback &&
+      ethicsFeedback.kind === 'reward' &&
+      ethicsFeedback.deltaCoins > 0 &&
+      lastBouncedToastIdRef.current !== ethicsFeedback.id
+    ) {
+      lastBouncedToastIdRef.current = ethicsFeedback.id;
+      if (coinArriveDelayTimerRef.current !== null) {
+        window.clearTimeout(coinArriveDelayTimerRef.current);
+      }
+      coinArriveDelayTimerRef.current = window.setTimeout(() => {
+        triggerCoinPillPop();
+        coinArriveDelayTimerRef.current = null;
+      }, 820);
+      return;
+    }
+
+    if (coinsIncreased) {
+      triggerCoinPillPop();
+    }
+  }, [ethicsFeedback, profile.coins]);
 
   useEffect(() => {
     if (!activeBuff) return;
@@ -226,10 +272,18 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       if (emotesOpen && emoteMenuRef.current && !emoteMenuRef.current.contains(target)) {
         setEmotesOpen(false);
       }
-      if (profileOpen && profileMenuRef.current && !profileMenuRef.current.contains(target)) {
+      if (
+        profileOpen &&
+        !profileMenuRef.current?.contains(target) &&
+        !profilePopoverRef.current?.contains(target)
+      ) {
         setProfileOpen(false);
       }
-      if (menuOpen && quickMenuRef.current && !quickMenuRef.current.contains(target)) {
+      if (
+        menuOpen &&
+        !quickMenuRef.current?.contains(target) &&
+        !quickMenuDropdownRef.current?.contains(target)
+      ) {
         setMenuOpen(false);
       }
     };
@@ -668,31 +722,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           <div className="text-amber-200 font-medium">Bu xona tez orada ochiladi!</div>
         </div>
       </div>
-    ) : nearHandwashingSink && !isPaused ? (
-      <div
-        {...hudGuardProps}
-        role="dialog"
-        aria-label="Qo'lni yuvish"
-        className="pointer-events-auto mx-auto bg-white border-2 border-sky-500 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center justify-between gap-2.5 sm:gap-3 w-full max-w-sm sm:max-w-md"
-      >
-        <div className="min-w-0">
-          <div className="text-xs font-bold text-sky-700 flex items-center gap-1.5">
-            <Droplets className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">Qo&apos;l yuvish chashmasi</span>
-          </div>
-          <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
-            E — Qo&apos;lni yuvish (Tozalik bonusi)
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onWashHands}
-          className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-        >
-          <Droplets className="w-4 h-4 shrink-0" />
-          <span>Yuvish (E)</span>
-        </button>
-      </div>
     ) : nearbyPoster ? (
       <div
         {...hudGuardProps}
@@ -893,24 +922,24 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2 sm:p-3 lg:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none">
-      {/* TOP BAR: Wraps gracefully below 640px so Coins, Level, Mute & Menu stay unobstructed */}
-      <div className="flex flex-col items-center gap-1.5 w-full">
-        <div className="w-full flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-3">
+    <div className="fixed inset-0 z-20 pointer-events-none select-none">
+      {/* TOP BAR: Single compact row on < 640px with horizontal scroll safety; full toolbar on xl+ */}
+      <div className="fixed top-0 inset-x-0 z-20 pointer-events-none flex flex-col items-center gap-1 sm:gap-1.5 p-1.5 sm:p-3 lg:p-4">
+        <div className="w-full flex items-center justify-between gap-1.5 sm:gap-2.5 overflow-x-auto no-scrollbar py-0.5">
           {/* Top-Left: Profile Chip + Level/XP Badge + Streak */}
           <div
             ref={profileMenuRef}
             {...hudGuardProps}
             onMouseEnter={() => setProfileHovered(true)}
             onMouseLeave={() => setProfileHovered(false)}
-            className="pointer-events-auto relative shrink-0 flex items-center gap-1 sm:gap-1.5"
+            className="pointer-events-auto shrink-0 flex items-center gap-1 sm:gap-1.5"
           >
             <button
               type="button"
               onClick={() => setProfileOpen((prev) => !prev)}
               aria-expanded={showProfilePopover}
               aria-haspopup="dialog"
-              className="min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 pl-1.5 pr-2.5 sm:pr-3 rounded-2xl bg-white/95 hover:bg-white border border-slate-200 shadow-sm transition-colors flex items-center gap-1.5 sm:gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 touch-none"
+              className="min-h-[40px] h-10 px-2 py-1 sm:pr-3 rounded-xl sm:rounded-2xl bg-white/95 hover:bg-white border border-slate-200 shadow-sm transition-colors flex items-center gap-1.5 sm:gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 touch-none"
               title="O'quvchi ma'lumotlari"
             >
               <span
@@ -921,7 +950,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               </span>
               <div className="flex flex-col items-start leading-none min-w-0">
                 <div className="flex items-center gap-1 sm:gap-1.5">
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 truncate max-w-[60px] sm:max-w-[110px] lg:max-w-[140px] whitespace-nowrap">
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 truncate max-w-[52px] sm:max-w-[110px] lg:max-w-[140px] whitespace-nowrap">
                     {profile.name}
                   </span>
                   <span className="inline-flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-[11px] font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-1 sm:px-1.5 py-0.5 rounded-md whitespace-nowrap">
@@ -930,7 +959,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                     <span className="hidden sm:inline">{levelInfo.level}-daraja</span>
                   </span>
                 </div>
-                <div className="w-full min-w-[64px] sm:min-w-[90px] h-1 rounded-full bg-slate-200/80 overflow-hidden mt-1">
+                <div className="w-full min-w-[50px] sm:min-w-[90px] h-1 rounded-full bg-slate-200/80 overflow-hidden mt-1">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-blue-500 transition-all duration-300"
                     style={{ width: `${levelInfo.progressPct}%` }}
@@ -942,22 +971,23 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             <button
               type="button"
               onClick={onOpenQuests}
-              className="min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] h-11 sm:h-10 px-2 sm:px-2.5 rounded-2xl bg-orange-50/95 hover:bg-orange-100 border border-orange-300/90 shadow-sm flex items-center justify-center gap-1 text-orange-700 font-mono-num font-extrabold text-xs cursor-pointer transition-colors shrink-0 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+              className="min-h-[40px] min-w-[40px] h-10 px-2 py-1 sm:px-2.5 rounded-xl sm:rounded-2xl bg-orange-50/95 hover:bg-orange-100 border border-orange-300/90 shadow-sm flex items-center justify-center gap-1 text-orange-700 font-mono-num font-extrabold text-xs cursor-pointer transition-colors shrink-0 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
               title={`Ketma-ket faollik: ${streakDays} kun`}
+              aria-label={`Ketma-ket faollik: ${streakDays} kun`}
             >
               <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0" />
               <span>{streakDays}</span>
             </button>
 
             <div
-              className="hidden md:flex h-9 sm:h-10 px-2.5 rounded-2xl bg-indigo-50/95 border border-indigo-200 shadow-sm items-center font-mono-num font-extrabold text-xs text-indigo-800 whitespace-nowrap shrink-0"
+              className="hidden md:flex h-10 px-2.5 rounded-2xl bg-indigo-50/95 border border-indigo-200 shadow-sm items-center font-mono-num font-extrabold text-xs text-indigo-800 whitespace-nowrap shrink-0"
               title={`${gameDay}-o'quv kuni`}
             >
               {gameDay}-kun
             </div>
 
             <div
-              className={`hidden sm:flex h-9 sm:h-10 px-2.5 rounded-2xl border shadow-sm items-center gap-1 font-mono-num font-extrabold text-xs whitespace-nowrap shrink-0 tabular-nums ${
+              className={`hidden sm:flex h-10 px-2.5 rounded-2xl border shadow-sm items-center gap-1 font-mono-num font-extrabold text-xs whitespace-nowrap shrink-0 tabular-nums ${
                 playtimeRemainingSec <= 900
                   ? 'bg-amber-50/95 border-amber-300 text-amber-800'
                   : 'bg-white/95 border-slate-200 text-slate-700'
@@ -971,100 +1001,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               />
               <span>{formatPlaytimeCompact(playtimeRemainingSec)}</span>
             </div>
-
-            {showProfilePopover && (
-              <div
-                role="dialog"
-                aria-label="O'quvchi statistikasi"
-                className="absolute top-full left-0 mt-2 w-64 max-w-[calc(100vw-24px)] bg-white border border-slate-200 rounded-2xl shadow-lg p-3.5 text-xs text-slate-700 z-30"
-              >
-                <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
-                  <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-white font-display font-extrabold text-sm shrink-0"
-                    style={{ backgroundColor: profile.shirtColor }}
-                  >
-                    {profile.name.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-display font-bold text-sm text-slate-900 truncate">
-                      {profile.name}
-                    </div>
-                    <div className="text-slate-500 font-medium">{profile.grade}-sinf o&apos;quvchisi</div>
-                  </div>
-                </div>
-
-                <div className="pt-2.5 pb-2 border-b border-slate-100">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-indigo-800 mb-1">
-                    <span className="inline-flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                      {levelInfo.level}-daraja · {levelInfo.title}
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-indigo-500"
-                      style={{ width: `${levelInfo.progressPct}%` }}
-                    />
-                  </div>
-                  <div className="text-[11px] font-mono-num text-slate-500 mt-1 text-right">
-                    {levelInfo.nextLevelXp !== null
-                      ? `${levelInfo.currentXp} / ${levelInfo.nextLevelXp} XP`
-                      : `${levelInfo.currentXp} XP (Maksimal)`}
-                  </div>
-                </div>
-
-                <div className="pt-2 space-y-1.5 font-mono-num">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">O&apos;quv kuni</span>
-                    <span className="font-bold text-indigo-700">{gameDay}-kun</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Bugungi qolgan vaqt</span>
-                    <span
-                      className={`font-bold ${
-                        playtimeRemainingSec <= 900 ? 'text-amber-600' : 'text-sky-700'
-                      }`}
-                    >
-                      {formatPlaytimeCompact(playtimeRemainingSec)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Joriy qavat</span>
-                    <span className="font-bold text-slate-900">{currentFloor}-qavat</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Bajarilgan darslar</span>
-                    <span className="font-bold text-slate-900">{profile.completedLessons}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Ketma-ket kunlar</span>
-                    <span className="inline-flex items-center gap-1 font-bold text-orange-600">
-                      <Flame className="w-3.5 h-3.5 text-orange-500" />
-                      {streakDays} kun
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Medallar</span>
-                    <span className="font-bold text-slate-900">
-                      {profile.unlockedAwards.length} / {ALL_AWARDS.length}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProfileOpen(false);
-                    setProfileHovered(false);
-                    onOpenParentReport();
-                  }}
-                  className="mt-3 w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 font-display font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <BarChart3 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                  <span>Ota-ona hisoboti</span>
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Top-Center (Landscape Mobile, Tablet & Desktop >= sm): Svetofor Pill in Courtyard OR Lesson Guidance Pill */}
@@ -1134,31 +1070,40 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             )}
           </div>
 
-          {/* Top-Right: Coins + Compact Quick Menu (Mobile/Tablet < xl) + Full Desktop Toolbar (xl+) */}
+          {/* Top-Right: Coins + Unified Map + Compact Quick Menu (< xl) + Full Desktop Toolbar (xl+) */}
           <div
             {...hudGuardProps}
-            className="pointer-events-auto flex flex-wrap sm:flex-nowrap items-center justify-end gap-1.5 sm:gap-2 shrink-0 ml-auto"
+            className="pointer-events-auto flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 ml-auto"
           >
-            <div
-              className="min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-amber-50/95 border border-amber-300/90 shadow-sm flex items-center gap-1.5 shrink-0"
+            <motion.div
+              data-hud-coin-pill="true"
+              animate={
+                coinBouncePulse
+                  ? { scale: [1, 1.15, 1] }
+                  : { scale: 1 }
+              }
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform' }}
+              className="min-h-[40px] h-10 px-2 py-1 sm:px-3 rounded-xl bg-amber-50/95 border border-amber-300/90 shadow-sm flex items-center gap-1 sm:gap-1.5 shrink-0"
               title="Tangalar"
+              aria-label={`Tangalar: ${DEV_UNLIMITED_COINS ? Math.max(999999, profile.coins) : profile.coins}`}
             >
               <Coins className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
               <span className="font-mono-num font-extrabold text-xs sm:text-sm text-amber-950 whitespace-nowrap">
                 {DEV_UNLIMITED_COINS ? Math.max(999999, profile.coins) : profile.coins}
               </span>
-            </div>
+            </motion.div>
 
             {inLibrary && onOpenLibraryBooks && (
               <button
                 type="button"
                 onClick={onOpenLibraryBooks}
-                className="min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                className="min-h-[40px] h-10 px-2 py-1 sm:px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 title="Kitoblar javoni va mutolaa"
+                aria-label="Kitoblar javoni va mutolaa"
               >
                 <BookOpen className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">📚 Kitob o&apos;qish</span>
-                <span className="sm:hidden">Kitoblar</span>
               </button>
             )}
 
@@ -1166,12 +1111,12 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <button
                 type="button"
                 onClick={onOpenCafeteriaMenu}
-                className="min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                className="min-h-[40px] h-10 px-2 py-1 sm:px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 font-display font-bold text-xs sm:text-sm whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
                 title="Bufet menyusi"
+                aria-label="Bufet menyusi"
               >
                 <UtensilsCrossed className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">🍽️ Menyu</span>
-                <span className="sm:hidden">Menyu</span>
               </button>
             )}
 
@@ -1179,14 +1124,14 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             <button
               type="button"
               onClick={onOpenXarita}
-              className="min-h-[44px] sm:min-h-[40px] h-11 sm:h-10 px-2.5 sm:px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-sm transition-colors flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0 whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="min-h-[40px] min-w-[40px] h-10 px-2 py-1 sm:px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-sm transition-colors flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shrink-0 whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               title="Maktab va kampus xaritasi"
               aria-label="Xarita"
             >
               <span className="text-sm sm:text-base leading-none" aria-hidden="true">
                 🗺️
               </span>
-              <span className="flex flex-col items-start leading-none">
+              <span className="hidden min-[380px]:flex flex-col items-start leading-none">
                 <span className="font-display font-extrabold text-xs sm:text-sm">Xarita</span>
                 <span className="text-[10px] font-semibold text-emerald-100 hidden sm:inline mt-0.5">
                   {currentPlaceShort}
@@ -1316,7 +1261,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             <button
               type="button"
               onClick={onToggleMute}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] h-11 w-11 sm:h-10 sm:w-10 rounded-xl bg-white/95 hover:bg-slate-100 border border-slate-200 text-slate-700 shadow-sm transition-colors flex items-center justify-center cursor-pointer shrink-0 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="min-w-[40px] min-h-[40px] h-10 w-10 rounded-xl bg-white/95 hover:bg-slate-100 border border-slate-200 text-slate-700 shadow-sm transition-colors flex items-center justify-center cursor-pointer shrink-0 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               title={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
               aria-label={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
             >
@@ -1346,14 +1291,14 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               </button>
             </div>
 
-            {/* Mobile & Tablet Quick Menu Button (< xl) */}
-            <div ref={quickMenuRef} className="relative xl:hidden shrink-0">
+            {/* Mobile & Tablet Quick Menu Trigger (< xl) */}
+            <div ref={quickMenuRef} className="xl:hidden shrink-0">
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
-                className={`relative min-w-[44px] min-h-[44px] sm:min-w-[40px] sm:min-h-[40px] h-11 sm:h-10 px-3 rounded-xl border shadow-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer font-display font-bold text-xs whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`relative min-w-[40px] min-h-[40px] h-10 px-2.5 sm:px-3 rounded-xl border shadow-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer font-display font-bold text-xs whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   menuOpen
                     ? 'bg-slate-900 border-slate-900 text-white'
                     : 'bg-white/95 hover:bg-slate-100 border-slate-200 text-slate-800'
@@ -1364,65 +1309,13 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 <LayoutGrid className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">Menyu</span>
                 {claimableQuestsCount > 0 ? (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-mono-num font-extrabold text-[10px] flex items-center justify-center border-2 border-white">
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white font-mono-num font-extrabold text-[10px] flex items-center justify-center border border-white">
                     {claimableQuestsCount}
                   </span>
                 ) : breakGamesReady ? (
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" />
+                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" />
                 ) : null}
               </button>
-
-              {menuOpen && (
-                <div
-                  role="menu"
-                  aria-label="Maktab bo'limlari"
-                  className="absolute top-full right-0 mt-2 w-[272px] sm:w-[310px] max-w-[calc(100vw-20px)] max-h-[calc(100vh-88px)] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-2xl p-2.5 z-40"
-                >
-                  <div className="flex items-center justify-between px-1.5 pb-2 mb-2 border-b border-slate-100">
-                    <span className="text-xs font-display font-bold text-slate-600">
-                      Maktab bo&apos;limlari
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setMenuOpen(false)}
-                      className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer"
-                      aria-label="Menyuni yopish"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {quickMenuItems.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          item.onClick();
-                        }}
-                        className="relative min-h-[46px] px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200/70 flex items-center gap-2 text-left transition-colors cursor-pointer"
-                      >
-                        <span
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${item.iconBg}`}
-                        >
-                          {item.icon}
-                        </span>
-                        <span className="text-xs font-display font-bold text-slate-800 leading-tight">
-                          {item.label}
-                        </span>
-                        {item.badge !== undefined && item.badge > 0 ? (
-                          <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-mono-num font-extrabold text-[10px] flex items-center justify-center">
-                            {item.badge}
-                          </span>
-                        ) : item.readyDot ? (
-                          <span className="ml-auto w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-                        ) : null}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -1487,7 +1380,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             {...hudGuardProps}
             role="status"
             aria-live="polite"
-            className="pointer-events-auto bg-orange-950/90 border border-orange-400 text-white rounded-full px-3.5 py-1.5 shadow-lg flex items-center gap-2 text-xs font-display font-bold"
+            className="pointer-events-auto bg-orange-950/90 border border-orange-400 text-white rounded-full px-3 py-1 shadow-lg flex items-center gap-2 text-xs font-display font-bold"
           >
             <span className="text-sm leading-none">{activeBuff.emoji}</span>
             <span className="whitespace-nowrap">{activeBuff.label}</span>
@@ -1504,7 +1397,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             {...hudGuardProps}
             role="status"
             aria-live="polite"
-            className="pointer-events-auto bg-emerald-950/90 border border-emerald-400 text-white rounded-full px-3.5 py-1.5 shadow-lg flex items-center gap-2.5 text-xs font-display font-bold"
+            className="pointer-events-auto bg-emerald-950/90 border border-emerald-400 text-white rounded-full px-3 py-1 shadow-lg flex items-center gap-2 text-xs font-display font-bold"
           >
             <BookOpen className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
             <span className="font-mono-num">
@@ -1522,60 +1415,182 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         )}
       </div>
 
-      {/* FLOATING ETHICS REWARD / PENALTY FEEDBACK BANNER (non-obstructive upper-center) */}
-      {ethicsFeedback && (
+      {/* PROFILE POPOVER (Rendered outside horizontal-scroll bar so it is never clipped) */}
+      {showProfilePopover && (
         <div
-          key={ethicsFeedback.id}
-          role="status"
-          aria-live="polite"
-          className="pointer-events-none fixed top-24 sm:top-16 left-1/2 -translate-x-1/2 z-30 px-3 max-w-[calc(100vw-24px)]"
+          ref={profilePopoverRef}
+          {...hudGuardProps}
+          onMouseEnter={() => setProfileHovered(true)}
+          onMouseLeave={() => setProfileHovered(false)}
+          role="dialog"
+          aria-label="O'quvchi statistikasi"
+          className="pointer-events-auto fixed top-12 sm:top-16 left-2 sm:left-3 lg:left-4 w-64 max-w-[calc(100vw-16px)] bg-white border border-slate-200 rounded-2xl shadow-lg p-3.5 text-xs text-slate-700 z-40"
         >
-          <div
-            className={`rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 shadow-xl border-2 flex items-center gap-3 transition-transform duration-300 ${
-              ethicsFeedback.kind === 'reward'
-                ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
-                : 'bg-rose-50 border-rose-400 text-rose-950'
-            }`}
-          >
+          <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
             <div
-              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-lg font-extrabold shrink-0 ${
-                ethicsFeedback.kind === 'reward'
-                  ? 'bg-emerald-500 text-white'
-                  : 'bg-rose-500 text-white'
-              }`}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white font-display font-extrabold text-sm shrink-0"
+              style={{ backgroundColor: profile.shirtColor }}
             >
-              {ethicsFeedback.kind === 'reward' ? (
-                <Star className="w-5 h-5 fill-current" />
-              ) : (
-                <AlertTriangle className="w-5 h-5" />
-              )}
+              {profile.name.charAt(0).toUpperCase()}
             </div>
-            <div className="leading-tight min-w-0">
-              <div className="font-display font-extrabold text-xs sm:text-base truncate">
-                {ethicsFeedback.title}
+            <div className="min-w-0">
+              <div className="font-display font-bold text-sm text-slate-900 truncate">
+                {profile.name}
               </div>
+              <div className="text-slate-500 font-medium">{profile.grade}-sinf o&apos;quvchisi</div>
+            </div>
+          </div>
+
+          <div className="pt-2.5 pb-2 border-b border-slate-100">
+            <div className="flex items-center justify-between text-[11px] font-bold text-indigo-800 mb-1">
+              <span className="inline-flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                {levelInfo.level}-daraja · {levelInfo.title}
+              </span>
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
               <div
-                className={`text-[11px] sm:text-xs font-semibold mt-0.5 truncate ${
-                  ethicsFeedback.kind === 'reward' ? 'text-emerald-700' : 'text-rose-700'
+                className="h-full rounded-full bg-indigo-500"
+                style={{ width: `${levelInfo.progressPct}%` }}
+              />
+            </div>
+            <div className="text-[11px] font-mono-num text-slate-500 mt-1 text-right">
+              {levelInfo.nextLevelXp !== null
+                ? `${levelInfo.currentXp} / ${levelInfo.nextLevelXp} XP`
+                : `${levelInfo.currentXp} XP (Maksimal)`}
+            </div>
+          </div>
+
+          <div className="pt-2 space-y-1.5 font-mono-num">
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">O&apos;quv kuni</span>
+              <span className="font-bold text-indigo-700">{gameDay}-kun</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Bugungi qolgan vaqt</span>
+              <span
+                className={`font-bold ${
+                  playtimeRemainingSec <= 900 ? 'text-amber-600' : 'text-sky-700'
                 }`}
               >
-                {ethicsFeedback.subtitle}
-              </div>
+                {formatPlaytimeCompact(playtimeRemainingSec)}
+              </span>
             </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Joriy qavat</span>
+              <span className="font-bold text-slate-900">{currentFloor}-qavat</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Bajarilgan darslar</span>
+              <span className="font-bold text-slate-900">{profile.completedLessons}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Ketma-ket kunlar</span>
+              <span className="inline-flex items-center gap-1 font-bold text-orange-600">
+                <Flame className="w-3.5 h-3.5 text-orange-500" />
+                {streakDays} kun
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Medallar</span>
+              <span className="font-bold text-slate-900">
+                {profile.unlockedAwards.length} / {ALL_AWARDS.length}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setProfileOpen(false);
+              setProfileHovered(false);
+              onOpenParentReport();
+            }}
+            className="mt-3 w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 font-display font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <BarChart3 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+            <span>Ota-ona hisoboti</span>
+          </button>
+        </div>
+      )}
+
+      {/* MOBILE / TABLET QUICK MENU DROPDOWN (Rendered outside horizontal-scroll bar so it is never clipped) */}
+      {menuOpen && (
+        <div
+          ref={quickMenuDropdownRef}
+          {...hudGuardProps}
+          role="menu"
+          aria-label="Maktab bo'limlari"
+          className="pointer-events-auto xl:hidden fixed top-12 sm:top-16 right-2 sm:right-3 lg:right-4 w-[272px] sm:w-[310px] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-76px)] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-2xl p-2.5 z-40"
+        >
+          <div className="flex items-center justify-between px-1.5 pb-2 mb-2 border-b border-slate-100">
+            <span className="text-xs font-display font-bold text-slate-600">
+              Maktab bo&apos;limlari
+            </span>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer"
+              aria-label="Menyuni yopish"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {quickMenuItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  item.onClick();
+                }}
+                className="relative min-h-[46px] px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200/70 flex items-center gap-2 text-left transition-colors cursor-pointer"
+              >
+                <span
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${item.iconBg}`}
+                >
+                  {item.icon}
+                </span>
+                <span className="text-xs font-display font-bold text-slate-800 leading-tight">
+                  {item.label}
+                </span>
+                {item.badge !== undefined && item.badge > 0 ? (
+                  <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-mono-num font-extrabold text-[10px] flex items-center justify-center">
+                    {item.badge}
+                  </span>
+                ) : item.readyDot ? (
+                  <span className="ml-auto w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                ) : null}
+              </button>
+            ))}
           </div>
         </div>
       )}
 
-      {/* BOTTOM AREA: Mobile/Tablet Contextual Prompt sits cleanly ABOVE D-Pad & Jump so nothing overlaps */}
+      {/* FLOATING ETHICS REWARD / PENALTY ARCADE RIBBON TOAST (non-obstructive upper-center) */}
+      <ArcadeFeedbackToast
+        feedback={ethicsFeedback}
+        topClassName="top-20 sm:top-16"
+        zIndexClassName="z-30"
+      />
+
+      {/* BOTTOM VIRTUAL CONTROLS & CENTER PROXIMITY PROMPTS (Corner-anchored so nothing overlaps on 360px phones) */}
       {!isInspectingPoster && (
-        <div className="flex flex-col gap-2 w-full">
+        <>
+          {/* Center-Bottom Proximity Prompt (Elevated above D-Pad/Jump on < sm; centered between corners on sm+) */}
           {contextualPromptNode && (
-            <div className="lg:hidden w-full flex justify-center px-1">{contextualPromptNode}</div>
+            <div className="pointer-events-none fixed bottom-44 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-[min(24rem,calc(100vw-24rem))] md:max-w-md flex justify-center">
+              {contextualPromptNode}
+            </div>
           )}
 
-        <div className="flex items-end justify-between gap-2.5 sm:gap-4">
           {/* Bottom-Left: Ergonomic Left-Thumb Movement D-Pad */}
-          <div {...hudGuardProps} className="pointer-events-auto touch-none select-none shrink-0">
+          <div
+            {...hudGuardProps}
+            className="pointer-events-auto fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-2.5 sm:bottom-5 sm:left-5 z-20 touch-none select-none"
+          >
             <div className="grid grid-cols-3 gap-1 sm:gap-1.5 bg-white/95 border border-slate-200 p-1.5 sm:p-2 rounded-2xl shadow-md">
               <div />
               <button
@@ -1614,15 +1629,10 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             </div>
           </div>
 
-          {/* Desktop (>= lg) Inline Bottom-Center Contextual Prompt */}
-          <div className="hidden lg:flex flex-1 justify-center min-w-0">
-            {contextualPromptNode}
-          </div>
-
           {/* Bottom-Right: Right-Hand Emotes & Jump Controls */}
           <div
             {...hudGuardProps}
-            className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2 touch-none select-none shrink-0"
+            className="pointer-events-auto fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-2.5 sm:bottom-5 sm:right-5 z-20 flex flex-col items-end gap-1.5 sm:gap-2 touch-none select-none"
           >
             {/* Compact Emotes Trigger & Popover Menu */}
             <div ref={emoteMenuRef} className="relative">
@@ -1676,7 +1686,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 onClick={() => setEmotesOpen((prev) => !prev)}
                 aria-expanded={emotesOpen}
                 aria-haspopup="menu"
-                className={`min-h-[44px] h-11 px-3.5 rounded-2xl border font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                className={`min-h-[44px] min-w-[44px] h-11 px-3 sm:px-3.5 rounded-2xl border font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                   emotesOpen || activeEmote
                     ? 'bg-amber-400 hover:bg-amber-500 border-amber-500 text-slate-950'
                     : 'bg-white/95 hover:bg-amber-50 border-slate-200 text-slate-800'
@@ -1696,8 +1706,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               Sakrash
             </button>
           </div>
-        </div>
-      </div>
+        </>
       )}
     </div>
   );

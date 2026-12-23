@@ -83,6 +83,10 @@ import type { CafeteriaSnackOption } from './components/CafeteriaModal';
 import type { XaritaDestination } from './components/XaritaModal';
 import { HudOverlay } from './components/HudOverlay';
 import { ConfettiCanvas } from './components/ConfettiCanvas';
+import {
+  RewardJuiceOverlay,
+  type LevelUpCelebrationInfo,
+} from './components/RewardJuiceOverlay';
 
 const SchoolCanvas3D = lazy(() =>
   import('./components/SchoolCanvas3D').then((m) => ({ default: m.SchoolCanvas3D }))
@@ -218,8 +222,6 @@ export default function App() {
   const [courtyardActionToken, setCourtyardActionToken] = useState(0);
   const [dayStats, setDayStats] = useState<DayStatsSummary>({ lessons: 0, coins: 0, xp: 0 });
   const [activeBuff, setActiveBuff] = useState<ActiveFoodBuff | null>(null);
-  const [nearHandwashingSink, setNearHandwashingSink] = useState(false);
-  const [sinkTriggerToken, setSinkTriggerToken] = useState(0);
   const lastHandWashAtRef = useRef<number>(0);
   const lastCrosswalkRewardAtRef = useRef<number>(0);
   const lastLibraryQuestRewardAtRef = useRef<number>(0);
@@ -266,6 +268,8 @@ export default function App() {
     tone: 'level' | 'quest';
   } | null>(null);
   const [awardCelebrationQueue, setAwardCelebrationQueue] = useState<AwardDefinition[]>([]);
+  const [levelUpBanner, setLevelUpBanner] = useState<LevelUpCelebrationInfo | null>(null);
+  const [levelUpConfetti, setLevelUpConfetti] = useState(false);
   const seenUnlockedAwardsRef = useRef<Set<string>>(new Set(profile.unlockedAwards));
   const seenLevelRef = useRef<number>(getLevelProgress(profile.xp).level);
   const emoteClearTimerRef = useRef<number | null>(null);
@@ -273,6 +277,8 @@ export default function App() {
   const ethicsToastTimerRef = useRef<number | null>(null);
   const gamificationToastTimerRef = useRef<number | null>(null);
   const gymConfettiTimerRef = useRef<number | null>(null);
+  const levelUpTimerRef = useRef<number | null>(null);
+  const levelUpConfettiTimerRef = useRef<number | null>(null);
   const gymPrevCompletedRef = useRef<boolean>(false);
   const handledGymFreeSeqRef = useRef<number>(0);
 
@@ -315,6 +321,10 @@ export default function App() {
         window.clearTimeout(gamificationToastTimerRef.current);
       }
       if (gymConfettiTimerRef.current !== null) window.clearTimeout(gymConfettiTimerRef.current);
+      if (levelUpTimerRef.current !== null) window.clearTimeout(levelUpTimerRef.current);
+      if (levelUpConfettiTimerRef.current !== null) {
+        window.clearTimeout(levelUpConfettiTimerRef.current);
+      }
     };
   }, []);
 
@@ -369,23 +379,39 @@ export default function App() {
     }
   }, [profile.unlockedAwards]);
 
-  // Detect XP level-up transitions cleanly
+  // Detect XP level-up transitions cleanly -> 2.5s celebratory sunburst banner + confetti burst
   useEffect(() => {
     const lvlInfo = getLevelProgress(profile.xp);
     if (lvlInfo.level > seenLevelRef.current) {
       seenLevelRef.current = lvlInfo.level;
       if (screen === 'school') {
         soundEngine.playLessonComplete();
-        showGamificationToast({
-          title: `Yangi daraja! ${lvlInfo.level}-daraja: ${lvlInfo.title}`,
-          subtitle: `Jami tajriba: ${lvlInfo.currentXp} XP`,
-          tone: 'level',
+        setLevelUpBanner({
+          id: Date.now() + Math.random(),
+          level: lvlInfo.level,
+          title: lvlInfo.title,
+          xp: lvlInfo.currentXp,
         });
+        setLevelUpConfetti(true);
+
+        if (levelUpTimerRef.current !== null) window.clearTimeout(levelUpTimerRef.current);
+        levelUpTimerRef.current = window.setTimeout(() => {
+          setLevelUpBanner(null);
+          levelUpTimerRef.current = null;
+        }, 3500);
+
+        if (levelUpConfettiTimerRef.current !== null) {
+          window.clearTimeout(levelUpConfettiTimerRef.current);
+        }
+        levelUpConfettiTimerRef.current = window.setTimeout(() => {
+          setLevelUpConfetti(false);
+          levelUpConfettiTimerRef.current = null;
+        }, 3500);
       }
     } else if (lvlInfo.level < seenLevelRef.current) {
       seenLevelRef.current = lvlInfo.level;
     }
-  }, [profile.xp, screen, showGamificationToast]);
+  }, [profile.xp, screen]);
 
   const leaderboardRows = useMemo(() => getSchoolLeaderboard(profile, 'xp'), [profile]);
   const claimableQuestsCount = useMemo(() => getClaimableRewardsCount(profile), [profile]);
@@ -414,14 +440,14 @@ export default function App() {
     isPlaytimeLimitReached;
 
   const showEthicsToast = useCallback((toast: Omit<EthicsFeedbackToast, 'id'>) => {
-    setEthicsFeedback({ ...toast, id: Date.now() });
+    setEthicsFeedback({ ...toast, id: Date.now() + Math.random() });
     if (ethicsToastTimerRef.current !== null) {
       window.clearTimeout(ethicsToastTimerRef.current);
     }
     ethicsToastTimerRef.current = window.setTimeout(() => {
       setEthicsFeedback(null);
       ethicsToastTimerRef.current = null;
-    }, 3400);
+    }, 3500);
   }, []);
 
   const addDayStats = useCallback((delta: Partial<DayStatsSummary>) => {
@@ -1124,12 +1150,7 @@ export default function App() {
     setCafeteriaActionToken((t) => t + 1);
   }, [isPaused, inCafeteria]);
 
-  const handleTriggerWashHands = useCallback(() => {
-    if (isPaused || inGym || inCourtyard || inLibrary || inCafeteria || !nearHandwashingSink) return;
-    setSinkTriggerToken((t) => t + 1);
-  }, [isPaused, inGym, inCourtyard, inLibrary, inCafeteria, nearHandwashingSink]);
-
-  // Press 'E' keyboard shortcut for 3D Gym, courtyard svetofor, Kutubxona, Oshxona, Ustoz salom, trash, book pickup, sink, Wall Poster, or entering a nearby zone
+  // Press 'E' keyboard shortcut for 3D Gym, courtyard svetofor, Kutubxona, Oshxona, Ustoz salom, trash, book pickup, Wall Poster, or entering a nearby zone
   useEffect(() => {
     const canRequestTraffic = Boolean(
       inCourtyard && courtyardTraffic?.nearRequestPost && courtyardTraffic?.canRequestGreen
@@ -1147,7 +1168,6 @@ export default function App() {
         !teacherGreetingPrompt &&
         !canTriggerTrashAction &&
         !canCollectBook &&
-        !nearHandwashingSink &&
         !nearbyPosterSubject &&
         !nearbyZone &&
         !nearbyInactiveZone)
@@ -1184,8 +1204,6 @@ export default function App() {
         handlePickupTrash();
       } else if (canCollectBook) {
         handleCollectBook();
-      } else if (nearHandwashingSink) {
-        handleTriggerWashHands();
       } else if (nearbyPosterSubject) {
         handleOpenInspectPoster(nearbyPosterSubject);
       } else if (nearbyZone) {
@@ -1210,7 +1228,6 @@ export default function App() {
     teacherGreetingPrompt,
     canTriggerTrashAction,
     canCollectBook,
-    nearHandwashingSink,
     nearbyPosterSubject,
     nearbyZone,
     nearbyInactiveZone,
@@ -1220,7 +1237,6 @@ export default function App() {
     handleGreetTeacher,
     handlePickupTrash,
     handleCollectBook,
-    handleTriggerWashHands,
     handleOpenInspectPoster,
     handleCloseInspectPoster,
     handleEnterZone,
@@ -1246,6 +1262,7 @@ export default function App() {
       showEthicsToast({
         kind: 'reward',
         deltaCoins: 20,
+        deltaXp: 20,
         title: `+20 tanga · +20 XP · "${story.title}" o‘qildi!`,
         subtitle: 'Kitobxonlik va bilimingiz uchun mukofot!',
       });
@@ -1277,6 +1294,7 @@ export default function App() {
     showEthicsToast({
       kind: 'reward',
       deltaCoins: 15,
+      deltaXp: 15,
       title: '+15 tanga · +15 XP · Barcha kitoblar javonga joylandi!',
       subtitle: 'Tartibli va mas’uliyatli kitobxon!',
     });
@@ -1333,36 +1351,62 @@ export default function App() {
     showEthicsToast({
       kind: 'reward',
       deltaCoins: 10,
+      deltaXp: 10,
       title: "+10 tanga · +10 XP · Yo'l qoidasi bilimdoni!",
       subtitle: "Yashil chiroqda zebra chizig'idan to'g'ri o'tdingiz!",
     });
   }, [addDayStats, showEthicsToast]);
 
   const handleCrosswalkPenalty = useCallback(
-    (reason: 'red_light' | 'jaywalking' = 'red_light') => {
+    (
+      reason: 'red_light' | 'jaywalking' = 'red_light',
+      amount = 5,
+      violationCount = 1
+    ) => {
+      const fine = Math.max(0, Math.round(amount));
       setProfile((prev) => {
-        const updated = applyEtiquettePenalty(prev, 5);
+        const updated = applyEtiquettePenalty(prev, fine);
         saveProfile(updated);
         return updated;
       });
-      if (reason === 'jaywalking') {
+      if (violationCount > 5 || fine >= 10) {
         showEthicsToast({
           kind: 'penalty',
-          deltaCoins: -5,
-          title: "-5 tanga · Faqat piyodalar o'tish yo'lagidan (zebradan) o'ting!",
-          subtitle: "Yo'lning boshqa qismidan kesib o'tish xavfli.",
+          deltaCoins: -fine,
+          title: `-${fine} tanga · Takroriy qoidabuzarlik! Darhol trotuarga chiqing!`,
+          subtitle:
+            reason === 'jaywalking'
+              ? "Yo'lning belgilanmagan qismida qolish juda xavfli."
+              : "Qizil chiroqda yo'lda qolish mumkin emas!",
         });
       } else {
         showEthicsToast({
           kind: 'penalty',
-          deltaCoins: -5,
-          title: "-5 tanga · Qizil chiroqda yo'ldan o'tish mumkin emas!",
-          subtitle: 'Svetofor yashil chirog‘ini kuting va zebra chizig‘idan o‘ting.',
+          deltaCoins: -fine,
+          title: `-${fine} tanga · Yo'l harakati qoidasini buzdingiz!`,
+          subtitle:
+            reason === 'jaywalking'
+              ? "Faqat piyodalar o'tish yo'lagidan (zebradan) o'ting."
+              : "Svetofor yashil chirog'ini kuting va zebra chizig'idan o'ting.",
         });
       }
     },
     [showEthicsToast]
   );
+
+  const handleLawnPenalty = useCallback(() => {
+    setProfile((prev) => {
+      const updated = applyEtiquettePenalty(prev, 3);
+      saveProfile(updated);
+      return updated;
+    });
+    showEthicsToast({
+      kind: 'penalty',
+      deltaCoins: -3,
+      title: "🌿 -3 tanga · Maysa va gullarni bosmang! Yo'lakdan yuring.",
+      subtitle: "Maktab hovlisidagi maysazor va gullarni asrang.",
+    });
+  }, [showEthicsToast]);
 
   const handleTeacherGreetingOutcome = useCallback(
     (outcome: TeacherGreetingOutcome) => {
@@ -1385,6 +1429,7 @@ export default function App() {
         showEthicsToast({
           kind: 'reward',
           deltaCoins: 10,
+          deltaXp: 10,
           title: "+10 tanga · +10 XP · Odobli o'quvchi!",
           subtitle: 'Va alaykum assalom, barakalla!',
         });
@@ -1666,6 +1711,7 @@ export default function App() {
       showEthicsToast({
         kind: 'reward',
         deltaCoins: earnedCoins,
+        deltaXp: earnedXp > 0 ? earnedXp : undefined,
         title:
           earnedXp > 0
             ? `+${earnedCoins} tanga · +${earnedXp} XP · Barcha kitoblar topildi!`
@@ -1742,6 +1788,7 @@ export default function App() {
           showEthicsToast({
             kind: 'reward',
             deltaCoins: 20,
+            deltaXp: 15,
             title:
               roundEvt.station === 'ball'
                 ? `+20 tanga · +15 XP · 3 ta savat goli!`
@@ -1803,6 +1850,7 @@ export default function App() {
         showEthicsToast({
           kind: 'reward',
           deltaCoins: 10,
+          deltaXp: 10,
           title: '+10 tanga · +10 XP · Ozodalik uchun!',
           subtitle: `${outcome.trashLabel} axlat qutisiga tashlandi!`,
         });
@@ -2004,6 +2052,7 @@ export default function App() {
     showEthicsToast({
       kind: 'reward',
       deltaCoins: 5,
+      deltaXp: 5,
       title: "+5 tanga · +5 XP · Qo'llar yuvildi!",
       subtitle: "🧼 Barakalla! Toza qo'llar — sog'liq garovi!",
     });
@@ -2218,7 +2267,6 @@ export default function App() {
     libraryReturnToCampusRef.current = false;
     cafeteriaReturnToCampusRef.current = false;
     setCourtyardOriginBuilding('school');
-    setNearHandwashingSink(false);
     setActiveBuff(null);
     setCourtyardStreetSpawn(false);
     setCourtyardTraffic(null);
@@ -2317,6 +2365,7 @@ export default function App() {
           onCourtyardTrafficChange={setCourtyardTraffic}
           onCrosswalkReward={handleCrosswalkReward}
           onCrosswalkPenalty={handleCrosswalkPenalty}
+          onLawnPenalty={handleLawnPenalty}
           onLibraryPromptChange={setLibraryPrompt}
           onLibraryOpenBookReader={() => {
             soundEngine.playEquip();
@@ -2330,8 +2379,6 @@ export default function App() {
             setActiveModal({ type: 'cafeteria' });
           }}
           speedMultiplier={getLiveFoodBuff(activeBuff)?.speedMultiplier ?? 1}
-          sinkTriggerToken={sinkTriggerToken}
-          onSinkPromptChange={setNearHandwashingSink}
           onWashHands={handleWashHands}
           onGymSnapshot={handleGymSnapshot}
           onGymPlayerEmote={(emote, dur) => setActiveEmote(dur ? emote : null)}
@@ -2405,7 +2452,6 @@ export default function App() {
           gameDay={Math.max(1, profile.gameDay ?? 1)}
           playtimeRemainingSec={Math.max(0, DAILY_PLAYTIME_LIMIT_SEC - livePlaytimeSec)}
           activeBuff={activeBuff}
-          nearHandwashingSink={isPaused ? false : nearHandwashingSink}
           virtualControlsRef={virtualControlsRef}
           onToggleMute={handleToggleMute}
           onOpenSchedule={() => {
@@ -2479,7 +2525,6 @@ export default function App() {
             soundEngine.playEquip();
             setActiveModal({ type: 'cafeteria' });
           }}
-          onWashHands={handleTriggerWashHands}
         />
       )}
 
@@ -2505,8 +2550,11 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Confetti Celebration on completing a 3D PE lesson */}
-      <ConfettiCanvas active={gymConfettiActive} zIndexClass="z-40" />
+      {/* Confetti Celebration on completing a 3D PE lesson or Level-Up */}
+      <ConfettiCanvas active={gymConfettiActive || levelUpConfetti} zIndexClass="z-40" />
+
+      {/* Roblox / Arcade Game Juice Overlay (Flying Coins, +XP Bursts, Red Flash, Level-Up Sunburst) */}
+      <RewardJuiceOverlay ethicsFeedback={ethicsFeedback} levelUpInfo={levelUpBanner} />
 
       {/* 0.5-Second Elevator Floor / Gym Transition Overlay */}
       {(elevatorTransition || gymTransition) && (

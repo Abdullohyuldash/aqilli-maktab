@@ -63,3 +63,25 @@
   animation: alifbe-shake 0.36s ease-in-out;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes slow-sunburst-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-sunburst-slow {
+  animation: slow-sunburst-spin 16s linear infinite;
+  will-change: transform;
+}

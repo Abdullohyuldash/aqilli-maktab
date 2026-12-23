@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Activity,
-  AlertTriangle,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -12,7 +12,6 @@ import {
   Gamepad2,
   GraduationCap,
   Moon,
-  Star,
   Sun,
   Trophy,
   Volume2,
@@ -29,6 +28,7 @@ import {
 import { PE_GRADE_1_LESSONS } from '../data/peGrade1';
 import { formatCooldownMmSs, getBreakGameStatus } from '../data/breakGames';
 import { playLessonAudio, resolveLessonAudioId, soundEngine, stopSpeaking } from '../utils/sound';
+import { ArcadeFeedbackToast } from './ArcadeFeedbackToast';
 
 interface GymHudOverlayProps {
   profile: PlayerProfile;
@@ -65,6 +65,54 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
 }) => {
   const [showSelector, setShowSelector] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [coinBouncePulse, setCoinBouncePulse] = useState(false);
+  const prevCoinsRef = useRef<number>(profile.coins);
+  const lastBouncedToastIdRef = useRef<number | null>(null);
+  const coinBounceTimerRef = useRef<number | null>(null);
+  const coinArriveDelayTimerRef = useRef<number | null>(null);
+
+  const triggerCoinPillPop = () => {
+    setCoinBouncePulse(false);
+    window.requestAnimationFrame(() => setCoinBouncePulse(true));
+    if (coinBounceTimerRef.current !== null) window.clearTimeout(coinBounceTimerRef.current);
+    coinBounceTimerRef.current = window.setTimeout(() => {
+      setCoinBouncePulse(false);
+      coinBounceTimerRef.current = null;
+    }, 450);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (coinBounceTimerRef.current !== null) window.clearTimeout(coinBounceTimerRef.current);
+      if (coinArriveDelayTimerRef.current !== null) window.clearTimeout(coinArriveDelayTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const coinsIncreased = profile.coins > prevCoinsRef.current;
+    prevCoinsRef.current = profile.coins;
+
+    if (
+      ethicsFeedback &&
+      ethicsFeedback.kind === 'reward' &&
+      ethicsFeedback.deltaCoins > 0 &&
+      lastBouncedToastIdRef.current !== ethicsFeedback.id
+    ) {
+      lastBouncedToastIdRef.current = ethicsFeedback.id;
+      if (coinArriveDelayTimerRef.current !== null) {
+        window.clearTimeout(coinArriveDelayTimerRef.current);
+      }
+      coinArriveDelayTimerRef.current = window.setTimeout(() => {
+        triggerCoinPillPop();
+        coinArriveDelayTimerRef.current = null;
+      }, 820);
+      return;
+    }
+
+    if (coinsIncreased) {
+      triggerCoinPillPop();
+    }
+  }, [ethicsFeedback, profile.coins]);
 
   const gymStatus = getBreakGameStatus(profile.breakGameState, 'gymFree', nowMs);
 
@@ -256,21 +304,21 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
   ) : null;
 
   return (
-    <div className="fixed inset-0 pointer-events-none flex flex-col justify-between p-2 sm:p-3 lg:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] z-30 select-none">
+    <div className="fixed inset-0 pointer-events-none z-30 select-none">
       {/* TOP BAR & USTOZ RUSTAM LIVE COMMAND STRIP */}
-      <div className="flex flex-col gap-1.5 sm:gap-2 items-center w-full">
-        {/* Top Header Bar (wraps gracefully on ultra-narrow portrait screens) */}
+      <div className="fixed top-0 inset-x-0 z-30 pointer-events-none flex flex-col gap-1 sm:gap-2 items-center p-1.5 sm:p-3 lg:p-4">
+        {/* Top Header Bar (compact & scrollable if needed on narrow 360px portrait) */}
         <div
           {...hudGuardProps}
-          className="w-full flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 bg-slate-900/95 text-white px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-2xl shadow-xl pointer-events-auto border border-sky-500/35"
+          className="w-full flex items-center justify-between gap-1.5 sm:gap-2 bg-slate-900/95 text-white px-2 py-1 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl shadow-xl pointer-events-auto border border-sky-500/35 overflow-x-auto no-scrollbar"
         >
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink-0 sm:flex-1">
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center shrink-0">
               <Activity className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] uppercase tracking-wider text-sky-300 font-bold whitespace-nowrap">
-                <span className="sm:hidden">{isFreeMode ? 'Erkin Mashq' : 'Sport Zali'}</span>
+              <div className="flex items-center gap-1 sm:gap-2 text-[10px] sm:text-[11px] uppercase tracking-wider text-sky-300 font-bold whitespace-nowrap">
+                <span className="sm:hidden">{isFreeMode ? 'Mashq' : 'Zal'}</span>
                 <span className="hidden sm:inline">
                   {isFreeMode ? '3D Sport Zali · Erkin Mashq' : '3D Sport Zali · 1-Sinf'}
                 </span>
@@ -278,10 +326,10 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                 {isFreeMode ? (
                   <span className="text-emerald-300 font-mono-num">
                     {gymStatus.canEarnReward
-                      ? `Mukofot: ${gymStatus.dailyUsed}/${gymStatus.dailyCap}`
+                      ? `${gymStatus.dailyUsed}/${gymStatus.dailyCap}`
                       : gymStatus.isDailyCapped
-                      ? `Mashq (${gymStatus.dailyUsed}/${gymStatus.dailyCap})`
-                      : `Mashq · ${formatCooldownMmSs(gymStatus.cooldownRemainingMs)}`}
+                      ? `${gymStatus.dailyUsed}/${gymStatus.dailyCap}`
+                      : formatCooldownMmSs(gymStatus.cooldownRemainingMs)}
                   </span>
                 ) : (
                   <span className="text-emerald-300 font-mono-num">
@@ -297,7 +345,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                   <>
                     <span className="text-slate-500">•</span>
                     <span
-                      className={`font-mono-num inline-flex items-center gap-1 ${
+                      className={`font-mono-num inline-flex items-center gap-0.5 sm:gap-1 ${
                         snapshot.timerSec <= 3 ? 'text-rose-400 font-extrabold' : 'text-amber-300'
                       }`}
                     >
@@ -307,7 +355,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                   </>
                 )}
               </div>
-              <div className="text-xs sm:text-sm font-display font-extrabold text-white truncate flex items-center gap-2">
+              <div className="hidden sm:flex text-xs sm:text-sm font-display font-extrabold text-white truncate items-center gap-2">
                 <span className="truncate">
                   {isFreeMode ? 'Erkin Mashq va Rekord' : lessonPlan.topicTitle}
                 </span>
@@ -321,7 +369,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-1.5 sm:gap-2 shrink-0 ml-auto">
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 ml-auto">
             <button
               type="button"
               onClick={() => {
@@ -329,12 +377,13 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                 setShowSelector(false);
                 onToggleFreeMode(!isFreeMode);
               }}
-              className={`min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap touch-none ${
+              className={`min-h-[38px] min-w-[38px] sm:min-h-[36px] h-9.5 sm:h-9 px-2 py-1 sm:px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap touch-none ${
                 isFreeMode
                   ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
                   : 'bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-300'
               }`}
               title="Erkin Mashq va Rekord"
+              aria-label="Erkin Mashq va Rekord"
             >
               <Gamepad2 className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Erkin Mashq</span>
@@ -346,25 +395,36 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
                 soundEngine.playEquip();
                 setShowSelector((prev) => !prev);
               }}
-              className="min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap touch-none"
+              className="min-h-[38px] min-w-[38px] sm:min-h-[36px] h-9.5 sm:h-9 px-2 py-1 sm:px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap touch-none"
+              title="Dars tanlash (1–34)"
+              aria-label="Dars tanlash"
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
-              <span className="sm:hidden">Darslar</span>
+              <span className="hidden min-[400px]:inline sm:hidden">Dars</span>
               <span className="hidden sm:inline">Dars tanlash (1–34)</span>
             </button>
 
-            <div
-              className="min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-2 sm:px-3 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-mono-num font-bold border border-amber-500/35 flex items-center gap-1 sm:gap-1.5 whitespace-nowrap"
+            <motion.div
+              data-hud-coin-pill="true"
+              animate={
+                coinBouncePulse
+                  ? { scale: [1, 1.15, 1] }
+                  : { scale: 1 }
+              }
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform' }}
+              className="min-h-[38px] sm:min-h-[36px] h-9.5 sm:h-9 px-2 py-1 sm:px-3 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-mono-num font-bold border border-amber-500/35 flex items-center gap-1 sm:gap-1.5 whitespace-nowrap"
               title="Tangalar"
+              aria-label={`Tangalar: ${profile.coins}`}
             >
               <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <span>{profile.coins}</span>
-            </div>
+            </motion.div>
 
             <button
               type="button"
               onClick={onToggleMute}
-              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] h-11 w-11 sm:h-9 sm:w-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition cursor-pointer shrink-0 touch-none"
+              className="min-w-[38px] min-h-[38px] sm:min-w-[36px] sm:min-h-[36px] h-9.5 w-9.5 sm:h-9 sm:w-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition cursor-pointer shrink-0 touch-none"
               title={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
               aria-label={muted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
             >
@@ -374,14 +434,14 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <button
               type="button"
               onClick={onOpenXarita}
-              className="min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-md flex items-center gap-1.5 cursor-pointer whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="min-h-[38px] min-w-[38px] sm:min-h-[36px] h-9.5 sm:h-9 px-2 py-1 sm:px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-md flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               title="Maktab va kampus xaritasi"
               aria-label="Xarita"
             >
               <span className="text-sm leading-none" aria-hidden="true">
                 🗺️
               </span>
-              <span className="flex flex-col items-start leading-none">
+              <span className="hidden min-[380px]:flex flex-col items-start leading-none">
                 <span className="font-display font-extrabold">Xarita</span>
                 <span className="text-[9px] font-semibold text-emerald-100 hidden sm:inline">
                   Sport Zali
@@ -394,11 +454,11 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
         {/* Ustoz Rustam Live Command Strip (ultra-slim on mobile, compact on tablet/desktop) */}
         <div
           {...hudGuardProps}
-          className="pointer-events-auto max-w-2xl w-full bg-white/95 border-2 border-sky-400/70 rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 shadow-lg flex items-center justify-between gap-2 sm:gap-3"
+          className="pointer-events-auto max-w-2xl w-full bg-white/95 border-2 border-sky-400/70 rounded-xl sm:rounded-2xl px-2 py-1 sm:px-4 sm:py-2 shadow-lg flex items-center justify-between gap-2 sm:gap-3"
         >
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
+            <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <GraduationCap className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
               <div className="font-display font-extrabold text-xs sm:text-sm md:text-base text-slate-900 truncate">
@@ -437,8 +497,9 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             <button
               type="button"
               onClick={handleSpeakTeacher}
-              className="min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold border border-sky-300 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap touch-none"
+              className="min-h-[36px] min-w-[36px] sm:min-h-[36px] h-9 px-2 sm:px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold border border-sky-300 transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap touch-none"
               title="Ustoz ko'rsatmasini tinglash"
+              aria-label="Ustoz ko'rsatmasini tinglash"
             >
               <Volume2 className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">Tinglash</span>
@@ -451,7 +512,7 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
       {showSelector && (
         <div
           {...hudGuardProps}
-          className="fixed top-14 sm:top-20 left-3 right-3 sm:left-4 sm:right-4 max-w-2xl mx-auto bg-slate-900/98 border border-sky-500/45 rounded-2xl p-3 sm:p-4 shadow-2xl pointer-events-auto max-h-[90dvh] overflow-y-auto z-40"
+          className="fixed top-14 sm:top-20 left-3 right-3 sm:left-4 sm:right-4 max-w-2xl mx-auto bg-slate-900/98 border border-sky-500/45 rounded-2xl p-3 sm:p-4 shadow-2xl pointer-events-auto max-h-[85dvh] overflow-y-auto z-40"
         >
           <div className="flex justify-between items-center mb-3 border-b border-slate-700 pb-2">
             <h3 className="text-white font-display font-bold text-sm">
@@ -491,127 +552,84 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
         </div>
       )}
 
-      {/* FLOATING ETHICS / LOCKER ROOM FEEDBACK TOAST */}
-      {ethicsFeedback && (
-        <div
-          key={ethicsFeedback.id}
-          role="status"
-          aria-live="polite"
-          className="pointer-events-none fixed top-24 sm:top-28 left-1/2 -translate-x-1/2 z-40 px-3 max-w-[calc(100vw-24px)]"
-        >
-          <div
-            className={`rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 shadow-xl border-2 flex items-center gap-3 ${
-              ethicsFeedback.kind === 'reward'
-                ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
-                : 'bg-rose-50 border-rose-400 text-rose-950'
-            }`}
-          >
-            <div
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center font-extrabold shrink-0 ${
-                ethicsFeedback.kind === 'reward'
-                  ? 'bg-emerald-500 text-white'
-                  : 'bg-rose-500 text-white'
-              }`}
-            >
-              {ethicsFeedback.kind === 'reward' ? (
-                <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
-              ) : (
-                <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5" />
-              )}
-            </div>
-            <div className="leading-tight min-w-0 max-w-md">
-              <div className="font-display font-extrabold text-xs sm:text-sm truncate">
-                {ethicsFeedback.title}
-              </div>
-              <div
-                className={`text-[11px] sm:text-xs font-semibold mt-0.5 truncate ${
-                  ethicsFeedback.kind === 'reward' ? 'text-emerald-700' : 'text-rose-700'
-                }`}
-              >
-                {ethicsFeedback.subtitle}
-              </div>
-            </div>
-          </div>
+      {/* FLOATING ETHICS / LOCKER ROOM ARCADE RIBBON TOAST */}
+      <ArcadeFeedbackToast
+        feedback={ethicsFeedback}
+        topClassName="top-24 sm:top-28"
+        zIndexClassName="z-40"
+      />
+
+      {/* CENTER-BOTTOM CONTEXTUAL 3D MECHANIC BARS (Elevated on < sm portrait, centered between corners on sm+) */}
+      {contextualGymHudNode && (
+        <div className="pointer-events-none fixed bottom-44 sm:bottom-5 left-1/2 -translate-x-1/2 z-30 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-[min(24rem,calc(100vw-24rem))] md:max-w-md flex flex-col items-center gap-2">
+          {contextualGymHudNode}
         </div>
       )}
 
-      {/* BOTTOM CONTROLS & CONTEXTUAL 3D MECHANIC BARS */}
-      <div className="flex flex-col gap-2 w-full">
-        {contextualGymHudNode && (
-          <div className="md:hidden w-full flex flex-col items-center gap-2 max-w-md mx-auto px-1">
-            {contextualGymHudNode}
-          </div>
-        )}
-
-        <div className="flex items-end justify-between gap-2.5 sm:gap-3 w-full">
-          {/* Bottom-Left: Movement D-Pad */}
-          <div {...hudGuardProps} className="pointer-events-auto touch-none select-none shrink-0">
-            <div className="grid grid-cols-3 gap-1 sm:gap-1.5 bg-white/95 border border-slate-200 p-1.5 sm:p-2 rounded-2xl shadow-md">
-              <div />
-              <button
-                type="button"
-                {...makeHoldHandlers('up')}
-                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
-                aria-label="Oldinga yurish"
-              >
-                <ArrowUp className="w-5 h-5" />
-              </button>
-              <div />
-              <button
-                type="button"
-                {...makeHoldHandlers('left')}
-                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
-                aria-label="Chapga yurish"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                {...makeHoldHandlers('down')}
-                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
-                aria-label="Orqaga yurish"
-              >
-                <ArrowDown className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                {...makeHoldHandlers('right')}
-                className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
-                aria-label="O'ngga yurish"
-              >
-                <ArrowRight className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Bottom-Center (Tablet >= md & Desktop): Pure 3D Contextual HUD */}
-          <div className="hidden md:flex flex-1 flex-col items-center gap-2 max-w-md mx-auto min-w-0">
-            {contextualGymHudNode}
-          </div>
-
-          {/* Bottom-Right: [E] Harakat + Space Sakrash/Bajarish */}
-          <div
-            {...hudGuardProps}
-            className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2 touch-none select-none shrink-0"
+      {/* Bottom-Left: Movement D-Pad */}
+      <div
+        {...hudGuardProps}
+        className="pointer-events-auto fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-2.5 sm:bottom-5 sm:left-5 z-30 touch-none select-none"
+      >
+        <div className="grid grid-cols-3 gap-1 sm:gap-1.5 bg-white/95 border border-slate-200 p-1.5 sm:p-2 rounded-2xl shadow-md">
+          <div />
+          <button
+            type="button"
+            {...makeHoldHandlers('up')}
+            className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
+            aria-label="Oldinga yurish"
           >
-            {snapshot?.actionPrompt && !completed && (
-              <button
-                type="button"
-                onClick={onActionTrigger}
-                className="min-h-[44px] h-11 px-3.5 sm:px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-display font-extrabold text-xs shadow-md border border-amber-500 cursor-pointer whitespace-nowrap touch-none select-none"
-              >
-                Harakat (E)
-              </button>
-            )}
-            <button
-              type="button"
-              {...makeHoldHandlers('jump')}
-              className="min-h-[48px] min-w-[88px] h-12 sm:h-14 px-4 sm:px-5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer touch-none select-none whitespace-nowrap"
-            >
-              Sakrash
-            </button>
-          </div>
+            <ArrowUp className="w-5 h-5" />
+          </button>
+          <div />
+          <button
+            type="button"
+            {...makeHoldHandlers('left')}
+            className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
+            aria-label="Chapga yurish"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            {...makeHoldHandlers('down')}
+            className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
+            aria-label="Orqaga yurish"
+          >
+            <ArrowDown className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            {...makeHoldHandlers('right')}
+            className="min-w-[44px] min-h-[44px] w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-sky-600 active:text-white text-slate-800 flex items-center justify-center transition-colors cursor-pointer touch-none select-none"
+            aria-label="O'ngga yurish"
+          >
+            <ArrowRight className="w-5 h-5" />
+          </button>
         </div>
+      </div>
+
+      {/* Bottom-Right: [E] Harakat + Space Sakrash/Bajarish */}
+      <div
+        {...hudGuardProps}
+        className="pointer-events-auto fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-2.5 sm:bottom-5 sm:right-5 z-30 flex flex-col items-end gap-1.5 sm:gap-2 touch-none select-none"
+      >
+        {snapshot?.actionPrompt && !completed && (
+          <button
+            type="button"
+            onClick={onActionTrigger}
+            className="min-h-[44px] min-w-[44px] h-11 px-3.5 sm:px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-display font-extrabold text-xs shadow-md border border-amber-500 cursor-pointer whitespace-nowrap touch-none select-none"
+          >
+            Harakat (E)
+          </button>
+        )}
+        <button
+          type="button"
+          {...makeHoldHandlers('jump')}
+          className="min-h-[48px] min-w-[88px] h-12 sm:h-14 px-4 sm:px-5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-display font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer touch-none select-none whitespace-nowrap"
+        >
+          Sakrash
+        </button>
       </div>
     </div>
   );
