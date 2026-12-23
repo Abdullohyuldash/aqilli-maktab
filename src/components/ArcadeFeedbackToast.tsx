@@ -104,13 +104,15 @@ export const ArcadeFeedbackToast: React.FC<ArcadeFeedbackToastProps> = ({
                 <div className="font-display font-extrabold text-xs sm:text-base truncate">
                   {feedback.title}
                 </div>
-                <div
-                  className={`text-[11px] sm:text-xs font-semibold mt-0.5 truncate ${
-                    isReward ? 'text-emerald-800' : 'text-rose-800'
-                  }`}
-                >
-                  {feedback.subtitle}
-                </div>
+                {feedback.subtitle && (
+                  <div
+                    className={`text-[11px] sm:text-xs font-semibold mt-0.5 truncate ${
+                      isReward ? 'text-emerald-800' : 'text-rose-800'
+                    }`}
+                  >
+                    {feedback.subtitle}
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>

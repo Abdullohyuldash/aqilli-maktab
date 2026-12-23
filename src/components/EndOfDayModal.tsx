@@ -26,6 +26,7 @@ interface EndOfDayModalProps {
   dayStats: DayStatsSummary;
   dayLessonsCompleted: number;
   allRecommendedCompleted: boolean;
+  perfectDayBonusAlreadyClaimed?: boolean;
   onStartNextDay: () => void;
   onClose: () => void;
 }
@@ -37,6 +38,7 @@ export const EndOfDayModal: React.FC<EndOfDayModalProps> = ({
   dayStats,
   dayLessonsCompleted,
   allRecommendedCompleted,
+  perfectDayBonusAlreadyClaimed = false,
   onStartNextDay,
   onClose,
 }) => {
@@ -47,8 +49,9 @@ export const EndOfDayModal: React.FC<EndOfDayModalProps> = ({
   const mandatoryCount = Math.max(0, Math.floor(dayLessonsCompleted || 0));
   const mandatoryMissing = mandatoryCount < MANDATORY_LESSONS_PER_DAY;
   const perfectDayEarned = !mandatoryMissing && allRecommendedCompleted;
+  const canClaimPerfectBonus = perfectDayEarned && !perfectDayBonusAlreadyClaimed;
 
-  const encouragementText = perfectDayEarned
+  const encouragementText = canClaimPerfectBonus
     ? `A'lo darajada, ${studentName}! Majburiy 3 ta dars va barcha tavsiya etilgan vazifalarni bajarib, "Namunali Kun" unvoniga sazovor bo'ldingiz!`
     : !mandatoryMissing
     ? `Ajoyib natija, ${studentName}! Bugungi majburiy ${MANDATORY_LESSONS_PER_DAY} ta darsni muvaffaqiyatli bajardingiz!`
@@ -140,7 +143,7 @@ export const EndOfDayModal: React.FC<EndOfDayModalProps> = ({
                 <strong className="text-rose-700">-15 tanga jarima</strong> yoziladi.
               </div>
             </div>
-          ) : perfectDayEarned ? (
+          ) : canClaimPerfectBonus ? (
             <div className="rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 via-yellow-50 to-emerald-50 p-3.5 sm:p-4 flex items-center gap-3 text-amber-950 shadow-xs">
               <div className="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 shadow-xs">
                 <Star className="w-5 h-5 fill-current" />
@@ -152,6 +155,13 @@ export const EndOfDayModal: React.FC<EndOfDayModalProps> = ({
                 <div className="text-xs sm:text-sm text-amber-900 font-medium mt-0.5">
                   Majburiy 3 ta dars va barcha tavsiya etilgan vazifalar to&apos;liq bajarildi!
                 </div>
+              </div>
+            </div>
+          ) : perfectDayBonusAlreadyClaimed ? (
+            <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3.5 sm:p-4 flex items-center gap-3 text-emerald-950">
+              <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
+              <div className="text-xs sm:text-sm font-semibold">
+                ✅ Bugungi &apos;Namunali Kun&apos; bonusi (+25 tanga) allaqachon olingan.
               </div>
             </div>
           ) : (
@@ -207,7 +217,7 @@ export const EndOfDayModal: React.FC<EndOfDayModalProps> = ({
                 className="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-display font-extrabold text-sm shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               >
                 <Sun className="w-4 h-4 shrink-0" />
-                <span>🌅 Ertangi kunni boshlash{perfectDayEarned ? ' (+25 tanga)' : ''}</span>
+                <span>🌅 Ertangi kunni boshlash{canClaimPerfectBonus ? ' (+25 tanga)' : ''}</span>
               </button>
             </>
           )}

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   CampusBuildingId,
   CourtyardTrafficState,
+  SeatAnchor,
   SubjectId,
   TrafficLightPhase,
 } from '../types';
@@ -13,6 +14,7 @@ import {
   SignboardIconKind,
 } from './textures';
 import { soundEngine } from '../utils/sound';
+import { DayTimePhase, OUTDOOR_LIGHTING } from '../utils/dayTime';
 
 export type CrosswalkPenaltyReason = 'red_light' | 'jaywalking';
 
@@ -43,12 +45,16 @@ export interface CourtyardWorldHandle extends SchoolWorldHandle {
   isNearRequestPost: (x: number, z: number) => boolean;
   getTrafficLightState: () => CourtyardTrafficState;
   requestGreenLight: () => boolean;
+  setViolationCount: (count: number) => void;
+  applyDayTimeVisuals: (phase: DayTimePhase, dt: number, instant?: boolean) => void;
   resolveDynamicCollisions: (pos: THREE.Vector3, playerRadius: number) => void;
   stepCourtyard: (
     dt: number,
     elapsed: number,
     playerPos: THREE.Vector3,
-    callbacks: CourtyardStepCallbacks
+    callbacks: CourtyardStepCallbacks,
+    isSeated?: boolean,
+    showCrosswalkGuide?: boolean
   ) => void;
 }
 
@@ -294,7 +300,8 @@ function createPedestrianSignalTexture(
 
 export function buildCourtyardWorld(
   maxAnisotropy: number,
-  castShadow: boolean
+  castShadow: boolean,
+  initialViolationCount = 0
 ): CourtyardWorldHandle {
   const group = new THREE.Group();
   const geometries: THREE.BufferGeometry[] = [];
@@ -376,6 +383,8 @@ export function buildCourtyardWorld(
   const glassMat = trackMat(
     new THREE.MeshPhysicalMaterial({
       color: 0xbae6fd,
+      emissive: 0xfde68a,
+      emissiveIntensity: 0.04,
       roughness: 0.1,
       metalness: 0.12,
       transparent: true,
@@ -533,32 +542,72 @@ export function buildCourtyardWorld(
     });
   };
 
-  // Main spine walkway West & East edges (leaving gate at z=1.2 and branch intersections open)
+  // Stone bench alcove paving pads (shared between 3D meshes and onSchoolyardPavement check)
+  const BENCH_PADS = [
+    // Pad 1: West side of main spine walkway, facing East (+X)
+    { minX: -4.75, maxX: -2.65, minZ: -4.75, maxZ: -1.55, useBranchMat: false },
+    // Pad 2: East pocket between Central Plaza & Kutubxona walkway, facing West (-X)
+    { minX: 2.65, maxX: 5.25, minZ: -18.55, maxZ: -15.6, useBranchMat: false },
+    // Pad 3: North side of Sport Zali branch walkway, facing South (+Z)
+    { minX: -13.2, maxX: -9.8, minZ: -14.35, maxZ: -12.55, useBranchMat: true },
+    // Pad 4: South side of Oshxona branch walkway, facing North (-Z)
+    { minX: 9.8, maxX: 13.2, minZ: -4.05, maxZ: -2.2, useBranchMat: true },
+  ] as const;
+
+  for (const pad of BENCH_PADS) {
+    const pw = pad.maxX - pad.minX;
+    const pd = pad.maxZ - pad.minZ;
+    const padMesh = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(pw, 0.06, pd)),
+      pad.useBranchMat ? branchPaverMat : paverMat
+    );
+    padMesh.position.set((pad.minX + pad.maxX) * 0.5, 0.01, (pad.minZ + pad.maxZ) * 0.5);
+    padMesh.receiveShadow = true;
+    group.add(padMesh);
+  }
+
+  // Main spine walkway West & East edges (leaving gate at z=1.2, branch intersections & bench alcoves open)
   addWalkwayCurb(-2.8, -26.2, -2.8, -15.75);
-  addWalkwayCurb(-2.8, -5.25, -2.8, 1.05);
+  addWalkwayCurb(-2.8, -5.25, -2.8, -4.75);
+  addWalkwayCurb(-2.8, -1.55, -2.8, 1.05);
   addWalkwayCurb(2.8, -26.2, 2.8, -22.6);
-  addWalkwayCurb(2.8, -18.4, 2.8, -15.75);
   addWalkwayCurb(2.8, -3.9, 2.8, 1.05);
+
+  // Bench Pad 1 back & side curbs (open toward main walkway)
+  addWalkwayCurb(-4.75, -4.75, -4.75, -1.55);
+  addWalkwayCurb(-4.75, -4.75, -2.8, -4.75);
+  addWalkwayCurb(-4.75, -1.55, -2.8, -1.55);
 
   // Central Plaza edges bordering grass lawns
   addWalkwayCurb(-5.25, -15.75, -2.8, -15.75);
-  addWalkwayCurb(2.8, -15.75, 5.25, -15.75);
   addWalkwayCurb(-5.25, -5.25, -2.8, -5.25);
   addWalkwayCurb(-5.25, -15.75, -5.25, -12.7);
   addWalkwayCurb(-5.25, -8.3, -5.25, -5.25);
-  addWalkwayCurb(5.25, -15.75, 5.25, -8.1);
+  addWalkwayCurb(5.25, -18.4, 5.25, -8.1); // Continues along Bench Pad 2 East back edge
 
-  // Sport Zali branch walkway curbs (leaves gym entrance at x=-21.9 open)
-  addWalkwayCurb(-21.8, -12.7, -5.25, -12.7);
+  // Sport Zali branch walkway curbs (leaves gym entrance at x=-21.9 & Bench Pad 3 open)
+  addWalkwayCurb(-21.8, -12.7, -13.2, -12.7);
+  addWalkwayCurb(-9.8, -12.7, -5.25, -12.7);
   addWalkwayCurb(-21.8, -8.3, -5.25, -8.3);
 
-  // Kutubxona branch walkway curbs (leaves library entrance at x=21.7 open)
-  addWalkwayCurb(2.8, -22.6, 21.6, -22.6);
-  addWalkwayCurb(2.8, -18.4, 21.6, -18.4);
+  // Bench Pad 3 back & side curbs (open toward Sport Zali walkway)
+  addWalkwayCurb(-13.2, -14.35, -9.8, -14.35);
+  addWalkwayCurb(-13.2, -14.35, -13.2, -12.7);
+  addWalkwayCurb(-9.8, -14.35, -9.8, -12.7);
 
-  // Oshxona branch walkway curbs (leaves cafeteria entrance at x=21.7 open)
+  // Kutubxona branch walkway curbs (leaves library entrance at x=21.7 & Bench Pad 2 open)
+  addWalkwayCurb(2.8, -22.6, 21.6, -22.6);
+  addWalkwayCurb(5.25, -18.4, 21.6, -18.4);
+
+  // Oshxona branch walkway curbs (leaves cafeteria entrance at x=21.7 & Bench Pad 4 open)
   addWalkwayCurb(5.25, -8.1, 21.6, -8.1);
-  addWalkwayCurb(2.8, -3.9, 21.6, -3.9);
+  addWalkwayCurb(2.8, -3.9, 9.8, -3.9);
+  addWalkwayCurb(13.2, -3.9, 21.6, -3.9);
+
+  // Bench Pad 4 back & side curbs (open toward Oshxona walkway)
+  addWalkwayCurb(9.8, -2.2, 13.2, -2.2);
+  addWalkwayCurb(9.8, -3.9, 9.8, -2.2);
+  addWalkwayCurb(13.2, -3.9, 13.2, -2.2);
 
   // Wide North Sidewalk & Waiting Plaza (z = 1.2 .. 9.7 = 8.5 units) + South Sidewalk (z = 25.7 .. 30.9)
   const northSidewalkDepth = ROAD_NORTH_EDGE - FENCE_FRONT_Z;
@@ -1308,7 +1357,8 @@ export function buildCourtyardWorld(
   ];
   campusFlowers.forEach(([fx, fz, kind, sc]) => addFlower(fx, fz, kind, sc));
 
-  // Campus benches along main & branch walkways
+  // Campus benches along main & branch walkways (with real SeatAnchor definitions)
+  const seats: SeatAnchor[] = [];
   const addBench = (bx: number, bz: number, rotY: number) => {
     const bench = new THREE.Group();
     bench.position.set(bx, 0, bz);
@@ -1334,19 +1384,72 @@ export function buildCourtyardWorld(
     const halfX = Math.abs(Math.sin(rotY)) > 0.5 ? 0.55 : 1.35;
     const halfZ = Math.abs(Math.sin(rotY)) > 0.5 ? 1.35 : 0.55;
     colliders.push({ minX: bx - halfX, maxX: bx + halfX, minZ: bz - halfZ, maxZ: bz + halfZ });
+
+    const sinY = Math.sin(rotY);
+    const cosY = Math.cos(rotY);
+    const seatLocalZ = 0.08;
+    const standLocalZ = 1.15;
+    const idx = seats.length + 1;
+    seats.push({
+      id: `courtyard_bench_${idx}`,
+      kind: 'bench',
+      label: 'Skameyka',
+      x: bx + seatLocalZ * sinY,
+      z: bz + seatLocalZ * cosY,
+      seatTopY: 0.63,
+      facingYaw: rotY,
+      standX: bx + standLocalZ * sinY,
+      standZ: bz + standLocalZ * cosY,
+      radius: 2.05,
+    });
   };
 
-  addBench(-4.2, -2.8, Math.PI / 2);
-  addBench(4.2, -16.0, -Math.PI / 2);
-  addBench(-11.5, -13.6, 0);
-  addBench(11.5, -2.6, Math.PI);
+  addBench(-4.0, -3.15, Math.PI / 2);
+  addBench(4.45, -17.075, -Math.PI / 2);
+  addBench(-11.5, -13.65, 0);
+  addBench(11.5, -2.95, Math.PI);
+
+  // Shared additive warm halo texture & material for walkway lamp posts & gate lanterns
+  const createRadialGlowTexture = (innerHex: string, midHex: string): THREE.CanvasTexture => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      grad.addColorStop(0, innerHex);
+      grad.addColorStop(0.38, midHex);
+      grad.addColorStop(1, 'rgba(255, 220, 140, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return trackTex(tex);
+  };
+
+  const lampHaloTex = createRadialGlowTexture(
+    'rgba(255, 247, 194, 0.95)',
+    'rgba(251, 191, 36, 0.42)'
+  );
+  const lampHaloMat = trackMat(
+    new THREE.SpriteMaterial({
+      map: lampHaloTex,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false,
+      toneMapped: false,
+    })
+  );
 
   // Decorative campus lamp posts flanking the main walkway & plaza corners
   const lampBulbMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: 0xfef9c3,
       emissive: 0xfef08a,
-      emissiveIntensity: 0.75,
+      emissiveIntensity: 0.08,
       roughness: 0.2,
     })
   );
@@ -1367,6 +1470,10 @@ export function buildCourtyardWorld(
     const globe = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.24, 12, 10)), lampBulbMat);
     globe.position.y = 3.95;
     lamp.add(globe);
+    const halo = new THREE.Sprite(lampHaloMat);
+    halo.position.y = 3.95;
+    halo.scale.set(2.4, 2.4, 1);
+    lamp.add(halo);
     group.add(lamp);
     colliders.push({ minX: lx - 0.24, maxX: lx + 0.24, minZ: lz - 0.24, maxZ: lz + 0.24 });
   });
@@ -1575,6 +1682,11 @@ export function buildCourtyardWorld(
     const lanternGlobe = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.24, 12, 10)), lampBulbMat);
     lanternGlobe.position.set(gx, 4.54, 0);
     gateGroup.add(lanternGlobe);
+
+    const lanternHalo = new THREE.Sprite(lampHaloMat);
+    lanternHalo.position.set(gx, 4.54, 0);
+    lanternHalo.scale.set(2.3, 2.3, 1);
+    gateGroup.add(lanternHalo);
 
     const lanternHat = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.28, 0.2, 8)), darkMetalMat);
     lanternHat.position.set(gx, 4.78, 0);
@@ -2503,7 +2615,10 @@ export function buildCourtyardWorld(
   let walkStartSide: 'north' | 'south' | null = null;
   let wasLegallyCrossingInZebra = false;
   let hadViolationThisCrossing = false;
-  let violationCount = 0;
+  let violationCount = Math.max(0, Math.floor(initialViolationCount));
+  const setViolationCount = (count: number) => {
+    violationCount = Math.max(0, Math.floor(count));
+  };
   let penaltyCooldown = 0;
   let lawnPenaltyCooldown = 0;
   let emergencyHornCooldown = 0;
@@ -2564,13 +2679,89 @@ export function buildCourtyardWorld(
   const ROAD_HALF_SPAN = 52;
   const ZEBRA_HALF_X = 2.7;
 
+  // Lightweight floating golden/emerald crosswalk guidance arrow (zero PointLights, depthWrite: false)
+  const crosswalkGuideGroup = new THREE.Group();
+  crosswalkGuideGroup.visible = false;
+  const guideEmeraldMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+    })
+  );
+  const guideGoldMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+    })
+  );
+  const guideShaft = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.24, 0.14, 0.72)),
+    guideEmeraldMat
+  );
+  guideShaft.position.z = -0.22;
+  guideShaft.renderOrder = 10;
+  crosswalkGuideGroup.add(guideShaft);
+
+  const guideHead = new THREE.Mesh(
+    trackGeo(new THREE.ConeGeometry(0.38, 0.62, 4)),
+    guideGoldMat
+  );
+  guideHead.rotation.x = Math.PI / 2;
+  guideHead.rotation.y = Math.PI / 4;
+  guideHead.position.z = 0.4;
+  guideHead.renderOrder = 10;
+  crosswalkGuideGroup.add(guideHead);
+
+  const guideRing = new THREE.Mesh(
+    trackGeo(new THREE.TorusGeometry(0.56, 0.055, 8, 24)),
+    guideGoldMat
+  );
+  guideRing.rotation.x = Math.PI / 2;
+  guideRing.position.set(0, -0.24, 0.05);
+  guideRing.renderOrder = 9;
+  crosswalkGuideGroup.add(guideRing);
+
+  group.add(crosswalkGuideGroup);
+
   const stepCourtyard = (
     dt: number,
     elapsed: number,
     playerPos: THREE.Vector3,
-    callbacks: CourtyardStepCallbacks
+    callbacks: CourtyardStepCallbacks,
+    isSeated = false,
+    showCrosswalkGuide = false
   ) => {
     const safeDt = Math.min(0.05, dt);
+
+    // Update gentle floating guidance arrow toward Asosiy Maktab (x: 0, z: -24) on first morning crossing
+    if (showCrosswalkGuide && !isSeated) {
+      const targetX = 0;
+      const targetZ = -24;
+      const dx = targetX - playerPos.x;
+      const dz = targetZ - playerPos.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 2.8) {
+        const inv = 1 / dist;
+        const ahead = Math.min(2.45, dist * 0.45);
+        crosswalkGuideGroup.visible = true;
+        crosswalkGuideGroup.position.set(
+          playerPos.x + dx * inv * ahead,
+          2.65 + Math.sin(elapsed * 3.6) * 0.16,
+          playerPos.z + dz * inv * ahead
+        );
+        crosswalkGuideGroup.rotation.y = Math.atan2(dx, dz);
+        const pulse = 1 + Math.sin(elapsed * 3.2) * 0.08;
+        guideRing.scale.set(pulse, pulse, 1);
+      } else {
+        crosswalkGuideGroup.visible = false;
+      }
+    } else {
+      crosswalkGuideGroup.visible = false;
+    }
 
     // Animate all 4 Campus building double doors, trigger rings & floor glow discs
     const ringPulse = 1 + Math.sin(elapsed * 3.4) * 0.06;
@@ -2844,7 +3035,16 @@ export function buildCourtyardWorld(
       playerPos.z > FENCE_BACK_Z + 0.25 &&
       Math.abs(playerPos.x) < FENCE_SIDE_X - 0.25;
 
+    const onBenchPad = BENCH_PADS.some(
+      (p) =>
+        playerPos.x >= p.minX &&
+        playerPos.x <= p.maxX &&
+        playerPos.z >= p.minZ &&
+        playerPos.z <= p.maxZ
+    );
+
     const onSchoolyardPavement =
+      onBenchPad ||
       (playerPos.x >= -2.95 && playerPos.x <= 2.95 && playerPos.z >= -26.9 && playerPos.z <= 1.3) ||
       (playerPos.x >= -5.35 && playerPos.x <= 5.35 && playerPos.z >= -15.85 && playerPos.z <= -5.15) ||
       (playerPos.x >= -22.5 && playerPos.x <= -2.8 && playerPos.z >= -12.8 && playerPos.z <= -8.2) ||
@@ -2852,7 +3052,7 @@ export function buildCourtyardWorld(
       (playerPos.x >= 2.5 && playerPos.x <= 23.4 && playerPos.z >= -23.3 && playerPos.z <= -17.7) ||
       (playerPos.x >= 2.5 && playerPos.x <= 23.4 && playerPos.z >= -8.8 && playerPos.z <= -3.2);
 
-    if (insideSchoolyard && !onSchoolyardPavement && playerPos.y < 0.15) {
+    if (!isSeated && insideSchoolyard && !onSchoolyardPavement && playerPos.y < 0.15) {
       if (lawnPenaltyCooldown <= 0) {
         lawnPenaltyCooldown = 4.5;
         soundEngine.playGreetingWarning();
@@ -2926,6 +3126,187 @@ export function buildCourtyardWorld(
     }
   };
 
+  // =========================================================================
+  // 7. DYNAMIC TIME-OF-DAY SKY DOME, ARCING SUN, STARS & EMISSIVE GLOWS
+  // =========================================================================
+  const skyUniforms = {
+    uTopColor: { value: new THREE.Color(OUTDOOR_LIGHTING.day.domeTop) },
+    uMidColor: { value: new THREE.Color(OUTDOOR_LIGHTING.day.domeMid) },
+    uHorizonColor: { value: new THREE.Color(OUTDOOR_LIGHTING.day.domeHorizon) },
+  };
+  const skyDomeMat = trackMat(
+    new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      toneMapped: false,
+      vertexShader: `
+        varying vec3 vLocalPos;
+        void main() {
+          vLocalPos = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTopColor;
+        uniform vec3 uMidColor;
+        uniform vec3 uHorizonColor;
+        varying vec3 vLocalPos;
+        void main() {
+          float h = clamp(normalize(vLocalPos).y, 0.0, 1.0);
+          vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.28, h));
+          col = mix(col, uTopColor, smoothstep(0.24, 0.85, h));
+          gl_FragColor = vec4(col, 1.0);
+          #include <colorspace_fragment>
+        }
+      `,
+    })
+  );
+  const skyDome = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(122, 24, 16)), skyDomeMat);
+  skyDome.position.set(0, -2, -2);
+  skyDome.renderOrder = -10;
+  skyDome.frustumCulled = false;
+  group.add(skyDome);
+
+  // Arcing 3D Sun Disc + soft additive halo
+  const sunDiscMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color(OUTDOOR_LIGHTING.day.sunDiscColor),
+      fog: false,
+      depthWrite: false,
+      toneMapped: false,
+    })
+  );
+  const sunGroup = new THREE.Group();
+  sunGroup.position.set(
+    OUTDOOR_LIGHTING.day.sunDiscPos[0],
+    OUTDOOR_LIGHTING.day.sunDiscPos[1],
+    OUTDOOR_LIGHTING.day.sunDiscPos[2]
+  );
+  const sunDisc = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(4.4, 16, 12)), sunDiscMat);
+  sunDisc.renderOrder = -9;
+  sunGroup.add(sunDisc);
+
+  const sunHaloTex = createRadialGlowTexture(
+    'rgba(255, 250, 214, 0.88)',
+    'rgba(255, 198, 112, 0.34)'
+  );
+  const sunHaloMat = trackMat(
+    new THREE.SpriteMaterial({
+      map: sunHaloTex,
+      color: new THREE.Color(OUTDOOR_LIGHTING.day.sunDiscColor),
+      transparent: true,
+      opacity: 0.82,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false,
+      toneMapped: false,
+    })
+  );
+  const sunHalo = new THREE.Sprite(sunHaloMat);
+  sunHalo.scale.set(28, 28, 1);
+  sunHalo.renderOrder = -9;
+  sunGroup.add(sunHalo);
+  group.add(sunGroup);
+
+  // Lightweight Twilight Starfield (72 subtle dots in upper sky hemisphere)
+  const STAR_COUNT = 72;
+  const starPositions = new Float32Array(STAR_COUNT * 3);
+  for (let i = 0; i < STAR_COUNT; i++) {
+    // Deterministic Fibonacci-style scatter for clean, balanced sky distribution
+    const t = (i + 0.5) / STAR_COUNT;
+    const elev = 0.22 + (1 - Math.sqrt(t)) * 0.68; // 0.22 .. 0.90 rad-ish factor
+    const phi = Math.PI * 0.5 * elev;
+    const theta = i * 2.3999632; // golden angle
+    const radius = 108;
+    const rHoriz = Math.cos(phi) * radius;
+    starPositions[i * 3] = Math.cos(theta) * rHoriz;
+    starPositions[i * 3 + 1] = Math.sin(phi) * radius + 4;
+    starPositions[i * 3 + 2] = Math.sin(theta) * rHoriz;
+  }
+  const starGeo = trackGeo(new THREE.BufferGeometry());
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+  const starMat = trackMat(
+    new THREE.PointsMaterial({
+      color: 0xfefce8,
+      size: 1.55,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      fog: false,
+      toneMapped: false,
+    })
+  );
+  const stars = new THREE.Points(starGeo, starMat);
+  stars.renderOrder = -8;
+  stars.frustumCulled = false;
+  group.add(stars);
+
+  // Pre-allocated scratch helpers (zero per-frame allocations)
+  const _dtTop = new THREE.Color();
+  const _dtMid = new THREE.Color();
+  const _dtHori = new THREE.Color();
+  const _dtSunColor = new THREE.Color();
+  const _dtSunPos = new THREE.Vector3();
+
+  const applyDayTimeVisuals = (phase: DayTimePhase, dt: number, instant = false) => {
+    const preset = OUTDOOR_LIGHTING[phase];
+    const alpha = instant ? 1 : Math.min(1, dt * 1.6);
+
+    _dtTop.set(preset.domeTop);
+    _dtMid.set(preset.domeMid);
+    _dtHori.set(preset.domeHorizon);
+    _dtSunColor.set(preset.sunDiscColor);
+    _dtSunPos.set(preset.sunDiscPos[0], preset.sunDiscPos[1], preset.sunDiscPos[2]);
+
+    if (instant) {
+      skyUniforms.uTopColor.value.copy(_dtTop);
+      skyUniforms.uMidColor.value.copy(_dtMid);
+      skyUniforms.uHorizonColor.value.copy(_dtHori);
+      sunDiscMat.color.copy(_dtSunColor);
+      sunHaloMat.color.copy(_dtSunColor);
+      sunGroup.position.copy(_dtSunPos);
+      starMat.opacity = preset.starOpacity;
+      lampBulbMat.emissiveIntensity = preset.lampEmissive;
+      lampHaloMat.opacity = preset.lampHaloOpacity;
+      headlightMat.emissiveIntensity = preset.headlightEmissive;
+      glassMat.emissiveIntensity = preset.windowGlow;
+      libWarmGlassMat.emissiveIntensity = Math.max(preset.windowGlow * 1.1, 0.25);
+    } else {
+      skyUniforms.uTopColor.value.lerp(_dtTop, alpha);
+      skyUniforms.uMidColor.value.lerp(_dtMid, alpha);
+      skyUniforms.uHorizonColor.value.lerp(_dtHori, alpha);
+      sunDiscMat.color.lerp(_dtSunColor, alpha);
+      sunHaloMat.color.lerp(_dtSunColor, alpha);
+      sunGroup.position.lerp(_dtSunPos, alpha);
+      starMat.opacity = THREE.MathUtils.lerp(starMat.opacity, preset.starOpacity, alpha);
+      lampBulbMat.emissiveIntensity = THREE.MathUtils.lerp(
+        lampBulbMat.emissiveIntensity,
+        preset.lampEmissive,
+        alpha
+      );
+      lampHaloMat.opacity = THREE.MathUtils.lerp(lampHaloMat.opacity, preset.lampHaloOpacity, alpha);
+      headlightMat.emissiveIntensity = THREE.MathUtils.lerp(
+        headlightMat.emissiveIntensity,
+        preset.headlightEmissive,
+        alpha
+      );
+      glassMat.emissiveIntensity = THREE.MathUtils.lerp(
+        glassMat.emissiveIntensity,
+        preset.windowGlow,
+        alpha
+      );
+      libWarmGlassMat.emissiveIntensity = THREE.MathUtils.lerp(
+        libWarmGlassMat.emissiveIntensity,
+        Math.max(preset.windowGlow * 1.1, 0.25),
+        alpha
+      );
+    }
+    stars.visible = starMat.opacity > 0.01;
+  };
+
   const updateWorld = (
     _dt: number,
     _elapsed: number,
@@ -2954,6 +3335,7 @@ export function buildCourtyardWorld(
     colliders,
     trashBins: [],
     posters: [],
+    seats,
     exitTrigger,
     buildingTriggers,
     requestPost,
@@ -2961,6 +3343,8 @@ export function buildCourtyardWorld(
     isNearRequestPost,
     getTrafficLightState,
     requestGreenLight,
+    setViolationCount,
+    applyDayTimeVisuals,
     resolveDynamicCollisions,
     stepCourtyard,
     getActiveTrash: () => null,

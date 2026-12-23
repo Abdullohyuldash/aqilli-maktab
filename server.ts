@@ -42,6 +42,9 @@ const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
 const MAX_TEXT_LENGTH = 700;
 const MAX_CACHE_ENTRIES = 260;
 const MAX_CACHE_BYTES = 36 * 1024 * 1024; // 36 MB bounded LRU cache
+const TTS_RATE_LIMIT_MAX_REQUESTS = 30;
+const TTS_RATE_LIMIT_WINDOW_MS = 60_000;
+const TTS_RATE_LIMIT_MAX_KEYS = 5000;
 
 const EMOJI_AND_DECOR_RE =
   /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0E}\u{FE0F}\u{200D}➔→↔•·|[\]]+/gu;
@@ -72,7 +75,68 @@ interface TtsCacheEntry {
 const ttsCache = new Map<string, TtsCacheEntry>();
 let ttsCacheTotalBytes = 0;
 const inFlightTts = new Map<string, Promise<Buffer>>();
+const ttsRateLimitBuckets = new Map<string, number[]>();
 const COOLDOWN_FILE = path.join(os.tmpdir(), 'bilimlar_tts_cooldown.json');
+
+function getClientIp(req: Request): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  const rawForwarded = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+  if (typeof rawForwarded === 'string' && rawForwarded.trim().length > 0) {
+    return rawForwarded.split(',')[0].trim().slice(0, 64);
+  }
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  return String(ip).trim().slice(0, 64) || 'unknown';
+}
+
+function pruneTtsRateLimitBuckets(now: number): void {
+  const cutoff = now - TTS_RATE_LIMIT_WINDOW_MS;
+  for (const [ip, timestamps] of ttsRateLimitBuckets) {
+    const active = timestamps.filter((ts) => ts > cutoff);
+    if (active.length === 0) {
+      ttsRateLimitBuckets.delete(ip);
+    } else if (active.length !== timestamps.length) {
+      ttsRateLimitBuckets.set(ip, active);
+    }
+  }
+}
+
+function consumeTtsRateLimit(ip: string): { allowed: true } | { allowed: false; retryAfterSec: number } {
+  const now = Date.now();
+  const cutoff = now - TTS_RATE_LIMIT_WINDOW_MS;
+
+  if (!ttsRateLimitBuckets.has(ip) && ttsRateLimitBuckets.size >= TTS_RATE_LIMIT_MAX_KEYS) {
+    pruneTtsRateLimitBuckets(now);
+    while (ttsRateLimitBuckets.size >= TTS_RATE_LIMIT_MAX_KEYS) {
+      const oldestIp = ttsRateLimitBuckets.keys().next().value;
+      if (oldestIp === undefined) break;
+      ttsRateLimitBuckets.delete(oldestIp);
+    }
+  }
+
+  const prev = ttsRateLimitBuckets.get(ip);
+  const recent = prev ? prev.filter((ts) => ts > cutoff) : [];
+
+  if (recent.length >= TTS_RATE_LIMIT_MAX_REQUESTS) {
+    ttsRateLimitBuckets.set(ip, recent);
+    const oldest = recent[0];
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((oldest + TTS_RATE_LIMIT_WINDOW_MS - now) / 1000)
+    );
+    return { allowed: false, retryAfterSec };
+  }
+
+  recent.push(now);
+  // Refresh insertion order for FIFO/LRU eviction when at capacity
+  ttsRateLimitBuckets.delete(ip);
+  ttsRateLimitBuckets.set(ip, recent);
+  return { allowed: true };
+}
+
+const ttsRateLimitPruneInterval = setInterval(() => {
+  pruneTtsRateLimitBuckets(Date.now());
+}, TTS_RATE_LIMIT_WINDOW_MS);
+ttsRateLimitPruneInterval.unref();
 
 function loadPersistedCooldown(): number {
   try {
@@ -299,6 +363,14 @@ async function startServer() {
   });
 
   app.post('/api/tts', async (req: Request, res: Response) => {
+    const rate = consumeTtsRateLimit(getClientIp(req));
+    if (!rate.allowed) {
+      res.setHeader('X-TTS-Fallback', 'client');
+      res.setHeader('Retry-After', String(rate.retryAfterSec));
+      res.status(429).json({ error: 'Too many TTS requests. Please wait a moment.' });
+      return;
+    }
+
     const ai = getGeminiClient();
     if (!ai) {
       res.status(503).json({ error: 'TTS API key is not configured on the server.' });

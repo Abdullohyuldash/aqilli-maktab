@@ -46,6 +46,7 @@ import {
   FloorNumber,
   LibraryPromptState,
   PlayerProfile,
+  SeatAnchor,
   SubjectId,
   TeacherGreetingPrompt,
   TrashPickupPrompt,
@@ -59,6 +60,7 @@ import { ALL_AWARDS } from '../data/awards';
 import { formatCooldownMmSs } from '../data/breakGames';
 import { getLevelProgress } from '../data/gamification';
 import { DAILY_PLAYTIME_LIMIT_SEC, DEV_UNLIMITED_COINS } from '../utils/storage';
+import { DAY_TIME_META, DayTimePhase } from '../utils/dayTime';
 import { ArcadeFeedbackToast } from './ArcadeFeedbackToast';
 
 function formatPlaytimeCompact(remainingSec: number): string {
@@ -106,7 +108,10 @@ interface HudOverlayProps {
   libraryPrompt?: LibraryPromptState | null;
   inCafeteria?: boolean;
   cafeteriaPrompt?: CafeteriaPromptState | null;
+  nearbySeat?: SeatAnchor | null;
+  activeSeat?: SeatAnchor | null;
   gameDay?: number;
+  dayTimePhase?: DayTimePhase;
   playtimeRemainingSec?: number;
   activeBuff?: ActiveFoodBuff | null;
   virtualControlsRef: React.MutableRefObject<VirtualControlsState>;
@@ -121,6 +126,8 @@ interface HudOverlayProps {
   onOpenParentReport: () => void;
   onOpenSettings: () => void;
   onOpenXarita: () => void;
+  onOpenGuide?: () => void;
+  onOpenPhotoStudio?: () => void;
   onEnterZone?: (zone: ZoneId) => void;
   onEnterSpecificSubject: (subject: SubjectId) => void;
   onTriggerEmote: (emote: AvatarEmote, durationSec?: number) => void;
@@ -133,6 +140,8 @@ interface HudOverlayProps {
   onOpenLibraryBooks?: () => void;
   onCafeteriaAction?: () => void;
   onOpenCafeteriaMenu?: () => void;
+  onSeatAction?: () => void;
+  onStandUp?: () => void;
 }
 
 export const HudOverlay: React.FC<HudOverlayProps> = ({
@@ -159,7 +168,10 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   libraryPrompt = null,
   inCafeteria = false,
   cafeteriaPrompt = null,
+  nearbySeat = null,
+  activeSeat = null,
   gameDay = 1,
+  dayTimePhase = 'day',
   playtimeRemainingSec = DAILY_PLAYTIME_LIMIT_SEC,
   activeBuff = null,
   virtualControlsRef,
@@ -174,6 +186,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   onOpenParentReport,
   onOpenSettings,
   onOpenXarita,
+  onOpenGuide,
+  onOpenPhotoStudio,
   onEnterZone,
   onEnterSpecificSubject,
   onTriggerEmote,
@@ -186,6 +200,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   onOpenLibraryBooks,
   onCafeteriaAction,
   onOpenCafeteriaMenu,
+  onSeatAction,
+  onStandUp,
 }) => {
   const [emotesOpen, setEmotesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -306,6 +322,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 
   const activeMeta = SUBJECT_META[activeSubject];
   const isLessonOnThisFloor = activeMeta.floor === currentFloor;
+  const isOnboarded = Boolean(profile.onboardingCompleted);
   const showProfilePopover = (profileOpen || profileHovered) && !isPaused;
   const levelInfo = getLevelProgress(profile.xp);
   const streakDays = Math.max(1, profile.streakDays || 1);
@@ -385,7 +402,10 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
   })();
 
   const contextualPromptNode =
-    inLibrary && libraryPrompt?.kind && !isPaused ? (
+    activeSeat && !isPaused ? null : inLibrary &&
+      libraryPrompt?.kind &&
+      libraryPrompt.kind !== 'study_table' &&
+      !isPaused ? (
       <div
         {...hudGuardProps}
         role="dialog"
@@ -405,10 +425,14 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           </div>
           <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
             {libraryPrompt.kind === 'return_shelf'
-              ? `E — "${libraryPrompt.bookTitle ?? 'Kitob'}"ni javonga qo‘yish`
+              ? isOnboarded
+                ? "E — Qo'yish"
+                : `E — "${libraryPrompt.bookTitle ?? 'Kitob'}"ni javonga qo‘yish`
               : libraryPrompt.kind === 'pickup_book'
-              ? `E — "${libraryPrompt.bookTitle ?? 'Kitob'}"ni olish`
-              : "E — O‘qish stolida kitob tanlash"}
+              ? isOnboarded
+                ? 'E — Olish'
+                : `E — "${libraryPrompt.bookTitle ?? 'Kitob'}"ni olish`
+              : 'E — Kitob tanlash'}
           </div>
         </div>
         <button
@@ -451,7 +475,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <span className="truncate">Maktab Oshxonasi</span>
             </div>
             <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
-              E — Bufet menyusini ochish
+              {isOnboarded ? 'E — Menyu' : 'E — Bufet menyusini ochish'}
             </div>
           </div>
           <button
@@ -476,7 +500,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <span className="truncate">Qo&apos;l yuvish chashmasi</span>
             </div>
             <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
-              E — Qo&apos;lni yuvish (Tozalik bonusi)
+              {isOnboarded ? "E — Qo'lni yuvish" : "E — Qo'lni yuvish (Tozalik bonusi)"}
             </div>
           </div>
           <button
@@ -503,7 +527,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               <span>Piyodalar o&apos;tish joyi</span>
             </div>
             <div className="font-display font-extrabold text-sm sm:text-base text-slate-900">
-              E — Yashil chiroq so&apos;rash
+              E — Svetofor tugmasi
             </div>
           </div>
           <button
@@ -528,11 +552,42 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           />
           <span>
             {courtyardTraffic.pedPhase === 'green'
-              ? "Yashil chiroq! Zebra chizig'idan xavfsiz o'ting."
+              ? isOnboarded
+                ? "Yashil chiroq · O'ting"
+                : "Yashil chiroq! Zebra chizig'idan xavfsiz o'ting."
+              : isOnboarded
+              ? 'Kuting...'
               : "Svetofor tez orada yashilga o'tadi..."}
           </span>
         </div>
       )
+    ) : nearbySeat && !isPaused ? (
+      <div
+        {...hudGuardProps}
+        role="dialog"
+        aria-label="O'tirish"
+        className="pointer-events-auto mx-auto bg-white/95 border-2 border-emerald-500 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl flex items-center justify-between gap-2.5 sm:gap-3 w-full max-w-sm sm:max-w-md"
+      >
+        <div className="min-w-0">
+          <div className="text-xs font-bold text-emerald-700 truncate">
+            {nearbySeat.kind === 'library'
+              ? '🪑 Kutubxona stuli'
+              : nearbySeat.kind === 'cafeteria'
+              ? '🪑 Oshxona stoli'
+              : '🪑 Dam olish joyi'}
+          </div>
+          <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
+            {isOnboarded ? "E — O'tirish" : `E — O‘tirish (${nearbySeat.label})`}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onSeatAction}
+          className="min-h-[44px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-display font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 touch-none select-none"
+        >
+          <span>O&lsquo;tirish (E)</span>
+        </button>
+      </div>
     ) : teacherGreetingPrompt && !isPaused ? (
       <div
         {...hudGuardProps}
@@ -555,7 +610,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               </span>
             </div>
             <div className="font-display font-extrabold text-sm sm:text-base text-slate-900">
-              Ustozga salom bering!
+              E — Salom berish
             </div>
           </div>
 
@@ -649,7 +704,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 </span>
               </div>
               <div className="font-display font-extrabold text-sm sm:text-base text-slate-900">
-                Chiqindini oling va qutiga olib boring!
+                {isOnboarded ? 'E — Olish' : 'Chiqindini oling va qutiga olib boring!'}
               </div>
             </div>
 
@@ -741,7 +796,9 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             </span>
           </div>
           <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
-            E — &quot;{nearbyPoster.scholarName}&quot; plakatini yaqindan o&apos;qish
+            {isOnboarded
+              ? `E — O'qish`
+              : `E — "${nearbyPoster.scholarName}" plakatini yaqindan o'qish`}
           </div>
         </div>
 
@@ -774,13 +831,11 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           <div className="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">
             {nearbyZone.id === activeSubject
               ? 'E — Darsga kirish'
-              : nearbyZone.id === 'schedule'
-              ? `E — "${nearbyZone.title}"ni ochish`
-              : nearbyZone.id === 'leaderboard'
-              ? `E — "${nearbyZone.title}"ni ko‘rish`
+              : nearbyZone.id === 'schedule' || nearbyZone.id === 'leaderboard'
+              ? 'E — Ochish'
               : nearbyZone.id === 'courtyard'
-              ? `E — "${nearbyZone.title}"ga chiqish`
-              : `E — "${nearbyZone.title}"ga kirish`}
+              ? 'E — Chiqish'
+              : 'E — Kirish'}
           </div>
         </div>
 
@@ -807,9 +862,11 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       >
         <div className="text-xs sm:text-sm min-w-0">
           <div className="font-bold text-slate-900 truncate">{nearbyMeta.roomName}</div>
-          <div className="text-slate-500 truncate sm:whitespace-normal">
-            Hozir {activeMeta.name} darsi, lekin kirishingiz mumkin.
-          </div>
+          {!isOnboarded && (
+            <div className="text-slate-500 truncate sm:whitespace-normal">
+              Hozir {activeMeta.name} darsi, lekin kirishingiz mumkin.
+            </div>
+          )}
         </div>
         <button
           type="button"
@@ -980,10 +1037,17 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             </button>
 
             <div
-              className="hidden md:flex h-10 px-2.5 rounded-2xl bg-indigo-50/95 border border-indigo-200 shadow-sm items-center font-mono-num font-extrabold text-xs text-indigo-800 whitespace-nowrap shrink-0"
-              title={`${gameDay}-o'quv kuni`}
+              className={`hidden md:flex h-10 px-2.5 rounded-2xl border shadow-sm items-center gap-1 font-mono-num font-extrabold text-xs whitespace-nowrap shrink-0 transition-colors ${
+                dayTimePhase === 'morning'
+                  ? 'bg-orange-50/95 border-amber-300 text-amber-900'
+                  : dayTimePhase === 'evening'
+                  ? 'bg-orange-100/95 border-rose-300 text-rose-950'
+                  : 'bg-indigo-50/95 border-indigo-200 text-indigo-800'
+              }`}
+              title={`${gameDay}-o'quv kuni · ${DAY_TIME_META[dayTimePhase].hint}`}
             >
-              {gameDay}-kun
+              <span aria-hidden="true">{DAY_TIME_META[dayTimePhase].emoji}</span>
+              <span>{gameDay}-kun</span>
             </div>
 
             <div
@@ -1268,6 +1332,30 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
               {muted ? <VolumeX className="w-4 h-4 text-rose-600" /> : <Volume2 className="w-4 h-4" />}
             </button>
 
+            {onOpenPhotoStudio && (
+              <button
+                type="button"
+                onClick={onOpenPhotoStudio}
+                className="min-w-[40px] min-h-[40px] h-10 w-10 rounded-xl bg-sky-50/95 hover:bg-sky-100 border border-sky-300/90 text-sky-900 shadow-sm transition-colors flex items-center justify-center text-base leading-none cursor-pointer shrink-0 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                title="Foto · Sertifikat · Albom"
+                aria-label="Foto studiya"
+              >
+                <span aria-hidden="true">📷</span>
+              </button>
+            )}
+
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={onOpenGuide}
+                className="min-w-[40px] min-h-[40px] h-10 w-10 rounded-xl bg-amber-50/95 hover:bg-amber-100 border border-amber-300/90 text-amber-800 shadow-sm transition-colors flex items-center justify-center font-display font-black text-base leading-none cursor-pointer shrink-0 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                title="Yo'riqnoma"
+                aria-label="Yo'riqnoma"
+              >
+                !
+              </button>
+            )}
+
             {/* Desktop Parent Report & Settings */}
             <div className="hidden xl:flex items-center gap-2 shrink-0">
               <button
@@ -1464,7 +1552,10 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           <div className="pt-2 space-y-1.5 font-mono-num">
             <div className="flex items-center justify-between">
               <span className="text-slate-500">O&apos;quv kuni</span>
-              <span className="font-bold text-indigo-700">{gameDay}-kun</span>
+              <span className="font-bold text-indigo-700 inline-flex items-center gap-1">
+                <span aria-hidden="true">{DAY_TIME_META[dayTimePhase].emoji}</span>
+                <span>{gameDay}-kun</span>
+              </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-slate-500">Bugungi qolgan vaqt</span>
@@ -1579,11 +1670,45 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       {/* BOTTOM VIRTUAL CONTROLS & CENTER PROXIMITY PROMPTS (Corner-anchored so nothing overlaps on 360px phones) */}
       {!isInspectingPoster && (
         <>
-          {/* Center-Bottom Proximity Prompt (Elevated above D-Pad/Jump on < sm; centered between corners on sm+) */}
-          {contextualPromptNode && (
-            <div className="pointer-events-none fixed bottom-44 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-[min(24rem,calc(100vw-24rem))] md:max-w-md flex justify-center">
-              {contextualPromptNode}
+          {/* Sleek Seated Action Pill (bottom-28 on mobile above D-pad/Jump, bottom-6 on sm+) */}
+          {activeSeat && !isPaused ? (
+            <div
+              {...hudGuardProps}
+              role="region"
+              aria-label="O'tirish boshqaruvi"
+              className="pointer-events-auto fixed bottom-28 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.25rem)] bg-slate-900/95 border-2 border-amber-400 text-white rounded-2xl px-3.5 py-2 shadow-2xl flex flex-wrap sm:flex-nowrap items-center justify-center gap-2 sm:gap-2.5"
+            >
+              <span className="font-display font-bold text-xs sm:text-sm whitespace-nowrap text-amber-100">
+                {activeSeat.kind === 'library'
+                  ? "🪑 Kutubxonada o'tiribsiz"
+                  : activeSeat.kind === 'cafeteria'
+                  ? '🪑 Oshxonada dam olyapsiz'
+                  : '🪑 Dam olyapsiz'}
+              </span>
+              {activeSeat.kind === 'library' && onOpenLibraryBooks && (
+                <button
+                  type="button"
+                  onClick={onOpenLibraryBooks}
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-950 font-display font-extrabold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 touch-none select-none"
+                >
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>Kitob o&lsquo;qish</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onStandUp ?? onSeatAction}
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-900 font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 touch-none select-none"
+              >
+                Turish (Space / E)
+              </button>
             </div>
+          ) : (
+            contextualPromptNode && (
+              <div className="pointer-events-none fixed bottom-44 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-[min(24rem,calc(100vw-24rem))] md:max-w-md flex justify-center">
+                {contextualPromptNode}
+              </div>
+            )
           )}
 
           {/* Bottom-Left: Ergonomic Left-Thumb Movement D-Pad */}

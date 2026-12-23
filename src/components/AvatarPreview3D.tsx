@@ -3,11 +3,13 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EquippedAccessories, PlayerGender } from '../types';
 import { createRobloxAvatar, RobloxAvatarRig } from '../three/avatar';
+import { GraphicsQuality, loadGraphicsQuality } from '../utils/graphicsQuality';
 
 interface AvatarPreview3DProps {
   gender: PlayerGender;
   shirtColor: string;
   equipped: EquippedAccessories;
+  graphicsQuality?: GraphicsQuality;
 }
 
 function detectSoftwareWebGL(): boolean {
@@ -29,6 +31,7 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
   gender,
   shirtColor,
   equipped,
+  graphicsQuality,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const avatarRef = useRef<RobloxAvatarRig | null>(null);
@@ -52,9 +55,13 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
     if (!container) return;
 
     const isSoftwareGl = detectSoftwareWebGL();
+    const quality = graphicsQuality ?? loadGraphicsQuality();
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: !isSoftwareGl, alpha: true });
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl && quality === 'high',
+        alpha: true,
+      });
     } catch {
       return;
     }
@@ -62,7 +69,9 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.94;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(
+      isSoftwareGl || quality === 'fast' ? 1 : Math.min(window.devicePixelRatio, 1.5)
+    );
 
     const w = container.clientWidth || 320;
     const h = container.clientHeight || 320;
@@ -181,6 +190,7 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
       avatar.dispose();
       envTarget.dispose();
       renderer.dispose();
+      renderer.forceContextLoss?.();
       avatarRef.current = null;
     };
   }, []);

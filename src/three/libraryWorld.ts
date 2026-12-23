@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FloorNumber, LibraryPromptState, SubjectId } from '../types';
+import { FloorNumber, LibraryPromptState, SeatAnchor, SubjectId } from '../types';
 import { ColliderBox, SchoolWorldHandle } from './schoolWorld';
 import { createSignboardTexture } from './textures';
 
@@ -532,6 +532,7 @@ export function buildLibraryWorld(
   );
 
   const studyTables: StudyTableTarget[] = [];
+  const seats: SeatAnchor[] = [];
   const tableCoords = [
     { id: 'table_west', x: -6.0, z: -1.6 },
     { id: 'table_center', x: 0, z: -4.2 },
@@ -563,7 +564,7 @@ export function buildLibraryWorld(
       tGroup.add(leg);
     });
 
-    // Two cushioned reading chairs on South & North sides
+    // Two cushioned reading chairs on South & North sides (with real SeatAnchors)
     [-1, 1].forEach((side) => {
       const cGroup = new THREE.Group();
       cGroup.position.set(side * 0.45, 0, side * 1.05);
@@ -584,6 +585,19 @@ export function buildLibraryWorld(
           cLeg.position.set(cx, 0.23, cz);
           cGroup.add(cLeg);
         });
+      });
+
+      seats.push({
+        id: `library_${tc.id}_${side < 0 ? 'north' : 'south'}`,
+        kind: 'library',
+        label: 'Kutubxona stuli',
+        x: tc.x + side * 0.45,
+        z: tc.z + side * 1.05,
+        seatTopY: 0.52,
+        facingYaw: side > 0 ? Math.PI : 0,
+        standX: tc.x + side * 0.45,
+        standZ: tc.z + side * 1.75,
+        radius: 2.05,
       });
     });
 
@@ -1092,6 +1106,7 @@ export function buildLibraryWorld(
     colliders,
     trashBins: [],
     posters: [],
+    seats,
     exitTrigger: EXIT_TRIGGER,
     getActiveTrash: () => null,
     spawnRandomTrash: () => ({

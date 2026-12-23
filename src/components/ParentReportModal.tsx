@@ -26,6 +26,7 @@ interface ParentReportModalProps {
   profile: PlayerProfile;
   livePlaytimeSec?: number;
   onRestoreProfile: (restored: PlayerProfile) => void;
+  onOpenCertificate?: () => void;
   onClose: () => void;
 }
 
@@ -74,6 +75,7 @@ export const ParentReportModal: React.FC<ParentReportModalProps> = ({
   profile,
   livePlaytimeSec,
   onRestoreProfile,
+  onOpenCertificate,
   onClose,
 }) => {
   const [challenge] = useState(() => {
@@ -281,14 +283,25 @@ export const ParentReportModal: React.FC<ParentReportModalProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-500 flex items-center justify-center cursor-pointer shrink-0"
-            aria-label="Yopish"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {onOpenCertificate && (
+              <button
+                type="button"
+                onClick={onOpenCertificate}
+                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-display font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+              >
+                🏅 Sertifikat
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-500 flex items-center justify-center cursor-pointer shrink-0"
+              aria-label="Yopish"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Body: Balanced 2-Column Analytical Layout */}

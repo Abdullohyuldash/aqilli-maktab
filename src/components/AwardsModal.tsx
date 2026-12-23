@@ -28,6 +28,7 @@ import { ConfettiCanvas } from './ConfettiCanvas';
 
 interface AwardsModalProps {
   profile: PlayerProfile;
+  onOpenCertificate?: () => void;
   onClose: () => void;
 }
 
@@ -68,7 +69,11 @@ const TIER_STYLES: Record<
   },
 };
 
-export const AwardsModal: React.FC<AwardsModalProps> = ({ profile, onClose }) => {
+export const AwardsModal: React.FC<AwardsModalProps> = ({
+  profile,
+  onOpenCertificate,
+  onClose,
+}) => {
   const unlockedSet = new Set(profile.unlockedAwards);
   const totalUnlocked = ALL_AWARDS.filter((a) => unlockedSet.has(a.id)).length;
   const totalAwards = ALL_AWARDS.length;
@@ -96,14 +101,25 @@ export const AwardsModal: React.FC<AwardsModalProps> = ({ profile, onClose }) =>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            aria-label="Yopish"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {onOpenCertificate && (
+              <button
+                type="button"
+                onClick={onOpenCertificate}
+                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 border border-white/35 text-white font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
+              >
+                🏅 Sertifikat
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-label="Yopish"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* 5-Category Showcase Grid (Zero scroll via AutoFitModal) */}

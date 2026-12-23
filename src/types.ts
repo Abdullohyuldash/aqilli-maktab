@@ -326,7 +326,12 @@ export interface PlayerProfile {
   needsCrosswalkEntry?: boolean;
   playtimeDate?: string;
   playtimeSecondsToday?: number;
+  perfectDayBonusDate?: string;
+  roadViolations?: number;
+  roadViolationsDate?: string;
   readStoryIds?: string[];
+  showRobotCompanion?: boolean;
+  onboardingCompleted?: boolean;
 }
 
 export const DAILY_PLAYTIME_LIMIT_SEC = 3 * 60 * 60; // 3 hours (10,800s)
@@ -490,6 +495,21 @@ export interface CafeteriaPromptState {
   kind: 'counter' | 'sink' | null;
 }
 
+export type SeatKind = 'bench' | 'cafeteria' | 'library';
+
+export interface SeatAnchor {
+  id: string;
+  kind: SeatKind;
+  label: string;
+  x: number;
+  z: number;
+  seatTopY: number;
+  facingYaw: number;
+  standX: number;
+  standZ: number;
+  radius: number;
+}
+
 export interface ActiveFoodBuff {
   id: 'apple' | 'milk' | 'tea_bread' | 'walnut_honey';
   label: string;
@@ -498,5 +518,34 @@ export interface ActiveFoodBuff {
   xpMultiplier: number;
   coinMultiplier: number;
   expiresAt: number;
+}
+
+export type PhotoAspectRatio = '16:9' | '1:1' | '4:5';
+export type PhotoFrameStyle = 'clean' | 'school' | 'gold';
+export type PhotoLocationId =
+  | 'current'
+  | 'gate'
+  | 'courtyard'
+  | 'floor1'
+  | 'gym'
+  | 'library'
+  | 'cafeteria';
+export type PhotoPoseId = 'idle' | 'salom' | 'qarsak' | 'quvonch' | 'milliy_raqs';
+
+export interface PhotoCaptureOptions {
+  aspect: PhotoAspectRatio;
+  frame: PhotoFrameStyle;
+  studentName: string;
+  grade: number;
+  level: number;
+  dateLabel: string;
+}
+
+export interface PhotoAlbumItem {
+  id: string;
+  kind: 'photo' | 'certificate';
+  title: string;
+  createdAt: string;
+  dataUrl: string;
 }
 

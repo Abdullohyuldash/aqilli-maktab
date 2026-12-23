@@ -1,7 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Activity, Award, Flame, HeartHandshake, Medal, Sparkles, Star, Trophy, X } from 'lucide-react';
+import { Activity, Award, Bot, CheckCircle2, Flame, HeartHandshake, Lock, Medal, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { LeaderboardCategory, PlayerProfile } from '../types';
-import { getLevelProgress, getSchoolLeaderboard } from '../data/gamification';
+import {
+  evaluateRobotCompanionStatus,
+  getLevelProgress,
+  getSchoolLeaderboard,
+} from '../data/gamification';
 import { AutoFitModal } from './AutoFitModal';
 
 interface LeaderboardModalProps {
@@ -19,6 +23,8 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ profile, onC
   const [category, setCategory] = useState<LeaderboardCategory>('xp');
 
   const rows = useMemo(() => getSchoolLeaderboard(profile, category), [profile, category]);
+  const topXpHolderId = useMemo(() => getSchoolLeaderboard(profile, 'xp')[0]?.id ?? null, [profile]);
+  const robotStatus = useMemo(() => evaluateRobotCompanionStatus(profile), [profile]);
   const playerRankIdx = rows.findIndex((r) => r.isPlayer);
   const playerRank = playerRankIdx >= 0 ? playerRankIdx + 1 : rows.length;
   const levelInfo = getLevelProgress(profile.xp);
@@ -106,6 +112,90 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ profile, onC
             </div>
           </div>
 
+          {/* Exclusive #1 BILIM-1 Robot Companion Status Banner */}
+          <div
+            className={`rounded-2xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 ${
+              robotStatus.unlocked
+                ? 'bg-gradient-to-r from-sky-50 via-cyan-50 to-amber-50 border-amber-300'
+                : 'bg-slate-900 border-slate-700 text-white'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                  robotStatus.unlocked
+                    ? 'bg-sky-600 text-white ring-2 ring-amber-300'
+                    : 'bg-sky-500/20 border border-sky-400/40 text-sky-300'
+                }`}
+              >
+                <Bot className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span
+                    className={`font-display font-extrabold text-xs sm:text-sm ${
+                      robotStatus.unlocked ? 'text-slate-900' : 'text-white'
+                    }`}
+                  >
+                    🤖 BILIM-1 Robot-Hamroh
+                  </span>
+                  {robotStatus.unlocked ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>Siz maktabning #1 o&lsquo;quvchisisiz — BILIM-1 siz bilan!</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300">
+                      <Lock className="w-3 h-3 shrink-0" />
+                      <span>Faqat bitta eng yaxshi (#1) o&lsquo;quvchiga beriladi!</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {!robotStatus.unlocked && (
+              <div className="flex flex-wrap items-center gap-1.5 font-mono-num text-[11px] font-bold">
+                <span
+                  className={`px-2 py-0.5 rounded-lg border ${
+                    robotStatus.rank === 1
+                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                      : 'bg-white/10 border-white/15 text-slate-200'
+                  }`}
+                >
+                  {robotStatus.rank}-o&lsquo;rin / #1
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-lg border ${
+                    robotStatus.xp >= robotStatus.req.minXp
+                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                      : 'bg-white/10 border-white/15 text-sky-200'
+                  }`}
+                >
+                  XP: {robotStatus.xp}/{robotStatus.req.minXp}
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-lg border ${
+                    robotStatus.lessons >= robotStatus.req.minLessons
+                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                      : 'bg-white/10 border-white/15 text-sky-200'
+                  }`}
+                >
+                  Dars: {robotStatus.lessons}/{robotStatus.req.minLessons}
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-lg border ${
+                    robotStatus.goldAwards >= robotStatus.req.minGoldAwards
+                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                      : 'bg-white/10 border-white/15 text-amber-200'
+                  }`}
+                >
+                  Oltin: {robotStatus.goldAwards}/{robotStatus.req.minGoldAwards}
+                </span>
+              </div>
+            )}
+          </div>
+
           {/* Filter Tabs */}
           <div className="flex items-center gap-2">
             {CATEGORY_TABS.map((tab) => {
@@ -178,7 +268,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ profile, onC
                     </div>
 
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span
                           className={`font-display font-extrabold text-sm truncate ${
                             row.isPlayer ? 'text-amber-950' : 'text-slate-900'
@@ -186,6 +276,11 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ profile, onC
                         >
                           {row.name}
                         </span>
+                        {row.id === topXpHolderId && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-gradient-to-r from-sky-600 to-cyan-500 text-white text-[10px] font-extrabold border border-amber-300 shadow-xs whitespace-nowrap">
+                            <span>🤖 #1 Robot</span>
+                          </span>
+                        )}
                         <span className="text-[11px] font-semibold text-slate-500 hidden sm:inline">
                           · {row.grade}-sinf
                         </span>

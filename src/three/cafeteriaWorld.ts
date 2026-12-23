@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CafeteriaPromptState, FloorNumber, SubjectId } from '../types';
+import { CafeteriaPromptState, FloorNumber, SeatAnchor, SubjectId } from '../types';
 import { ColliderBox, SchoolWorldHandle } from './schoolWorld';
 import {
   createAwningTexture,
@@ -681,6 +681,7 @@ export function buildCafeteriaWorld(
 
   const cupMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25 }));
   const bowlMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.34 }));
+  const seats: SeatAnchor[] = [];
 
   diningPositions.forEach(([tx, tz], idx) => {
     const tableGroup = new THREE.Group();
@@ -707,7 +708,7 @@ export function buildCafeteriaWorld(
       tableGroup.add(leg);
     });
 
-    // 2 Benches (North & South side of table)
+    // 2 Benches (North & South side of table) with real SeatAnchors facing table center
     [-1.12, 1.12].forEach((bz) => {
       const seat = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.8, 0.1, 0.52)), warmWoodMat);
       seat.position.set(0, 0.48, bz);
@@ -719,6 +720,20 @@ export function buildCafeteriaWorld(
         const bLeg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.12, 0.46, 0.42)), darkMetalMat);
         bLeg.position.set(blx, 0.23, bz);
         tableGroup.add(bLeg);
+      });
+
+      const isNorth = bz < 0;
+      seats.push({
+        id: `cafeteria_table_${idx + 1}_${isNorth ? 'north' : 'south'}`,
+        kind: 'cafeteria',
+        label: 'Oshxona stoli',
+        x: tx,
+        z: tz + bz,
+        seatTopY: 0.53,
+        facingYaw: isNorth ? 0 : Math.PI,
+        standX: tx,
+        standZ: tz + (isNorth ? -2.05 : 2.05),
+        radius: 2.15,
       });
     });
 
@@ -938,6 +953,7 @@ export function buildCafeteriaWorld(
     colliders,
     trashBins: [],
     posters: [],
+    seats,
     exitTrigger: EXIT_TRIGGER,
     getActiveTrash: () => null,
     spawnRandomTrash: () => ({

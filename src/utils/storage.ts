@@ -24,7 +24,7 @@ import {
 } from '../data/gamification';
 import { createDefaultBreakGameState, syncBreakGameStateDaily } from '../data/breakGames';
 
-export const DEV_UNLIMITED_COINS = true; // Temporary testing flag — set to false when done testing
+export const DEV_UNLIMITED_COINS = false;
 
 export const ALL_SUBJECTS: SubjectId[] = [
   'alifbe',
@@ -1151,7 +1151,12 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   needsCrosswalkEntry: true,
   playtimeDate: '',
   playtimeSecondsToday: 0,
+  perfectDayBonusDate: '',
+  roadViolations: 0,
+  roadViolationsDate: '',
   readStoryIds: [],
+  showRobotCompanion: true,
+  onboardingCompleted: false,
 };
 
 function sanitizeNonNegInt(val: unknown): number {
@@ -1447,6 +1452,18 @@ export function sanitizeProfile(raw: unknown): PlayerProfile | null {
         if (stored !== todayKey) return 0;
         return Math.min(DAILY_PLAYTIME_LIMIT_SEC, sanitizeNonNegInt(parsed.playtimeSecondsToday));
       })(),
+      perfectDayBonusDate: cleanDateStr(parsed.perfectDayBonusDate),
+      roadViolationsDate: (() => {
+        const todayKey = getLocalDateKey();
+        const stored = cleanDateStr(parsed.roadViolationsDate);
+        return stored === todayKey ? stored : todayKey;
+      })(),
+      roadViolations: (() => {
+        const todayKey = getLocalDateKey();
+        const stored = cleanDateStr(parsed.roadViolationsDate);
+        if (stored !== todayKey) return 0;
+        return sanitizeNonNegInt(parsed.roadViolations);
+      })(),
       readStoryIds: Array.from(
         new Set(
           Array.isArray(parsed.readStoryIds)
@@ -1456,6 +1473,9 @@ export function sanitizeProfile(raw: unknown): PlayerProfile | null {
             : []
         )
       ),
+      showRobotCompanion:
+        typeof parsed.showRobotCompanion === 'boolean' ? parsed.showRobotCompanion : true,
+      onboardingCompleted: Boolean(parsed.onboardingCompleted),
     };
 
     return syncProfileDailyState(hydrated);

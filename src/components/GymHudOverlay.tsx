@@ -45,6 +45,8 @@ interface GymHudOverlayProps {
   onSpaceTapTrigger: () => void;
   onExitGym: () => void;
   onOpenXarita: () => void;
+  onOpenGuide?: () => void;
+  onOpenPhotoStudio?: () => void;
 }
 
 export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
@@ -62,6 +64,8 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
   onSpaceTapTrigger,
   onExitGym,
   onOpenXarita,
+  onOpenGuide,
+  onOpenPhotoStudio,
 }) => {
   const [showSelector, setShowSelector] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -430,6 +434,30 @@ export const GymHudOverlay: React.FC<GymHudOverlayProps> = ({
             >
               {muted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
             </button>
+
+            {onOpenPhotoStudio && (
+              <button
+                type="button"
+                onClick={onOpenPhotoStudio}
+                className="min-w-[40px] min-h-[40px] h-10 w-10 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-100 flex items-center justify-center text-base leading-none transition cursor-pointer shrink-0 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                title="Foto · Sertifikat · Albom"
+                aria-label="Foto studiya"
+              >
+                <span aria-hidden="true">📷</span>
+              </button>
+            )}
+
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={onOpenGuide}
+                className="min-w-[40px] min-h-[40px] h-10 w-10 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 flex items-center justify-center font-display font-black text-base leading-none transition cursor-pointer shrink-0 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                title="Yo'riqnoma"
+                aria-label="Yo'riqnoma"
+              >
+                !
+              </button>
+            )}
 
             <button
               type="button"

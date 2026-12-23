@@ -14,7 +14,10 @@ import {
   GymGameSnapshot,
   LeaderboardRow,
   LibraryPromptState,
+  PhotoCaptureOptions,
+  PhotoPoseId,
   PlayerGender,
+  SeatAnchor,
   SubjectId,
   TeacherGreetingPrompt,
   TrashKind,
@@ -23,6 +26,7 @@ import {
   WorldZone,
   ZoneId,
 } from '../types';
+import { drawPhotoFrame } from '../utils/photoFrame';
 import { ELEVATOR_TRIGGER, getZonesForFloor } from '../data/curriculum';
 import { createRobloxAvatar, RobloxAvatarRig } from '../three/avatar';
 import {
@@ -36,6 +40,9 @@ import type { CourtyardWorldHandle } from '../three/courtyardWorld';
 import type { LibraryStepCallbacks, LibraryWorldHandle } from '../three/libraryWorld';
 import type { CafeteriaStepCallbacks, CafeteriaWorldHandle } from '../three/cafeteriaWorld';
 import { soundEngine } from '../utils/sound';
+import { DayTimePhase, INDOOR_TINT, OUTDOOR_LIGHTING } from '../utils/dayTime';
+import { GraphicsQuality } from '../utils/graphicsQuality';
+import { createRobotCompanion, RobotCompanionHandle } from '../three/robotCompanion';
 import {
   NpcDoorRequests,
   NpcUpdateFn,
@@ -64,6 +71,10 @@ interface SchoolCanvas3DProps {
   courtyardSpawnOrigin?: CampusBuildingId | 'street';
   courtyardSpawnToken?: number;
   courtyardActionToken?: number;
+  needsCrosswalkEntry?: boolean;
+  initialRoadViolations?: number;
+  dayTimePhase?: DayTimePhase;
+  hasRobotCompanion?: boolean;
   libraryActionToken?: number;
   cafeteriaActionToken?: number;
   gymWearEquipped: boolean;
@@ -71,8 +82,16 @@ interface SchoolCanvas3DProps {
   activePeLessonIndex: number;
   gymActionToken: number;
   gymSpaceToken: number;
+  seatActionToken?: number;
+  standUpToken?: number;
+  isPhotoMode?: boolean;
+  photoPose?: PhotoPoseId;
+  photoSpot?: { x: number; z: number; yaw: number; token: number } | null;
+  photoCaptureRef?: React.MutableRefObject<((opts: PhotoCaptureOptions) => string | null) | null>;
   leaderboardRows: LeaderboardRow[];
   isPaused: boolean;
+  suspendRender?: boolean;
+  graphicsQuality?: GraphicsQuality;
   nudgeToken: number;
   elevatorTeleportToken: number;
   emoteRequest: EmoteRequest | null;
@@ -118,6 +137,7 @@ interface SchoolCanvas3DProps {
   onGymSnapshot: (snapshot: GymGameSnapshot) => void;
   onGymPlayerEmote?: (emote: AvatarEmote, durationSec?: number) => void;
   onEmoteEnded?: () => void;
+  onSeatStateChange?: (state: { nearbySeat: SeatAnchor | null; activeSeat: SeatAnchor | null }) => void;
 }
 
 const _moveVec = new THREE.Vector3();
@@ -131,6 +151,16 @@ const _currentLookAt = new THREE.Vector3(0, 1.85, 5.5);
 const _savedInspectOffset = new THREE.Vector3(0, 5.2, 9.4);
 const _inspectTargetCam = new THREE.Vector3();
 const _inspectTargetLook = new THREE.Vector3();
+const _dtBg = new THREE.Color();
+const _dtFog = new THREE.Color();
+const _dtSunColor = new THREE.Color();
+const _dtHemiSky = new THREE.Color();
+const _dtHemiGround = new THREE.Color();
+const _dtAmbient = new THREE.Color();
+const _dtFill = new THREE.Color();
+const _dtTint = new THREE.Color();
+const _dtSunPos = new THREE.Vector3();
+const _dtFillPos = new THREE.Vector3();
 
 const MIN_POLAR_ANGLE = THREE.MathUtils.degToRad(15);
 const MAX_POLAR_ANGLE = THREE.MathUtils.degToRad(75);
@@ -169,6 +199,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   courtyardSpawnOrigin = 'school',
   courtyardSpawnToken = 0,
   courtyardActionToken = 0,
+  needsCrosswalkEntry = false,
+  initialRoadViolations = 0,
+  dayTimePhase = 'day',
+  hasRobotCompanion = false,
   libraryActionToken = 0,
   cafeteriaActionToken = 0,
   gymWearEquipped,
@@ -176,8 +210,16 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   activePeLessonIndex,
   gymActionToken,
   gymSpaceToken,
+  seatActionToken = 0,
+  standUpToken = 0,
+  isPhotoMode = false,
+  photoPose = 'idle',
+  photoSpot = null,
+  photoCaptureRef,
   leaderboardRows,
   isPaused,
+  suspendRender = false,
+  graphicsQuality = 'high',
   nudgeToken,
   elevatorTeleportToken,
   emoteRequest,
@@ -215,6 +257,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   onGymSnapshot,
   onGymPlayerEmote,
   onEmoteEnded,
+  onSeatStateChange,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [webglError, setWebglError] = useState(false);
@@ -230,6 +273,9 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   const gradeRef = useRef<number>(grade);
   const activeSubjectRef = useRef<SubjectId>(activeSubject);
   const isPausedRef = useRef<boolean>(isPaused);
+  const suspendRenderRef = useRef<boolean>(suspendRender);
+  const graphicsQualityRef = useRef<GraphicsQuality>(graphicsQuality);
+  const applyQualityFnRef = useRef<((q: GraphicsQuality) => void) | null>(null);
   const genderRef = useRef<PlayerGender>(gender);
   const equippedRef = useRef<EquippedAccessories>(equipped);
   const gymWearRef = useRef<boolean>(gymWearEquipped);
@@ -237,6 +283,11 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   const activePeLessonIndexRef = useRef<number>(activePeLessonIndex);
   const gymActionTokenRef = useRef<number>(gymActionToken);
   const gymSpaceTokenRef = useRef<number>(gymSpaceToken);
+  const seatActionTokenRef = useRef<number>(seatActionToken);
+  const standUpTokenRef = useRef<number>(standUpToken);
+  const isPhotoModeRef = useRef<boolean>(isPhotoMode);
+  const photoPoseRef = useRef<PhotoPoseId>(photoPose);
+  const photoCaptureRefProp = useRef(photoCaptureRef);
   const leaderboardRowsRef = useRef<LeaderboardRow[]>(leaderboardRows);
   const trashPickupTokenRef = useRef<number>(trashPickupToken);
   const bookHuntActiveRef = useRef<boolean>(bookHuntActive);
@@ -244,6 +295,12 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   const bookCollectTokenRef = useRef<number>(bookCollectToken);
   const activeInspectPosterRef = useRef<SubjectId | null>(activeInspectPoster);
   const speedMultiplierRef = useRef<number>(speedMultiplier);
+  const initialRoadViolationsRef = useRef<number>(initialRoadViolations);
+  const needsCrosswalkEntryRef = useRef<boolean>(needsCrosswalkEntry);
+  const dayTimePhaseRef = useRef<DayTimePhase>(dayTimePhase);
+  const hasRobotCompanionRef = useRef<boolean>(hasRobotCompanion);
+  const indoorBaseBgRef = useRef<THREE.Color>(new THREE.Color(0xcbe5ff));
+  const pendingDayTimeInstantRef = useRef<boolean>(true);
   const onEnterZoneRef = useRef(onEnterZone);
   const onEnterCampusBuildingRef = useRef(onEnterCampusBuilding);
   const onNearbyZoneChangeRef = useRef(onNearbyZoneChange);
@@ -268,7 +325,11 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   const onGymSnapshotRef = useRef(onGymSnapshot);
   const onGymPlayerEmoteRef = useRef(onGymPlayerEmote);
   const onEmoteEndedRef = useRef(onEmoteEnded);
+  const onSeatStateChangeRef = useRef(onSeatStateChange);
+  const activeSeatRef = useRef<SeatAnchor | null>(null);
+  const seatCooldownRef = useRef<number>(0);
   const avatarRef = useRef<RobloxAvatarRig | null>(null);
+  const robotRef = useRef<RobotCompanionHandle | null>(null);
   const worldRef = useRef<SchoolWorldHandle | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
@@ -291,6 +352,69 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   }, [activeSubject]);
 
   useEffect(() => {
+    const safe = Math.max(0, Math.floor(initialRoadViolations));
+    initialRoadViolationsRef.current = safe;
+    courtyardHandleRef.current?.setViolationCount(safe);
+  }, [initialRoadViolations]);
+
+  useEffect(() => {
+    dayTimePhaseRef.current = dayTimePhase;
+  }, [dayTimePhase]);
+
+  useEffect(() => {
+    needsCrosswalkEntryRef.current = needsCrosswalkEntry;
+  }, [needsCrosswalkEntry]);
+
+  useEffect(() => {
+    isPhotoModeRef.current = isPhotoMode;
+    photoPoseRef.current = photoPose;
+    const avatar = avatarRef.current;
+    if (!avatar) return;
+    if (isPhotoMode) {
+      if (!avatar.isSeated()) {
+        if (photoPose === 'idle') {
+          avatar.clearEmote();
+        } else {
+          avatar.triggerEmote(photoPose, 999);
+        }
+      }
+    } else {
+      avatar.clearEmote();
+    }
+  }, [isPhotoMode, photoPose]);
+
+  useEffect(() => {
+    photoCaptureRefProp.current = photoCaptureRef;
+  }, [photoCaptureRef]);
+
+  useEffect(() => {
+    if (!photoSpot) return;
+    const { x, z, yaw } = photoSpot;
+    if (activeSeatRef.current) {
+      activeSeatRef.current = null;
+      avatarRef.current?.setSeated(false);
+    }
+    playerPosRef.current.set(x, 0, z);
+    facingYawRef.current = yaw;
+    if (avatarRef.current) {
+      avatarRef.current.root.position.set(x, 0, z);
+      avatarRef.current.root.rotation.y = yaw;
+    }
+    const cam = cameraRef.current;
+    const ctrl = controlsRef.current;
+    if (cam && ctrl) {
+      const dist = 6.2;
+      ctrl.target.set(x, 1.85, z);
+      cam.position.set(x + Math.sin(yaw) * dist, 2.55, z + Math.cos(yaw) * dist);
+      ctrl.update();
+    }
+  }, [photoSpot]);
+
+  useEffect(() => {
+    hasRobotCompanionRef.current = hasRobotCompanion;
+  }, [hasRobotCompanion]);
+
+  useEffect(() => {
     isPausedRef.current = isPaused;
     if (controlsRef.current) {
       controlsRef.current.enabled = !isPaused;
@@ -299,6 +423,15 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       keysRef.current = {};
     }
   }, [isPaused]);
+
+  useEffect(() => {
+    suspendRenderRef.current = suspendRender;
+  }, [suspendRender]);
+
+  useEffect(() => {
+    graphicsQualityRef.current = graphicsQuality;
+    applyQualityFnRef.current?.(graphicsQuality);
+  }, [graphicsQuality]);
 
   useEffect(() => {
     genderRef.current = gender;
@@ -399,7 +532,28 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
   }, [onEmoteEnded]);
 
   useEffect(() => {
+    onSeatStateChangeRef.current = onSeatStateChange;
+  }, [onSeatStateChange]);
+
+  useEffect(() => {
+    seatActionTokenRef.current = seatActionToken;
+  }, [seatActionToken]);
+
+  useEffect(() => {
+    standUpTokenRef.current = standUpToken;
+  }, [standUpToken]);
+
+  useEffect(() => {
     if (!emoteRequest) return;
+    if (activeSeatRef.current) {
+      const seat = activeSeatRef.current;
+      activeSeatRef.current = null;
+      avatarRef.current?.setSeated(false);
+      playerPosRef.current.set(seat.standX, 0, seat.standZ);
+      facingYawRef.current = Math.atan2(seat.standX - seat.x, seat.standZ - seat.z);
+      seatCooldownRef.current = 0.45;
+      onSeatStateChangeRef.current?.({ nearbySeat: null, activeSeat: null });
+    }
     avatarRef.current?.triggerEmote(emoteRequest.emote, emoteRequest.durationSec);
   }, [emoteRequest]);
 
@@ -549,6 +703,13 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     prevInLibrarySwapRef.current = inLibrary;
     prevInCafeteriaSwapRef.current = inCafeteria;
 
+    if (activeSeatRef.current || avatarRef.current?.isSeated()) {
+      activeSeatRef.current = null;
+      avatarRef.current?.setSeated(false);
+    }
+    seatCooldownRef.current = 0;
+    onSeatStateChangeRef.current?.({ nearbySeat: null, activeSeat: null });
+
     if (worldRef.current) {
       scene.remove(worldRef.current.group);
       worldRef.current.dispose();
@@ -561,8 +722,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
 
     if (inGym) {
       clearPosterImageCache();
+      indoorBaseBgRef.current.setHex(0xcbe5ff);
       scene.background = new THREE.Color(0xcbe5ff);
       scene.fog = new THREE.Fog(0xcbe5ff, 38, 78);
+      pendingDayTimeInstantRef.current = true;
       onCourtyardTrafficChangeRef.current?.(null);
       onLibraryPromptChangeRef.current?.(null);
       onCafeteriaPromptChangeRef.current?.(null);
@@ -621,8 +784,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       })();
     } else if (inCourtyard) {
       clearPosterImageCache();
-      scene.background = new THREE.Color(0x7dd3fc);
-      scene.fog = new THREE.Fog(0xbae6fd, 62, 132);
+      const outPreset = OUTDOOR_LIGHTING[dayTimePhaseRef.current];
+      scene.background = new THREE.Color(outPreset.skyBg);
+      scene.fog = new THREE.Fog(outPreset.fogColor, outPreset.fogNear, outPreset.fogFar);
+      pendingDayTimeInstantRef.current = true;
       onLibraryPromptChangeRef.current?.(null);
       onCafeteriaPromptChangeRef.current?.(null);
 
@@ -632,13 +797,19 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         );
         if (cancelled || !inCourtyardRef.current) return;
 
-        const courtyard = buildCourtyardWorld(maxAnisotropy, castShadow);
+        const courtyard = buildCourtyardWorld(
+          maxAnisotropy,
+          castShadow,
+          initialRoadViolationsRef.current
+        );
         if (cancelled || !inCourtyardRef.current) {
           courtyard.dispose();
           return;
         }
 
         scene.add(courtyard.group);
+        courtyard.applyDayTimeVisuals(dayTimePhaseRef.current, 0, true);
+        pendingDayTimeInstantRef.current = true;
         worldRef.current = courtyard;
         courtyardHandleRef.current = courtyard;
 
@@ -683,8 +854,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       })();
     } else if (inLibrary) {
       clearPosterImageCache();
+      indoorBaseBgRef.current.setHex(0xfef3c7);
       scene.background = new THREE.Color(0xfef3c7);
       scene.fog = new THREE.Fog(0xfef3c7, 34, 72);
+      pendingDayTimeInstantRef.current = true;
       onCourtyardTrafficChangeRef.current?.(null);
       onCafeteriaPromptChangeRef.current?.(null);
 
@@ -742,8 +915,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       })();
     } else if (inCafeteria) {
       clearPosterImageCache();
+      indoorBaseBgRef.current.setHex(0xfff7ed);
       scene.background = new THREE.Color(0xfff7ed);
       scene.fog = new THREE.Fog(0xfff7ed, 34, 72);
+      pendingDayTimeInstantRef.current = true;
       onCourtyardTrafficChangeRef.current?.(null);
       onLibraryPromptChangeRef.current?.(null);
 
@@ -795,8 +970,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         onCafeteriaPromptChangeRef.current?.({ kind: null });
       })();
     } else {
+      indoorBaseBgRef.current.setHex(0xcbe5ff);
       scene.background = new THREE.Color(0xcbe5ff);
       scene.fog = new THREE.Fog(0xcbe5ff, 38, 78);
+      pendingDayTimeInstantRef.current = true;
       onCourtyardTrafficChangeRef.current?.(null);
       onLibraryPromptChangeRef.current?.(null);
       onCafeteriaPromptChangeRef.current?.(null);
@@ -1003,12 +1180,15 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       return;
     }
 
+    const initQuality = graphicsQualityRef.current;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.92;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setPixelRatio(
+      isSoftwareGl || initQuality === 'fast' ? 1 : Math.min(window.devicePixelRatio, 1.5)
+    );
+    renderer.shadowMap.enabled = !isSoftwareGl && initQuality === 'high';
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
 
     renderer.domElement.style.touchAction = 'none';
@@ -1035,7 +1215,7 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       54,
       (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight),
       0.1,
-      185
+      245
     );
     const initPos = playerPosRef.current;
     _currentLookAt.set(initPos.x, initPos.y + 1.85, initPos.z);
@@ -1057,9 +1237,10 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
 
     const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
     sunLight.position.set(14, 24, 16);
-    sunLight.castShadow = !isSoftwareGl;
-    sunLight.shadow.mapSize.width = 1024;
-    sunLight.shadow.mapSize.height = 1024;
+    sunLight.castShadow = !isSoftwareGl && initQuality === 'high';
+    const initialShadowSize = window.innerWidth < 768 ? 512 : 1024;
+    sunLight.shadow.mapSize.width = initialShadowSize;
+    sunLight.shadow.mapSize.height = initialShadowSize;
     sunLight.shadow.camera.near = 2;
     sunLight.shadow.camera.far = 65;
     sunLight.shadow.camera.left = -20;
@@ -1093,6 +1274,9 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     avatar.root.rotation.y = facingYawRef.current;
     scene.add(avatar.root);
     avatarRef.current = avatar;
+    const robot = createRobotCompanion(!isSoftwareGl);
+    scene.add(robot.group);
+    robotRef.current = robot;
     setSceneHandle({ scene, castShadow: !isSoftwareGl, maxAnisotropy });
 
     if (!isSoftwareGl) {
@@ -1158,6 +1342,53 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     controls.update();
     controlsRef.current = controls;
 
+    // Register synchronous WebGL snapshot function (keeps preserveDrawingBuffer: false!)
+    const captureFrame = (opts: PhotoCaptureOptions): string | null => {
+      try {
+        renderer.render(scene, camera);
+        const srcCanvas = renderer.domElement;
+        const srcW = srcCanvas.width;
+        const srcH = srcCanvas.height;
+        if (srcW <= 0 || srcH <= 0) return null;
+
+        const targetRatio =
+          opts.aspect === '16:9' ? 16 / 9 : opts.aspect === '1:1' ? 1 : 4 / 5;
+        const srcRatio = srcW / srcH;
+
+        let sx = 0;
+        let sy = 0;
+        let sw = srcW;
+        let sh = srcH;
+        if (srcRatio > targetRatio) {
+          sw = Math.round(srcH * targetRatio);
+          sx = Math.round((srcW - sw) * 0.5);
+        } else if (srcRatio < targetRatio) {
+          sh = Math.round(srcW / targetRatio);
+          sy = Math.round((srcH - sh) * 0.5);
+        }
+
+        const outW =
+          opts.aspect === '16:9' ? 1280 : opts.aspect === '1:1' ? 1080 : 960;
+        const outH =
+          opts.aspect === '16:9' ? 720 : opts.aspect === '1:1' ? 1080 : 1200;
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const ctx = outCanvas.getContext('2d');
+        if (!ctx) return null;
+
+        ctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+        drawPhotoFrame(ctx, outW, outH, opts);
+        return outCanvas.toDataURL('image/png');
+      } catch {
+        return null;
+      }
+    };
+    if (photoCaptureRefProp.current) {
+      photoCaptureRefProp.current.current = captureFrame;
+    }
+
     const onControlStart = () => {
       canvasEl.style.cursor = 'grabbing';
     };
@@ -1200,13 +1431,35 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
 
+    const applyGraphicsQuality = (quality: GraphicsQuality) => {
+      const nextPixelRatio =
+        isSoftwareGl || quality === 'fast' ? 1 : Math.min(window.devicePixelRatio, 1.5);
+      renderer.setPixelRatio(nextPixelRatio);
+      const enableShadows = !isSoftwareGl && quality === 'high';
+      renderer.shadowMap.enabled = enableShadows;
+      sunLight.castShadow = enableShadows;
+      const targetShadowSize = window.innerWidth < 768 ? 512 : 1024;
+      if (sunLight.shadow.mapSize.width !== targetShadowSize) {
+        sunLight.shadow.mapSize.set(targetShadowSize, targetShadowSize);
+        if (sunLight.shadow.map) {
+          sunLight.shadow.map.dispose();
+          sunLight.shadow.map = null;
+        }
+      }
+      renderer.shadowMap.needsUpdate = enableShadows;
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      renderer.setSize(w, h);
+    };
+    applyQualityFnRef.current = applyGraphicsQuality;
+
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      applyGraphicsQuality(graphicsQualityRef.current);
     };
     window.addEventListener('resize', onResize);
 
@@ -1224,7 +1477,43 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
     let lastCourtyardActionToken = courtyardActionTokenRef.current;
     let lastLibraryActionToken = libraryActionTokenRef.current;
     let lastCafeteriaActionToken = cafeteriaActionTokenRef.current;
+    let lastSeatActionToken = seatActionTokenRef.current;
+    let lastStandUpToken = standUpTokenRef.current;
+    let lastSeatStateKey = 'none|none';
     let lastNearReqPost = false;
+
+    const emitSeatState = (nearbySeat: SeatAnchor | null, activeSeat: SeatAnchor | null) => {
+      const key = `${nearbySeat?.id ?? 'none'}|${activeSeat?.id ?? 'none'}`;
+      if (key !== lastSeatStateKey) {
+        lastSeatStateKey = key;
+        onSeatStateChangeRef.current?.({ nearbySeat, activeSeat });
+      }
+    };
+
+    const sitOnSeat = (seat: SeatAnchor) => {
+      activeSeatRef.current = seat;
+      avatar.setSeated(true, seat.seatTopY, seat.kind === 'cafeteria' || seat.kind === 'library');
+      playerPosRef.current.set(seat.x, 0, seat.z);
+      facingYawRef.current = seat.facingYaw;
+      verticalVel = 0;
+      isGrounded = true;
+      jumpLatch = false;
+      soundEngine.playEquip();
+      emitSeatState(null, seat);
+    };
+
+    const standUpFromSeat = (seat: SeatAnchor) => {
+      activeSeatRef.current = null;
+      avatar.setSeated(false);
+      playerPosRef.current.set(seat.standX, 0, seat.standZ);
+      facingYawRef.current = Math.atan2(seat.standX - seat.x, seat.standZ - seat.z);
+      verticalVel = 0;
+      isGrounded = true;
+      jumpLatch = true;
+      seatCooldownRef.current = 0.45;
+      soundEngine.playStep();
+      emitSeatState(null, null);
+    };
 
     const libraryCallbacks: LibraryStepCallbacks = {
       onPromptChange: (prompt) => {
@@ -1374,17 +1663,135 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       }
     }
 
+    let wasSuspended = false;
+
     const tick = () => {
       if (disposed) return;
 
       const now = performance.now();
       const rawDt = (now - lastTime) / 1000;
       lastTime = now;
+
+      if (suspendRenderRef.current) {
+        wasSuspended = true;
+        if (isSoftwareGl) {
+          frameId = window.setTimeout(tick, 120);
+        } else {
+          frameId = requestAnimationFrame(tick);
+        }
+        return;
+      }
+
+      if (wasSuspended) {
+        wasSuspended = false;
+        renderer.render(scene, camera);
+      }
+
       const dt = Math.min(Math.max(rawDt, 0.001), 0.08);
       elapsed += dt;
 
       const pos = playerPosRef.current;
       const activeWorld = worldRef.current;
+
+      // Dynamic Time-of-Day smooth lighting & atmosphere lerp (zero allocations)
+      const dtPhase = dayTimePhaseRef.current;
+      const dtInstant = pendingDayTimeInstantRef.current;
+      pendingDayTimeInstantRef.current = false;
+      const dtAlpha = dtInstant ? 1 : Math.min(1, dt * 1.6);
+
+      if (inCourtyardRef.current) {
+        const outP = OUTDOOR_LIGHTING[dtPhase];
+        if (sunLight.shadow.camera.right !== 32) {
+          sunLight.shadow.camera.left = -32;
+          sunLight.shadow.camera.right = 32;
+          sunLight.shadow.camera.top = 32;
+          sunLight.shadow.camera.bottom = -32;
+          sunLight.shadow.camera.far = 95;
+          sunLight.shadow.camera.updateProjectionMatrix();
+        }
+        _dtBg.set(outP.skyBg);
+        _dtFog.set(outP.fogColor);
+        _dtSunColor.set(outP.sunColor);
+        _dtHemiSky.set(outP.hemiSky);
+        _dtHemiGround.set(outP.hemiGround);
+        _dtAmbient.set(outP.ambientColor);
+        _dtFill.set(outP.fillColor);
+        _dtSunPos.set(outP.sunPos[0], outP.sunPos[1], outP.sunPos[2]);
+        _dtFillPos.set(outP.fillPos[0], outP.fillPos[1], outP.fillPos[2]);
+
+        if (scene.background instanceof THREE.Color) {
+          scene.background.lerp(_dtBg, dtAlpha);
+        }
+        if (scene.fog instanceof THREE.Fog) {
+          scene.fog.color.lerp(_dtFog, dtAlpha);
+          scene.fog.near = THREE.MathUtils.lerp(scene.fog.near, outP.fogNear, dtAlpha);
+          scene.fog.far = THREE.MathUtils.lerp(scene.fog.far, outP.fogFar, dtAlpha);
+        }
+        sunLight.color.lerp(_dtSunColor, dtAlpha);
+        sunLight.intensity = THREE.MathUtils.lerp(sunLight.intensity, outP.sunIntensity, dtAlpha);
+        sunLight.position.lerp(_dtSunPos, dtAlpha);
+        hemiLight.color.lerp(_dtHemiSky, dtAlpha);
+        hemiLight.groundColor.lerp(_dtHemiGround, dtAlpha);
+        hemiLight.intensity = THREE.MathUtils.lerp(hemiLight.intensity, outP.hemiIntensity, dtAlpha);
+        ambientLight.color.lerp(_dtAmbient, dtAlpha);
+        ambientLight.intensity = THREE.MathUtils.lerp(
+          ambientLight.intensity,
+          outP.ambientIntensity,
+          dtAlpha
+        );
+        fillLight.color.lerp(_dtFill, dtAlpha);
+        fillLight.intensity = THREE.MathUtils.lerp(fillLight.intensity, outP.fillIntensity, dtAlpha);
+        fillLight.position.lerp(_dtFillPos, dtAlpha);
+
+        courtyardHandleRef.current?.applyDayTimeVisuals(dtPhase, dt, dtInstant);
+      } else {
+        const inP = INDOOR_TINT[dtPhase];
+        if (sunLight.shadow.camera.right !== 20) {
+          sunLight.shadow.camera.left = -20;
+          sunLight.shadow.camera.right = 20;
+          sunLight.shadow.camera.top = 20;
+          sunLight.shadow.camera.bottom = -20;
+          sunLight.shadow.camera.far = 65;
+          sunLight.shadow.camera.updateProjectionMatrix();
+        }
+        _dtTint.set(inP.bgTint);
+        _dtBg.copy(indoorBaseBgRef.current).lerp(_dtTint, inP.mix);
+        _dtSunColor.set(0xfffbeb);
+        _dtTint.set(inP.sunTint);
+        _dtSunColor.lerp(_dtTint, inP.mix * 1.15);
+        _dtHemiSky.set(0xe0f2fe);
+        _dtTint.set(inP.hemiSkyTint);
+        _dtHemiSky.lerp(_dtTint, inP.mix);
+        _dtHemiGround.set(0xfef3c7);
+        _dtTint.set(inP.hemiGroundTint);
+        _dtHemiGround.lerp(_dtTint, inP.mix);
+        _dtAmbient.set(0xffffff);
+        _dtFill.set(0xbae6fd);
+        _dtSunPos.set(14, 24, 16);
+        _dtFillPos.set(-14, 12, -10);
+
+        if (scene.background instanceof THREE.Color) {
+          scene.background.lerp(_dtBg, dtAlpha);
+        }
+        if (scene.fog instanceof THREE.Fog) {
+          scene.fog.color.lerp(_dtBg, dtAlpha);
+        }
+        sunLight.color.lerp(_dtSunColor, dtAlpha);
+        sunLight.intensity = THREE.MathUtils.lerp(sunLight.intensity, inP.sunIntensity, dtAlpha);
+        sunLight.position.lerp(_dtSunPos, dtAlpha);
+        hemiLight.color.lerp(_dtHemiSky, dtAlpha);
+        hemiLight.groundColor.lerp(_dtHemiGround, dtAlpha);
+        hemiLight.intensity = THREE.MathUtils.lerp(hemiLight.intensity, inP.hemiIntensity, dtAlpha);
+        ambientLight.color.lerp(_dtAmbient, dtAlpha);
+        ambientLight.intensity = THREE.MathUtils.lerp(
+          ambientLight.intensity,
+          inP.ambientIntensity,
+          dtAlpha
+        );
+        fillLight.color.lerp(_dtFill, dtAlpha);
+        fillLight.intensity = THREE.MathUtils.lerp(fillLight.intensity, inP.fillIntensity, dtAlpha);
+        fillLight.position.lerp(_dtFillPos, dtAlpha);
+      }
 
       const camOverride =
         inGymRef.current && gymHandleRef.current ? gymHandleRef.current.getCameraOverride() : null;
@@ -1400,10 +1807,11 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         }
       }
       avatar.root.visible = !inspectPoster;
-      const movementLocked = Boolean(camOverride || inspectPoster);
+      const movementLocked = Boolean(camOverride || inspectPoster || isPhotoModeRef.current);
+      let isMovingThisFrame = false;
 
       // Apply OrbitControls rotation/zoom/damping FIRST so camera-relative WASD uses the exact current frame's orientation
-      if (!isPausedRef.current && !movementLocked && inspectReturnBlend <= 0) {
+      if (!isPausedRef.current && !camOverride && !inspectPoster && inspectReturnBlend <= 0) {
         controls.update();
       }
 
@@ -1415,6 +1823,19 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
         const keys = keysRef.current;
         const vCtrl = virtualControlsRef.current;
 
+        if (seatCooldownRef.current > 0) {
+          seatCooldownRef.current = Math.max(0, seatCooldownRef.current - dt);
+        }
+
+        const seatActionTriggered = seatActionTokenRef.current !== lastSeatActionToken;
+        if (seatActionTriggered) {
+          lastSeatActionToken = seatActionTokenRef.current;
+        }
+        const standUpTriggered = standUpTokenRef.current !== lastStandUpToken;
+        if (standUpTriggered) {
+          lastStandUpToken = standUpTokenRef.current;
+        }
+
         const moveForward = movementLocked
           ? 0
           : (keys['KeyW'] || keys['ArrowUp'] || vCtrl.up ? 1 : 0) -
@@ -1424,161 +1845,216 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
           : (keys['KeyD'] || keys['ArrowRight'] || vCtrl.right ? 1 : 0) -
             (keys['KeyA'] || keys['ArrowLeft'] || vCtrl.left ? 1 : 0);
 
-        // Camera-relative horizontal basis vectors:
-        // W always moves forward along the camera's gaze projected onto the XZ floor plane,
-        // D moves to the camera's right (forward × up), A to the left, S backward.
-        camera.getWorldDirection(_camForward);
-        _camForward.y = 0;
-        if (_camForward.lengthSq() > 0.0001) {
-          _camForward.normalize();
-        } else {
-          _camForward.set(0, 0, -1);
-        }
-        _camRight.crossVectors(_camForward, _upAxis).normalize();
-
-        _moveVec
-          .set(0, 0, 0)
-          .addScaledVector(_camForward, moveForward)
-          .addScaledVector(_camRight, moveRight);
-        const moving = _moveVec.lengthSq() > 0.001;
-
-        if (moving) {
-          _moveVec.normalize();
-          const effectiveMoveSpeed = MOVE_SPEED * Math.max(0.5, speedMultiplierRef.current);
-          pos.x += _moveVec.x * effectiveMoveSpeed * dt;
-          pos.z += _moveVec.z * effectiveMoveSpeed * dt;
-
-          const targetYaw = Math.atan2(_moveVec.x, _moveVec.z);
-          let angleDiff = targetYaw - facingYawRef.current;
-          while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
-          while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
-          facingYawRef.current += angleDiff * (1 - Math.exp(-14 * dt));
-
-          if (isGrounded) {
-            stepSoundTimer -= dt;
-            if (stepSoundTimer <= 0) {
-              soundEngine.playStep();
-              stepSoundTimer = 0.34;
-            }
-          }
-        } else {
-          stepSoundTimer = 0.08;
-          // Gently orient avatar toward Ustoz when greeting them, otherwise toward camera during polite emotes
-          if (isGrounded && avatar.isEmoteActive()) {
-            const greetTarget = greetTargetPosRef.current;
-            const desiredYaw = greetTarget
-              ? Math.atan2(greetTarget.x - pos.x, greetTarget.z - pos.z)
-              : Math.atan2(-_camForward.x, -_camForward.z);
-            let angleDiff = desiredYaw - facingYawRef.current;
-            while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
-            while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
-            facingYawRef.current += angleDiff * (1 - Math.exp(-9 * dt));
-          }
-        }
-
         const wantJump = movementLocked ? false : Boolean(keys['Space'] || vCtrl.jump);
-        let gymConsumedSpace = false;
+        let moving = false;
 
-        if (inGymRef.current && gymHandleRef.current) {
-          if (gymActionTokenRef.current !== lastGymActionToken) {
-            lastGymActionToken = gymActionTokenRef.current;
-            gymHandleRef.current.handleActionKey(pos);
-          }
+        // If currently seated, stand up on explicit action/stand-up/jump/movement input; otherwise lock position and skip colliders
+        if (activeSeatRef.current) {
+          const seat = activeSeatRef.current;
+          const shouldStand =
+            standUpTriggered ||
+            seatActionTriggered ||
+            wantJump ||
+            moveForward !== 0 ||
+            moveRight !== 0;
 
-          const hudSpaceTap = gymSpaceTokenRef.current !== lastGymSpaceToken;
-          if (hudSpaceTap) {
-            lastGymSpaceToken = gymSpaceTokenRef.current;
-          }
-          const isSpacePressed = wantJump || hudSpaceTap;
-          const justPressed = (wantJump && !prevWantSpace) || hudSpaceTap;
-          const justReleased = !wantJump && prevWantSpace;
-          prevWantSpace = wantJump;
-
-          const spaceResult = gymHandleRef.current.handleSpaceInput(
-            isSpacePressed,
-            justPressed,
-            justReleased,
-            pos,
-            isGrounded
-          );
-
-          if (spaceResult?.handled) {
-            gymConsumedSpace = true;
-          }
-          if (spaceResult?.triggerPlayerEmote) {
-            const { emote, duration } = spaceResult.triggerPlayerEmote;
-            avatar.triggerEmote(emote, duration);
-            onGymPlayerEmoteRef.current?.(emote, duration);
-          }
-          if (typeof spaceResult?.launchJumpVel === 'number' && isGrounded) {
-            verticalVel = spaceResult.launchJumpVel;
-            isGrounded = false;
-            jumpLatch = true;
-          }
-        } else {
-          lastGymActionToken = gymActionTokenRef.current;
-          lastGymSpaceToken = gymSpaceTokenRef.current;
-          prevWantSpace = wantJump;
-        }
-
-        if (!gymConsumedSpace) {
-          if (wantJump && isGrounded && !jumpLatch) {
-            verticalVel = 9.4;
-            isGrounded = false;
-            jumpLatch = true;
-            soundEngine.playJump(false);
-            if (inLibraryRef.current && libraryHandleRef.current) {
-              libraryHandleRef.current.notifyPlayerJump(libraryCallbacks);
-            }
-          } else if (!wantJump) {
-            jumpLatch = false;
-          }
-        }
-
-        if (!isGrounded || pos.y > 0) {
-          verticalVel += GRAVITY * dt;
-          pos.y += verticalVel * dt;
-          if (pos.y <= 0) {
-            pos.y = 0;
+          if (shouldStand) {
+            standUpFromSeat(seat);
+          } else {
+            pos.set(seat.x, 0, seat.z);
+            facingYawRef.current = seat.facingYaw;
             verticalVel = 0;
             isGrounded = true;
+            stepSoundTimer = 0.08;
+            prevWantSpace = wantJump;
+            emitSeatState(null, seat);
           }
-        }
+          isMovingThisFrame = false;
+        } else {
+          // Camera-relative horizontal basis vectors:
+          // W always moves forward along the camera's gaze projected onto the XZ floor plane,
+          // D moves to the camera's right (forward × up), A to the left, S backward.
+          camera.getWorldDirection(_camForward);
+          _camForward.y = 0;
+          if (_camForward.lengthSq() > 0.0001) {
+            _camForward.normalize();
+          } else {
+            _camForward.set(0, 0, -1);
+          }
+          _camRight.crossVectors(_camForward, _upAxis).normalize();
 
-        // Clamp within current floor walls
-        pos.x = THREE.MathUtils.clamp(pos.x, activeWorld.bounds.minX, activeWorld.bounds.maxX);
-        pos.z = THREE.MathUtils.clamp(pos.z, activeWorld.bounds.minZ, activeWorld.bounds.maxZ);
+          _moveVec
+            .set(0, 0, 0)
+            .addScaledVector(_camForward, moveForward)
+            .addScaledVector(_camRight, moveRight);
+          moving = _moveVec.lengthSq() > 0.001;
+          isMovingThisFrame = moving;
 
-        // Push out from current floor AABB colliders
-        for (let i = 0; i < activeWorld.colliders.length; i++) {
-          const box = activeWorld.colliders[i];
-          const closestX = THREE.MathUtils.clamp(pos.x, box.minX, box.maxX);
-          const closestZ = THREE.MathUtils.clamp(pos.z, box.minZ, box.maxZ);
-          const dx = pos.x - closestX;
-          const dz = pos.z - closestZ;
-          const distSq = dx * dx + dz * dz;
-          if (distSq < PLAYER_RADIUS * PLAYER_RADIUS) {
-            const dist = Math.sqrt(distSq);
-            if (dist > 0.0001) {
-              const overlap = PLAYER_RADIUS - dist;
-              pos.x += (dx / dist) * overlap;
-              pos.z += (dz / dist) * overlap;
-            } else {
-              pos.z = box.maxZ + PLAYER_RADIUS;
+          if (moving) {
+            _moveVec.normalize();
+            const effectiveMoveSpeed = MOVE_SPEED * Math.max(0.5, speedMultiplierRef.current);
+            pos.x += _moveVec.x * effectiveMoveSpeed * dt;
+            pos.z += _moveVec.z * effectiveMoveSpeed * dt;
+
+            const targetYaw = Math.atan2(_moveVec.x, _moveVec.z);
+            let angleDiff = targetYaw - facingYawRef.current;
+            while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+            while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+            facingYawRef.current += angleDiff * (1 - Math.exp(-14 * dt));
+
+            if (isGrounded) {
+              stepSoundTimer -= dt;
+              if (stepSoundTimer <= 0) {
+                soundEngine.playStep();
+                stepSoundTimer = 0.34;
+              }
+            }
+          } else {
+            stepSoundTimer = 0.08;
+            // Gently orient avatar toward Ustoz when greeting them, otherwise toward camera during polite emotes
+            if (isGrounded && avatar.isEmoteActive()) {
+              const greetTarget = greetTargetPosRef.current;
+              const desiredYaw = greetTarget
+                ? Math.atan2(greetTarget.x - pos.x, greetTarget.z - pos.z)
+                : Math.atan2(-_camForward.x, -_camForward.z);
+              let angleDiff = desiredYaw - facingYawRef.current;
+              while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+              while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+              facingYawRef.current += angleDiff * (1 - Math.exp(-9 * dt));
             }
           }
-        }
 
-        // Prevent walking through moving or stopped cars/school bus in courtyard
-        if (inCourtyardRef.current && courtyardHandleRef.current) {
-          courtyardHandleRef.current.resolveDynamicCollisions(pos, PLAYER_RADIUS);
+          let gymConsumedSpace = false;
+
+          if (inGymRef.current && gymHandleRef.current) {
+            if (gymActionTokenRef.current !== lastGymActionToken) {
+              lastGymActionToken = gymActionTokenRef.current;
+              gymHandleRef.current.handleActionKey(pos);
+            }
+
+            const hudSpaceTap = gymSpaceTokenRef.current !== lastGymSpaceToken;
+            if (hudSpaceTap) {
+              lastGymSpaceToken = gymSpaceTokenRef.current;
+            }
+            const isSpacePressed = wantJump || hudSpaceTap;
+            const justPressed = (wantJump && !prevWantSpace) || hudSpaceTap;
+            const justReleased = !wantJump && prevWantSpace;
+            prevWantSpace = wantJump;
+
+            const spaceResult = gymHandleRef.current.handleSpaceInput(
+              isSpacePressed,
+              justPressed,
+              justReleased,
+              pos,
+              isGrounded
+            );
+
+            if (spaceResult?.handled) {
+              gymConsumedSpace = true;
+            }
+            if (spaceResult?.triggerPlayerEmote) {
+              const { emote, duration } = spaceResult.triggerPlayerEmote;
+              avatar.triggerEmote(emote, duration);
+              onGymPlayerEmoteRef.current?.(emote, duration);
+            }
+            if (typeof spaceResult?.launchJumpVel === 'number' && isGrounded) {
+              verticalVel = spaceResult.launchJumpVel;
+              isGrounded = false;
+              jumpLatch = true;
+            }
+          } else {
+            lastGymActionToken = gymActionTokenRef.current;
+            lastGymSpaceToken = gymSpaceTokenRef.current;
+            prevWantSpace = wantJump;
+          }
+
+          if (!gymConsumedSpace) {
+            if (wantJump && isGrounded && !jumpLatch) {
+              verticalVel = 9.4;
+              isGrounded = false;
+              jumpLatch = true;
+              soundEngine.playJump(false);
+              if (inLibraryRef.current && libraryHandleRef.current) {
+                libraryHandleRef.current.notifyPlayerJump(libraryCallbacks);
+              }
+            } else if (!wantJump) {
+              jumpLatch = false;
+            }
+          }
+
+          if (!isGrounded || pos.y > 0) {
+            verticalVel += GRAVITY * dt;
+            pos.y += verticalVel * dt;
+            if (pos.y <= 0) {
+              pos.y = 0;
+              verticalVel = 0;
+              isGrounded = true;
+            }
+          }
+
+          // Clamp within current floor walls
           pos.x = THREE.MathUtils.clamp(pos.x, activeWorld.bounds.minX, activeWorld.bounds.maxX);
           pos.z = THREE.MathUtils.clamp(pos.z, activeWorld.bounds.minZ, activeWorld.bounds.maxZ);
+
+          // Push out from current floor AABB colliders
+          for (let i = 0; i < activeWorld.colliders.length; i++) {
+            const box = activeWorld.colliders[i];
+            const closestX = THREE.MathUtils.clamp(pos.x, box.minX, box.maxX);
+            const closestZ = THREE.MathUtils.clamp(pos.z, box.minZ, box.maxZ);
+            const dx = pos.x - closestX;
+            const dz = pos.z - closestZ;
+            const distSq = dx * dx + dz * dz;
+            if (distSq < PLAYER_RADIUS * PLAYER_RADIUS) {
+              const dist = Math.sqrt(distSq);
+              if (dist > 0.0001) {
+                const overlap = PLAYER_RADIUS - dist;
+                pos.x += (dx / dist) * overlap;
+                pos.z += (dz / dist) * overlap;
+              } else {
+                pos.z = box.maxZ + PLAYER_RADIUS;
+              }
+            }
+          }
+
+          // Prevent walking through moving or stopped cars/school bus in courtyard
+          if (inCourtyardRef.current && courtyardHandleRef.current) {
+            courtyardHandleRef.current.resolveDynamicCollisions(pos, PLAYER_RADIUS);
+            pos.x = THREE.MathUtils.clamp(pos.x, activeWorld.bounds.minX, activeWorld.bounds.maxX);
+            pos.z = THREE.MathUtils.clamp(pos.z, activeWorld.bounds.minZ, activeWorld.bounds.maxZ);
+          }
+
+          // Detect nearest seat anchor in courtyard / cafeteria / library
+          let closestSeat: SeatAnchor | null = null;
+          if (
+            !inGymRef.current &&
+            !movementLocked &&
+            seatCooldownRef.current <= 0 &&
+            activeWorld.seats &&
+            activeWorld.seats.length > 0
+          ) {
+            let closestSeatDist = Infinity;
+            for (let i = 0; i < activeWorld.seats.length; i++) {
+              const seat = activeWorld.seats[i];
+              const d = Math.hypot(pos.x - seat.x, pos.z - seat.z);
+              if (d <= seat.radius && d < closestSeatDist) {
+                closestSeatDist = d;
+                closestSeat = seat;
+              }
+            }
+          }
+
+          if (seatActionTriggered && closestSeat) {
+            sitOnSeat(closestSeat);
+            moving = false;
+            isMovingThisFrame = false;
+          } else {
+            emitSeatState(closestSeat, null);
+          }
         }
 
         avatar.root.position.copy(pos);
         avatar.root.rotation.y = facingYawRef.current;
-        avatar.updateAnimation(dt, moving ? 1 : 0, !isGrounded, pos.y);
+        avatar.updateAnimation(dt, activeSeatRef.current ? 0 : moving ? 1 : 0, !isGrounded, pos.y);
 
         // Check interactive zones (Gym exit vs Courtyard vs School Floor zones)
         if (inGymRef.current && gymHandleRef.current) {
@@ -1620,31 +2096,38 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
             }
           }
 
-          cWorld.stepCourtyard(dt, elapsed, pos, {
-            onTrafficChange: (snap) => {
-              snap.nearRequestPost = nearReq;
-              lastNearReqPost = nearReq;
-              onCourtyardTrafficChangeRef.current?.(snap);
+          cWorld.stepCourtyard(
+            dt,
+            elapsed,
+            pos,
+            {
+              onTrafficChange: (snap) => {
+                snap.nearRequestPost = nearReq;
+                lastNearReqPost = nearReq;
+                onCourtyardTrafficChangeRef.current?.(snap);
+              },
+              onCrosswalkReward: () => {
+                onCrosswalkRewardRef.current?.();
+              },
+              onCrosswalkPenalty: (reason, amount, violationCount) => {
+                onCrosswalkPenaltyRef.current?.(reason, amount, violationCount);
+              },
+              onLawnPenalty: () => {
+                onLawnPenaltyRef.current?.();
+              },
+              onEnterBuilding: (building) => {
+                if (activeSeatRef.current || zoneCooldownRef.current > 0) return;
+                zoneCooldownRef.current = 1.4;
+                if (onEnterCampusBuildingRef.current) {
+                  onEnterCampusBuildingRef.current(building);
+                } else if (building === 'school') {
+                  onEnterZoneRef.current('exit_courtyard');
+                }
+              },
             },
-            onCrosswalkReward: () => {
-              onCrosswalkRewardRef.current?.();
-            },
-            onCrosswalkPenalty: (reason, amount, violationCount) => {
-              onCrosswalkPenaltyRef.current?.(reason, amount, violationCount);
-            },
-            onLawnPenalty: () => {
-              onLawnPenaltyRef.current?.();
-            },
-            onEnterBuilding: (building) => {
-              if (zoneCooldownRef.current > 0) return;
-              zoneCooldownRef.current = 1.4;
-              if (onEnterCampusBuildingRef.current) {
-                onEnterCampusBuildingRef.current(building);
-              } else if (building === 'school') {
-                onEnterZoneRef.current('exit_courtyard');
-              }
-            },
-          });
+            activeSeatRef.current !== null,
+            needsCrosswalkEntryRef.current
+          );
 
           if (nearReq !== lastNearReqPost) {
             lastNearReqPost = nearReq;
@@ -1669,7 +2152,9 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
 
           if (libraryActionTokenRef.current !== lastLibraryActionToken) {
             lastLibraryActionToken = libraryActionTokenRef.current;
-            libWorld.handleAction(libraryCallbacks);
+            if (!activeSeatRef.current) {
+              libWorld.handleAction(libraryCallbacks);
+            }
           }
 
           libWorld.stepLibrary(dt, elapsed, pos, libraryCallbacks);
@@ -1689,7 +2174,9 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
 
           if (cafeteriaActionTokenRef.current !== lastCafeteriaActionToken) {
             lastCafeteriaActionToken = cafeteriaActionTokenRef.current;
-            cafeWorld.handleAction(cafeteriaCallbacks);
+            if (!activeSeatRef.current) {
+              cafeWorld.handleAction(cafeteriaCallbacks);
+            }
           }
 
           cafeWorld.stepCafeteria(dt, elapsed, pos, cafeteriaCallbacks);
@@ -1765,7 +2252,9 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
           }
           emitPosterPrompt(nearestPoster);
 
-          const timersFrozen = Boolean(inspectPoster || activeInspectPosterRef.current);
+          const timersFrozen = Boolean(
+            inspectPoster || activeInspectPosterRef.current || isPhotoModeRef.current
+          );
 
           if (!timersFrozen) {
 
@@ -2023,6 +2512,17 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       }
       wasEmoteActive = nowEmoteActive;
 
+      robot.update({
+        dt,
+        elapsed,
+        enabled: hasRobotCompanionRef.current,
+        hideForPoster: Boolean(inspectPoster),
+        playerPos: pos,
+        playerYaw: facingYawRef.current,
+        isMoving: isMovingThisFrame,
+        activeEmote: avatar.getActiveEmote(),
+      });
+
       if (activeWorld) {
         activeWorld.updateWorld(
           dt,
@@ -2168,6 +2668,9 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       clearTimeout(frameId);
       controls.removeEventListener('start', onControlStart);
       controls.removeEventListener('end', onControlEnd);
+      if (photoCaptureRefProp.current) {
+        photoCaptureRefProp.current.current = null;
+      }
       controls.dispose();
       controlsRef.current = null;
       canvasEl.removeEventListener('pointerdown', onCanvasPointerDown);
@@ -2176,9 +2679,12 @@ export const SchoolCanvas3D: React.FC<SchoolCanvas3DProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      applyQualityFnRef.current = null;
       window.removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       avatar.dispose();
+      robot.dispose();
+      robotRef.current = null;
       if (worldRef.current) {
         scene.remove(worldRef.current.group);
         worldRef.current.dispose();

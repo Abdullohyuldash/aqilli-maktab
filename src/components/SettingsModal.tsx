@@ -1,18 +1,23 @@
 import React, { useState } from 'react';
-import { BarChart3, Check, HardDriveDownload, LogOut, Settings, User, X } from 'lucide-react';
+import { BarChart3, Bot, Check, Gauge, HardDriveDownload, LogOut, Settings, User, X } from 'lucide-react';
 import { PlayerGender, PlayerProfile } from '../types';
+import { evaluateRobotCompanionStatus } from '../data/gamification';
+import { GraphicsQuality, loadGraphicsQuality, saveGraphicsQuality } from '../utils/graphicsQuality';
 import { getTierLabel, isUsernameTaken, SHIRT_COLORS } from '../utils/storage';
 import { AutoFitModal } from './AutoFitModal';
 import { ProfileBackupSection } from './ProfileBackupSection';
 
 interface SettingsModalProps {
   profile: PlayerProfile;
+  graphicsQuality?: GraphicsQuality;
+  onGraphicsQualityChange?: (quality: GraphicsQuality) => void;
   onSave: (
     name: string,
     lastName: string,
     gender: PlayerGender,
     grade: number,
-    shirtColor: string
+    shirtColor: string,
+    showRobotCompanion?: boolean
   ) => void;
   onRestoreProfile: (restored: PlayerProfile) => void;
   onOpenParentReport: () => void;
@@ -24,6 +29,8 @@ const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   profile,
+  graphicsQuality,
+  onGraphicsQualityChange,
   onSave,
   onRestoreProfile,
   onOpenParentReport,
@@ -36,7 +43,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [gender, setGender] = useState<PlayerGender>(profile.gender || 'boy');
   const [grade, setGrade] = useState(profile.grade);
   const [shirtColor, setShirtColor] = useState(profile.shirtColor);
+  const [localQuality, setLocalQuality] = useState<GraphicsQuality>(
+    () => graphicsQuality ?? loadGraphicsQuality()
+  );
+  const [showRobotCompanion, setShowRobotCompanion] = useState(
+    profile.showRobotCompanion !== false
+  );
   const [nameError, setNameError] = useState('');
+  const robotStatus = evaluateRobotCompanionStatus(profile);
+
+  const handleSelectQuality = (next: GraphicsQuality) => {
+    setLocalQuality(next);
+    saveGraphicsQuality(next);
+    onGraphicsQualityChange?.(next);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +71,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setActiveTab('profile');
       return;
     }
-    onSave(cleaned, lastName.trim(), gender, grade, shirtColor);
+    onSave(
+      cleaned,
+      lastName.trim(),
+      gender,
+      grade,
+      shirtColor,
+      robotStatus.unlocked ? showRobotCompanion : undefined
+    );
     onClose();
   };
 
@@ -236,6 +263,86 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 })}
               </div>
             </div>
+
+            <div>
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 mb-2">
+                <Gauge className="w-4 h-4 text-blue-600" />
+                <span>Grafika sifati</span>
+              </span>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleSelectQuality('high')}
+                  className={`px-3 py-2.5 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                    localQuality === 'high'
+                      ? 'bg-blue-50 border-blue-500 text-blue-950'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="text-xs font-extrabold">Yuqori</div>
+                  <div className="text-[11px] font-medium text-slate-500">Soyalar · 1.5x aniqlik</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectQuality('fast')}
+                  className={`px-3 py-2.5 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                    localQuality === 'fast'
+                      ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="text-xs font-extrabold">Tezkor</div>
+                  <div className="text-[11px] font-medium text-slate-500">60 FPS · Soyalarsiz</div>
+                </button>
+              </div>
+            </div>
+
+            {robotStatus.unlocked && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={showRobotCompanion}
+                  onClick={() => setShowRobotCompanion((prev) => !prev)}
+                  className={`w-full px-4 py-3 rounded-2xl border-2 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                    showRobotCompanion
+                      ? 'bg-sky-50 border-sky-400 text-sky-950'
+                      : 'bg-slate-50 border-slate-200 text-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 text-left">
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                        showRobotCompanion
+                          ? 'bg-sky-600 text-white'
+                          : 'bg-slate-200 text-slate-500'
+                      }`}
+                    >
+                      <Bot className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-display font-bold text-sm truncate">
+                        BILIM-1 Robot-Hamrohni ko&lsquo;rsatish
+                      </div>
+                      <div className="text-xs font-medium text-slate-500">
+                        #1 eng yaxshi o&lsquo;quvchi hamrohi
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 ${
+                      showRobotCompanion ? 'bg-sky-600' : 'bg-slate-300'
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
+                        showRobotCompanion ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </div>
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="p-6 space-y-4">

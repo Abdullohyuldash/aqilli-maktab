@@ -1198,7 +1198,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
 
           s.rig.root.position.set(s.x, 0, s.z);
           s.rig.root.rotation.y = s.yaw;
-          s.rig.updateAnimation(dt, 0.72, false, 0);
+          if (s.rig.root.visible) {
+            s.rig.updateAnimation(dt, 0.72, false, 0);
+          }
         } else if (s.state === 'entering') {
           const d = doors[s.doorIdx % doors.length];
           doorRequestsOut[d.subjectId] = 1;
@@ -1221,7 +1223,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
             s.yaw = smoothTurn(s.yaw, Math.atan2(dx, dz), dt, 9.0);
             s.rig.root.position.set(s.x, 0, s.z);
             s.rig.root.rotation.y = s.yaw;
-            s.rig.updateAnimation(dt, 0.68, false, 0);
+            if (s.rig.root.visible) {
+              s.rig.updateAnimation(dt, 0.68, false, 0);
+            }
           }
         } else if (s.state === 'inside') {
           s.timer -= dt;
@@ -1260,7 +1264,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
             s.yaw = smoothTurn(s.yaw, Math.atan2(dx, dz), dt, 9.0);
             s.rig.root.position.set(s.x, 0, s.z);
             s.rig.root.rotation.y = s.yaw;
-            s.rig.updateAnimation(dt, 0.68, false, 0);
+            if (s.rig.root.visible) {
+              s.rig.updateAnimation(dt, 0.68, false, 0);
+            }
           }
         } else if (s.state === 'browsing_shop') {
           if (fl !== 1) {
@@ -1273,7 +1279,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
           const t = elapsed + s.phaseOffset;
           s.yaw = smoothTurn(s.yaw, sp.yaw + Math.sin(t * 0.65) * 0.08, dt, 6.0);
           s.rig.root.rotation.y = s.yaw;
-          s.rig.updateAnimation(dt, 0, false, 0);
+          if (s.rig.root.visible) {
+            s.rig.updateAnimation(dt, 0, false, 0);
+          }
           s.rig.headGroup.rotation.y = Math.sin(t * 1.35) * 0.34;
           s.rig.headGroup.rotation.x = Math.sin(t * 2.1) * 0.08 - 0.04;
 
@@ -1295,7 +1303,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
 
           s.yaw = smoothTurn(s.yaw, s.chatFaceYaw, dt, 7.5);
           s.rig.root.rotation.y = s.yaw;
-          s.rig.updateAnimation(dt, 0, false, 0);
+          if (s.rig.root.visible) {
+            s.rig.updateAnimation(dt, 0, false, 0);
+          }
 
           const t = elapsed + s.phaseOffset;
           if (s.isSpeakingNow) {
@@ -1505,7 +1515,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
         teacherState.yaw = smoothTurn(teacherState.yaw, yawToPlayer, dt, 8.5);
         teacherRig.root.position.set(teacherState.x, 0, teacherState.z);
         teacherRig.root.rotation.y = teacherState.yaw;
-        teacherRig.updateAnimation(dt, 0, false, 0);
+        if (teacherRig.root.visible) {
+          teacherRig.updateAnimation(dt, 0, false, 0);
+        }
 
         if (ethicsState.phase === 'prompting') {
           teacherRig.rightArmPivot.rotation.x = -0.35;
@@ -1546,7 +1558,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
           teacherState.yaw = smoothTurn(teacherState.yaw, yawToPlayer, dt, 7.5);
           teacherRig.root.position.set(teacherState.x, 0, teacherState.z);
           teacherRig.root.rotation.y = teacherState.yaw;
-          teacherRig.updateAnimation(dt, 0, false, 0);
+          if (teacherRig.root.visible) {
+            teacherRig.updateAnimation(dt, 0, false, 0);
+          }
         } else {
           const step = Math.min(tDist, teacherState.speed * dt);
           teacherState.x += (tdx / tDist) * step;
@@ -1554,7 +1568,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
           teacherState.yaw = smoothTurn(teacherState.yaw, Math.atan2(tdx, tdz), dt, 6.8);
           teacherRig.root.position.set(teacherState.x, 0, teacherState.z);
           teacherRig.root.rotation.y = teacherState.yaw;
-          teacherRig.updateAnimation(dt, 0.62, false, 0);
+          if (teacherRig.root.visible) {
+            teacherRig.updateAnimation(dt, 0.62, false, 0);
+          }
           teacherRig.rightArmPivot.rotation.x = -0.25 + teacherRig.rightArmPivot.rotation.x * 0.35;
         }
       } else if (teacherState.mode === 'inviting') {
@@ -1581,7 +1597,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
         teacherState.yaw = smoothTurn(teacherState.yaw, targetLookYaw, dt, 6.5);
         teacherRig.root.position.set(teacherState.x, 0, teacherState.z);
         teacherRig.root.rotation.y = teacherState.yaw;
-        teacherRig.updateAnimation(dt, 0, false, 0);
+        if (teacherRig.root.visible) {
+          teacherRig.updateAnimation(dt, 0, false, 0);
+        }
         teacherRig.rightArmPivot.rotation.x = -0.32;
         teacherRig.leftArmPivot.rotation.x = -0.45 + Math.sin(elapsed * 3.2) * 0.22;
         teacherRig.headGroup.rotation.y = lookingAtStudent ? 0 : Math.sin(elapsed * 1.4) * 0.22;
@@ -1611,7 +1629,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
           teacherState.yaw = smoothTurn(teacherState.yaw, Math.atan2(dx, dz), dt, 7.5);
           teacherRig.root.position.set(teacherState.x, 0, teacherState.z);
           teacherRig.root.rotation.y = teacherState.yaw;
-          teacherRig.updateAnimation(dt, 0.58, false, 0);
+          if (teacherRig.root.visible) {
+            teacherRig.updateAnimation(dt, 0.58, false, 0);
+          }
           teacherRig.rightArmPivot.rotation.x = -0.25 + teacherRig.rightArmPivot.rotation.x * 0.35;
         }
       } else if (teacherState.mode === 'entering') {
@@ -1635,7 +1655,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
           teacherState.yaw = smoothTurn(teacherState.yaw, Math.atan2(dx, dz), dt, 8.5);
           teacherRig.root.position.set(teacherState.x, 0, teacherState.z);
           teacherRig.root.rotation.y = teacherState.yaw;
-          teacherRig.updateAnimation(dt, 0.55, false, 0);
+          if (teacherRig.root.visible) {
+            teacherRig.updateAnimation(dt, 0.55, false, 0);
+          }
           teacherRig.rightArmPivot.rotation.x = -0.25 + teacherRig.rightArmPivot.rotation.x * 0.35;
         }
       } else if (teacherState.mode === 'inside') {
@@ -1682,7 +1704,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
           teacherState.yaw = smoothTurn(teacherState.yaw, Math.atan2(dx, dz), dt, 8.5);
           teacherRig.root.position.set(teacherState.x, 0, teacherState.z);
           teacherRig.root.rotation.y = teacherState.yaw;
-          teacherRig.updateAnimation(dt, 0.56, false, 0);
+          if (teacherRig.root.visible) {
+            teacherRig.updateAnimation(dt, 0.56, false, 0);
+          }
           teacherRig.rightArmPivot.rotation.x = -0.25 + teacherRig.rightArmPivot.rotation.x * 0.35;
         }
       } else if (teacherState.mode === 'strolling') {
@@ -1702,7 +1726,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
           teacherState.yaw = smoothTurn(teacherState.yaw, yawToPlayer, dt, 7.5);
           teacherRig.root.position.set(teacherState.x, 0, teacherState.z);
           teacherRig.root.rotation.y = teacherState.yaw;
-          teacherRig.updateAnimation(dt, 0, false, 0);
+          if (teacherRig.root.visible) {
+            teacherRig.updateAnimation(dt, 0, false, 0);
+          }
         } else {
           const step = Math.min(dist, teacherState.speed * 0.92 * dt);
           teacherState.x += (dx / dist) * step;
@@ -1710,7 +1736,9 @@ export const SchoolNPCs: React.FC<SchoolNPCsProps> = ({
           teacherState.yaw = smoothTurn(teacherState.yaw, Math.atan2(dx, dz), dt, 6.5);
           teacherRig.root.position.set(teacherState.x, 0, teacherState.z);
           teacherRig.root.rotation.y = teacherState.yaw;
-          teacherRig.updateAnimation(dt, 0.56, false, 0);
+          if (teacherRig.root.visible) {
+            teacherRig.updateAnimation(dt, 0.56, false, 0);
+          }
           teacherRig.rightArmPivot.rotation.x = -0.25 + teacherRig.rightArmPivot.rotation.x * 0.35;
         }
       }

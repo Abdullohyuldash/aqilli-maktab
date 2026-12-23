@@ -8,6 +8,7 @@ import {
   PlayerProfile,
 } from '../types';
 import { syncBreakGameStateDaily } from './breakGames';
+import { ALL_AWARDS } from './awards';
 
 export interface LevelDefinition {
   level: number;
@@ -428,3 +429,51 @@ export function getSchoolLeaderboard(
 
   return sortLeaderboardRows([playerRow, ...classmateRows], category);
 }
+
+export const ROBOT_COMPANION_REQUIREMENTS = {
+  minXp: 2000,
+  minLessons: 20,
+  minGoldAwards: 1,
+  mustBeRankOne: true,
+} as const;
+
+const GOLD_AWARD_ID_SET = new Set<string>(
+  ALL_AWARDS.filter((award) => award.tier === 'gold').map((award) => award.id)
+);
+
+export interface RobotCompanionStatus {
+  unlocked: boolean;
+  rank: number;
+  xp: number;
+  lessons: number;
+  goldAwards: number;
+  req: typeof ROBOT_COMPANION_REQUIREMENTS;
+}
+
+export function evaluateRobotCompanionStatus(profile: PlayerProfile): RobotCompanionStatus {
+  const xp = Math.max(0, Math.floor(profile.xp || 0));
+  const lessons = Math.max(0, Math.floor(profile.completedLessons || 0));
+  const unlockedAwardSet = new Set(profile.unlockedAwards || []);
+  let goldAwards = 0;
+  for (const id of unlockedAwardSet) {
+    if (GOLD_AWARD_ID_SET.has(id)) {
+      goldAwards += 1;
+    }
+  }
+  const board = getSchoolLeaderboard(profile, 'xp');
+  const rankIdx = board.findIndex((row) => row.isPlayer);
+  const rank = rankIdx >= 0 ? rankIdx + 1 : board.length;
+  const req = ROBOT_COMPANION_REQUIREMENTS;
+  const unlocked =
+    rank === 1 && xp >= req.minXp && lessons >= req.minLessons && goldAwards >= req.minGoldAwards;
+
+  return {
+    unlocked,
+    rank,
+    xp,
+    lessons,
+    goldAwards,
+    req,
+  };
+}
+

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FloorNumber, LeaderboardRow, SubjectId, TrashKind, WorldZone } from '../types';
+import { FloorNumber, LeaderboardRow, SeatAnchor, SubjectId, TrashKind, WorldZone } from '../types';
 import { ELEVATOR_TRIGGER, FLOOR_META, getZonesForFloor, SUBJECT_META } from '../data/curriculum';
 import { getSubjectOrderForGrade } from '../utils/storage';
 import {
@@ -66,6 +66,7 @@ export interface SchoolWorldHandle {
   colliders: ColliderBox[];
   trashBins: TrashBinHandle[];
   posters: SchoolWallPosterHandle[];
+  seats?: SeatAnchor[];
   getActiveTrash: () => ActiveFloorTrash | null;
   spawnRandomTrash: (playerPos?: { x: number; z: number }) => ActiveFloorTrash;
   clearActiveTrash: () => void;
